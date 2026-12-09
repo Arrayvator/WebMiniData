@@ -1,0 +1,310 @@
+// matrix.js — класс матрицы
+//
+// CHANGED:
+//   1) Конструктор Matr защищён от одномерного массива.
+//   2) В throw-сообщениях — _specToString(spec).
+//   3) colIsByName / rowsForSlice / colRangeForSlice —
+//      единое место правила заголовка ArrayVator:
+//        • срез по имени столбца ("Отдел")  → skipHeader = true, start >= 2
+//        • срез по номеру / end / last / Range → skipHeader = false, start = 1
+//        • null / ":" / "all"                → skipHeader = false, start = 1
+//   4) growTo(targetRows, targetCols) — расширение с заполнением null.
+//   5) static binOp(op, a, b) — поэлементная арифметика по "объединению" размеров.
+
+function _specToString(spec) {
+  if (spec === undefined) return "undefined";
+  if (spec === null) return "null";
+  if (typeof spec === "number") return String(spec);
+  if (typeof spec === "string") return `"${spec}"`;
+  try {
+    return JSON.stringify(spec);
+  } catch {
+    return String(spec);
+  }
+}
+
+// ============================================================
+// СКАЛЯРНАЯ ОПЕРАЦИЯ
+// None:
+//   + / -   → как 0  (None + 5 = 5,  None - 5 = -5,  5 - None = 5)
+//   * / % ** → None  (None * 5 = None, 5 * None = None)
+// ============================================================
+function _binScalar(op, x, y) {
+  const isNone = (v) => v === null || v === undefined;
+
+  switch (op) {
+    case "+":
+      if (isNone(x) && isNone(y)) return null;
+      if (isNone(x)) return y;
+      if (isNone(y)) return x;
+      return x + y;
+
+    case "-":
+      if (isNone(x) && isNone(y)) return null;
+      if (isNone(x)) return -y;
+      if (isNone(y)) return x;
+      return x - y;
+
+    case "*":
+      if (isNone(x) || isNone(y)) return null;
+      return x * y;
+
+    case "/":
+      if (isNone(x) || isNone(y)) return null;
+      if (y === 0) return null;
+      return x / y;
+
+    case "%":
+      if (isNone(x) || isNone(y)) return null;
+      if (y === 0) return null;
+      return x % y;
+
+    case "**":
+      if (isNone(x) || isNone(y)) return null;
+      return x ** y;
+
+    case "==":
+      if (isNone(x) && isNone(y)) return true;
+      if (isNone(x) || isNone(y)) return false;
+      return x === y;
+    case "!=":
+      if (isNone(x) && isNone(y)) return false;
+      if (isNone(x) || isNone(y)) return true;
+      return x !== y;
+    case "<":
+      if (isNone(x) || isNone(y)) return false;
+      return x < y;
+    case ">":
+      if (isNone(x) || isNone(y)) return false;
+      return x > y;
+    case "<=":
+      if (isNone(x) || isNone(y)) return false;
+      return x <= y;
+    case ">=":
+      if (isNone(x) || isNone(y)) return false;
+      return x >= y;
+
+    case "and": return Boolean(x) && Boolean(y);
+    case "or":  return Boolean(x) || Boolean(y);
+
+    default:
+      throw new ScriptArError("UNEXPECTED_TOKEN", { got: op }, null);
+  }
+}
+
+class Matr {
+  constructor(rows) {
+    if (!Array.isArray(rows)) rows = [];
+    if (rows.length > 0 && !Array.isArray(rows[0])) {
+      rows = rows.map(v => [v]);
+    }
+    this.rows = rows;
+  }
+
+  get rowCount() { return this.rows.length; }
+  get colCount() { return this.rows.length ? this.rows[0].length : 0; }
+  get header() { return this.rows.length ? this.rows[0] : []; }
+  get data() { return this.rows.slice(1); }
+
+  colIndexByName(name) {
+    const h = this.header.map(x => String(x).toLowerCase().trim());
+    return h.indexOf(String(name).toLowerCase().trim());
+  }
+
+  colIndex(spec) {
+    if (typeof spec === "number") {
+      const i = Math.trunc(spec) - 1;
+      if (i < 0 || i >= this.colCount)
+        throw new ScriptArError("COLUMN_OUT_OF_RANGE", { n: spec, max: this.colCount });
+      return i;
+    }
+    if (spec && spec.type === "LastN") {
+      const n = spec.n;
+      if (n < 1 || n > this.colCount - 1)
+        throw new ScriptArError("LAST_OUT_OF_RANGE_COL", { n, max: this.colCount });
+      return this.colCount - 1;
+    }
+    if (typeof spec === "string") {
+      const idx = this.colIndexByName(spec);
+      if (idx < 0)
+        throw new ScriptArError("COLUMN_NOT_FOUND", {
+          name: spec,
+          headers: this.header.join(", "),
+        });
+      return idx;
+    }
+    throw new ScriptArError("UNEXPECTED_TOKEN", { got: _specToString(spec) });
+  }
+
+  colRange(spec) {
+    if (spec === null || spec === undefined) {
+      return { start: 1, end: this.colCount };
+    }
+    if (typeof spec === "number") {
+      const i = Math.trunc(spec);
+      if (i < 1 || i > this.colCount)
+        throw new ScriptArError("COLUMN_OUT_OF_RANGE", { n: spec, max: this.colCount });
+      return { start: i, end: i };
+    }
+    if (typeof spec === "string") {
+      const idx = this.colIndexByName(spec);
+      if (idx < 0)
+        throw new ScriptArError("COLUMN_NOT_FOUND", {
+          name: spec,
+          headers: this.header.join(", "),
+        });
+      return { start: idx + 1, end: idx + 1 };
+    }
+    if (spec && spec.type === "LastN") {
+      const n = spec.n;
+      if (n < 1 || n >= this.colCount)
+        throw new ScriptArError("LAST_OUT_OF_RANGE_COL", { n, max: this.colCount });
+      return { start: this.colCount - n + 1, end: this.colCount };
+    }
+    if (spec && spec.type === "Range") {
+      const start = spec.start === null ? 1 : spec.start;
+      const end = spec.end === null ? this.colCount : spec.end;
+      if (start < 1 || start > this.colCount)
+        throw new ScriptArError("RANGE_START_OUT_OF_RANGE", { n: start, max: this.colCount });
+      if (end < 1 || end > this.colCount)
+        throw new ScriptArError("RANGE_END_OUT_OF_RANGE", { n: end, max: this.colCount });
+      return { start, end };
+    }
+    throw new ScriptArError("UNEXPECTED_TOKEN", { got: _specToString(spec) });
+  }
+
+  rowRange(spec) {
+    if (spec === null || spec === undefined) {
+      return { start: 1, end: this.rowCount };
+    }
+    if (typeof spec === "number") {
+      if (spec < 1 || spec > this.rowCount)
+        throw new ScriptArError("ROW_OUT_OF_RANGE", { n: spec, max: this.rowCount });
+      return { start: spec, end: spec };
+    }
+    if (spec && spec.type === "LastN") {
+      const n = spec.n;
+      if (n < 1 || n >= this.rowCount)
+        throw new ScriptArError("LAST_OUT_OF_RANGE_ROW", { n, max: this.rowCount });
+      return { start: this.rowCount - n + 1, end: this.rowCount };
+    }
+    if (spec && spec.type === "Range") {
+      const start = spec.start === null ? 1 : spec.start;
+      const end = spec.end === null ? this.rowCount : spec.end;
+      if (start < 1 || start > this.rowCount)
+        throw new ScriptArError("RANGE_START_OUT_OF_RANGE", { n: start, max: this.rowCount });
+      if (end < 1 || end > this.rowCount)
+        throw new ScriptArError("RANGE_END_OUT_OF_RANGE", { n: end, max: this.rowCount });
+      return { start, end };
+    }
+    throw new ScriptArError("UNEXPECTED_TOKEN", { got: _specToString(spec) });
+  }
+
+  colValues(colIdx) {
+    const res = [];
+    for (let i = 1; i < this.rowCount; i++) res.push(this.rows[i][colIdx]);
+    return res;
+  }
+
+  colValuesRange(colIdx, start, end) {
+    const res = [];
+    const s = Math.max(1, start);
+    const e = Math.min(this.rowCount, end);
+    for (let i = s; i <= e; i++) res.push(this.rows[i - 1][colIdx]);
+    return res;
+  }
+
+  sliceColumn(rowSpec, colSpec) {
+    const { start, end } = this.rowRange(rowSpec);
+    const colIdx = this.colIndex(colSpec);
+    const values = [];
+    for (let i = start; i <= end; i++) values.push(this.rows[i - 1][colIdx]);
+    return values;
+  }
+
+  // ============================================================
+  // Правило заголовка ArrayVator — единое место
+  // ============================================================
+  colIsByName(spec) {
+    if (typeof spec !== "string") return false;
+    return this.colIndexByName(spec) >= 0;
+  }
+
+  rowsForSlice(rowSpec, colSpec) {
+    const rowR = this.rowRange(rowSpec);
+    const byName = this.colIsByName(colSpec);
+    return {
+      start: byName ? Math.max(rowR.start, 2) : rowR.start,
+      end: rowR.end,
+      skipHeader: byName,
+    };
+  }
+
+  colRangeForSlice(colSpec) {
+    const colR = this.colRange(colSpec);
+    const byName = this.colIsByName(colSpec);
+    return {
+      start: colR.start,
+      end: colR.end,
+      skipHeader: byName,
+    };
+  }
+
+  // ============================================================
+  // GROW: расширить до (targetRows, targetCols), заполнить null
+  // ============================================================
+  growTo(targetRows, targetCols) {
+    for (const row of this.rows) {
+      while (row.length < targetCols) row.push(null);
+    }
+    while (this.rows.length < targetRows) {
+      this.rows.push(new Array(targetCols).fill(null));
+    }
+  }
+
+  // ============================================================
+  // ПОЭЛЕМЕНТНАЯ АРИФМЕТИКА
+  // Работает по "объединению" размеров. Ячейки, которых нет
+  // в одной из матриц, остаются как есть.
+  // ============================================================
+  static binOp(op, a, b) {
+    const aM = a instanceof Matr;
+    const bM = b instanceof Matr;
+
+    if (aM && !bM) {
+      return new Matr(a.rows.map(row => row.map(v => _binScalar(op, v, b))));
+    }
+
+    if (!aM && bM) {
+      return new Matr(b.rows.map(row => row.map(v => _binScalar(op, a, v))));
+    }
+
+    if (aM && bM) {
+      const R = Math.max(a.rowCount, b.rowCount);
+      const C = Math.max(a.colCount, b.colCount);
+
+      const out = [];
+      for (let i = 0; i < R; i++) {
+        const row = [];
+        for (let j = 0; j < C; j++) {
+          const inA = i < a.rowCount && j < a.colCount && a.rows[i] && j < a.rows[i].length;
+          const inB = i < b.rowCount && j < b.colCount && b.rows[i] && j < b.rows[i].length;
+
+          if (inA && inB) {
+            row.push(_binScalar(op, a.rows[i][j], b.rows[i][j]));
+          } else if (inA) {
+            row.push(a.rows[i][j]);
+          } else if (inB) {
+            row.push(b.rows[i][j]);
+          } else {
+            row.push(null);
+          }
+        }
+        out.push(row);
+      }
+      return new Matr(out);
+    }
+
+    return null;
+  }
+}
