@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Даты и время — ScriptAr</title>
+<style>
+  body { margin: 0; padding: 24px; background: #1e1e1e; color: #ddd; font-family: system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.5; }
+  .top-bar { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+  button { background: #333; color: #eee; border: 0; border-radius: 4px; padding: 8px 16px; font-size: 13px; cursor: pointer; }
+  button:hover { background: #444; }
+  .lang-switch { display: flex; gap: 6px; margin-left: auto; }
+  .lang-switch button { background: #262626; color: #ddd; border: 1px solid #444; padding: 6px 12px; font-size: 12px; }
+  .lang-switch button.active { background: #0a84ff; color: #fff; border-color: #0a84ff; }
+  
+  .fn-menu { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; background: #262626; padding: 10px; border-radius: 6px; border: 1px solid #333; }
+  .menu-group { display: flex; flex-direction: column; gap: 4px; margin-right: 12px; }
+  .menu-group-title { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+  .menu-group-inner { display: flex; flex-wrap: wrap; gap: 4px; }
+  .fn-menu button { background: #333; color: #ccc; border: 1px solid #444; padding: 4px 10px; font-size: 12px; font-family: ui-monospace, Consolas, monospace; border-radius: 3px; }
+  .fn-menu button:hover { background: #444; color: #fff; }
+  .fn-menu button.active { background: #0a84ff; color: #fff; border-color: #0a84ff; font-weight: bold; }
+
+  h1 { font-size: 20px; margin: 0 0 10px; color: #fff; }
+  h2 { font-size: 18px; margin: 0 0 8px; color: #fff; }
+  p { margin: 8px 0; }
+  pre { background: #151515; color: #b5e8b5; padding: 16px; margin: 16px 0; border-radius: 6px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; line-height: 1.5; white-space: pre; }
+  .hl-kw { color: #f92672; }
+  .hl-str { color: #e6db74; }
+  .hl-num { color: #ae81ff; }
+  .hl-atom { color: #66d9ef; }
+  .hl-fn { color: #a6e22e; text-decoration: none; }
+  .hl-comment { color: #75715e; font-style: italic; }
+  
+  .lang-block { display: none; }
+  .lang-block.active { display: block; }
+  .info-box { background: #2a2a2a; border-left: 4px solid #0a84ff; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: 14px; }
+  
+  .fn-section { display: none; margin-top: 20px; }
+  .fn-section.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button onclick="closeOrBack()">✕ Закрыть</button>
+  <div class="lang-switch">
+    <button data-lang="ru">RU</button>
+    <button data-lang="en">EN</button>
+  </div>
+</div>
+
+<!-- РУССКАЯ ВЕРСИЯ -->
+<div class="lang-block" id="lang-ru">
+  <h1>Даты и время</h1>
+  <p>Функции для получения текущей даты, разбора и форматирования, извлечения частей и арифметики с датами.</p>
+
+  <!-- Меню -->
+  <div class="fn-menu" id="menu-ru">
+    <div class="menu-group">
+      <div class="menu-group-title">Сейчас</div>
+      <div class="menu-group-inner">
+        <button data-target="datenow">datenow</button>
+        <button data-target="timenow">timenow</button>
+        <button data-target="timestamp">timestamp</button>
+      </div>
+    </div>
+    <div class="menu-group">
+      <div class="menu-group-title">Извлечение</div>
+      <div class="menu-group-inner">
+        <button data-target="year">year</button>
+        <button data-target="month">month</button>
+        <button data-target="day">day</button>
+        <button data-target="quarter">quarter</button>
+        <button data-target="weekday">weekday</button>
+        <button data-target="monthname">monthname</button>
+        <button data-target="hour">hour</button>
+        <button data-target="minute">minute</button>
+        <button data-target="second">second</button>
+        <button data-target="ampm">ampm</button>
+      </div>
+    </div>
+    <div class="menu-group">
+      <div class="menu-group-title">Арифметика</div>
+      <div class="menu-group-inner">
+        <button data-target="adddays">adddays</button>
+        <button data-target="addmonths">addmonths</button>
+        <button data-target="addyears">addyears</button>
+        <button data-target="addhours">addhours</button>
+        <button data-target="addminutes">addminutes</button>
+        <button data-target="addseconds">addseconds</button>
+        <button data-target="datediff">datediff</button>
+        <button data-target="age">age</button>
+      </div>
+    </div>
+    <div class="menu-group">
+      <div class="menu-group-title">Округление</div>
+      <div class="menu-group-inner">
+        <button data-target="datetrunc">datetrunc</button>
+        <button data-target="timetrunc">timetrunc</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATENOW / TIMENOW / TIMESTAMP -->
+  <section id="sec-datenow" class="fn-section">
+    <h2>datenow() — Текущая дата</h2>
+    <p>Возвращает сегодняшнюю дату в заданном формате.</p>
+    <pre><code>d = datenow("DD.MM.YYYY")
+print(d)
+/*
+11.11.2026
+*/</code></pre>
+  </section>
+
+  <section id="sec-timenow" class="fn-section">
+    <h2>timenow() — Текущее время</h2>
+    <pre><code>t = timenow("HH:MM:SS")
+print(t)
+/*
+14:07:51
+*/</code></pre>
+  </section>
+
+  <section id="sec-timestamp" class="fn-section">
+    <h2>timestamp() — Дата и время</h2>
+    <pre><code>ts = timestamp("YYYY-MM-DD HH:MM")
+print(ts)
+/*
+2026-11-11 14:07
+*/</code></pre>
+  </section>
+
+  <!-- ИЗВЛЕЧЕНИЕ -->
+  <section id="sec-year" class="fn-section">
+    <h2>year(), month(), day() — Год, месяц, день</h2>
+    <p>Извлекает часть даты.</p>
+    <pre><code>d = "25.12.2025"
+y = year(d, "DD.MM.YYYY")
+print(y) // 2025
+
+m = month(d, "DD.MM.YYYY")
+print(m) // 12
+
+dd = day(d, "DD.MM.YYYY")
+print(dd) // 25</code></pre>
+  </section>
+
+  <section id="sec-quarter" class="fn-section">
+    <h2>quarter() — Квартал</h2>
+    <pre><code>q = quarter("15.05.2025", "DD.MM.YYYY")
+print(q) // 2</code></pre>
+  </section>
+
+  <section id="sec-weekday" class="fn-section">
+    <h2>weekday() — День недели</h2>
+    <p>Возвращает номер дня недели (1 — понедельник, 7 — воскресенье).</p>
+    <pre><code>w = weekday("11.11.2026", "DD.MM.YYYY")
+print(w) // 3 (среда)</code></pre>
+  </section>
+
+  <section id="sec-monthname" class="fn-section">
+    <h2>monthname() — Название месяца</h2>
+    <pre><code>mn = monthname("01.01.2025", "DD.MM.YYYY")
+print(mn) // Январь</code></pre>
+  </section>
+
+  <section id="sec-hour" class="fn-section">
+    <h2>hour(), minute(), second() — Части времени</h2>
+    <pre><code>h = hour("14:30:15", "HH:MM:SS")
+print(h) // 14
+
+m = minute("14:30:15", "HH:MM:SS")
+print(m) // 30</code></pre>
+  </section>
+
+  <section id="sec-minute" class="fn-section"><h2>minute()</h2></section>
+  <section id="sec-second" class="fn-section"><h2>second()</h2></section>
+
+  <section id="sec-ampm" class="fn-section">
+    <h2>ampm() — AM/PM</h2>
+    <pre><code>a = ampm("14:30:15", "HH:MM:SS")
+print(a) // PM</code></pre>
+  </section>
+
+  <!-- АРИФМЕТИКА -->
+  <section id="sec-adddays" class="fn-section">
+    <h2>adddays() — Прибавить дни</h2>
+    <pre><code>d = "01.01.2025"
+r = adddays(d, 10, "DD.MM.YYYY")
+print(r)
+/*
+11.01.2025
+*/</code></pre>
+  </section>
+
+  <section id="sec-addmonths" class="fn-section"><h2>addmonths() — Прибавить месяцы</h2></section>
+  <section id="sec-addyears" class="fn-section"><h2>addyears() — Прибавить годы</h2></section>
+  <section id="sec-addhours" class="fn-section"><h2>addhours() — Прибавить часы</h2></section>
+  <section id="sec-addminutes" class="fn-section"><h2>addminutes() — Прибавить минуты</h2></section>
+  <section id="sec-addseconds" class="fn-section"><h2>addseconds() — Прибавить секунды</h2></section>
+
+  <section id="sec-datediff" class="fn-section">
+    <h2>datediff() — Разница между датами</h2>
+    <pre><code>d1 = "01.01.2020"
+d2 = "01.01.2025"
+r = datediff(d1, d2, "DD.MM.YYYY", "years")
+print(r)
+/*
+5
+*/</code></pre>
+  </section>
+
+  <section id="sec-age" class="fn-section">
+    <h2>age() — Возраст</h2>
+    <p>Считает полный возраст (годы, месяцы, дни).</p>
+    <pre><code>r = age("15.03.1990", "11.11.2026", "all")
+print(r)
+/*
+36 лет 7 месяцев 27 дней
+*/</code></pre>
+  </section>
+
+  <!-- ОКРУГЛЕНИЕ -->
+  <section id="sec-datetrunc" class="fn-section">
+    <h2>datetrunc() — Округлить дату</h2>
+    <pre><code>r = datetrunc("15.05.2025", "month", "DD.MM.YYYY")
+print(r)
+/*
+01.05.2025
+*/</code></pre>
+  </section>
+
+  <section id="sec-timetrunc" class="fn-section"><h2>timetrunc() — Округлить время</h2></section>
+
+</div>
+
+<!-- АНГЛИЙСКАЯ ВЕРСИЯ -->
+<div class="lang-block" id="lang-en">
+  <h1>Dates & Time</h1>
+  <p>Functions for getting the current date, parsing, extracting parts, and date arithmetic.</p>
+
+  <div class="fn-menu" id="menu-en">
+    <button data-target="datenow-en">datenow</button>
+    <button data-target="datediff-en">datediff</button>
+    <button data-target="adddays-en">adddays</button>
+    <button data-target="year-en">year</button>
+  </div>
+
+  <section id="sec-datenow-en" class="fn-section">
+    <h2>datenow() — Current date</h2>
+    <pre><code>d = datenow("YYYY-MM-DD")
+print(d)
+/*
+2026-11-11
+*/</code></pre>
+  </section>
+
+  <section id="sec-datediff-en" class="fn-section">
+    <h2>datediff() — Date difference</h2>
+    <pre><code>r = datediff("2020-01-01", "2025-01-01", "YYYY-MM-DD", "years")
+print(r)
+/*
+5
+*/</code></pre>
+  </section>
+
+  <section id="sec-adddays-en" class="fn-section"><h2>adddays()</h2></section>
+  <section id="sec-year-en" class="fn-section"><h2>year()</h2></section>
+</div>
+
+<script>
+function detectLang() {
+  const params = new URLSearchParams(location.search);
+  const q = (params.get("lang") || "").toLowerCase();
+  if (q === "ru" || q === "en") return q;
+  return "ru";
+}
+let LANG = detectLang();
+let currentFn = "datenow";
+
+function applyLang(l) {
+  LANG = l;
+  document.querySelectorAll('.lang-block').forEach(el => el.classList.toggle('active', el.id === 'lang-'+l));
+  document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+  showFn(currentFn);
+}
+
+function showFn(fnName) {
+  currentFn = fnName;
+  document.querySelectorAll('.fn-menu button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.fn-section').forEach(s => s.classList.remove('active'));
+
+  const menuId = 'menu-' + LANG;
+  const btnTarget = fnName + (LANG === 'en' ? '-en' : '');
+  const menu = document.getElementById(menuId);
+  if (menu) {
+    const btn = menu.querySelector(`button[data-target="${btnTarget}"]`) || menu.querySelector(`button[data-target="${fnName}"]`);
+    if (btn) btn.classList.add('active');
+  }
+
+  const secId = 'sec-' + fnName + (LANG === 'en' ? '-en' : '');
+  const sec = document.getElementById(secId) || document.getElementById('sec-' + fnName);
+  if (sec) sec.classList.add('active');
+}
+
+document.querySelectorAll('.fn-menu').forEach(menu => {
+  menu.addEventListener('click', (e) => {
+    if (e.target.tagName === 'BUTTON') {
+      let target = e.target.dataset.target;
+      if (target.endsWith('-en')) target = target.slice(0, -3);
+      showFn(target);
+    }
+  });
+});
+
+document.querySelectorAll('.lang-switch button').forEach(b => {
+  b.addEventListener('click', () => applyLang(b.dataset.lang));
+});
+
+applyLang(LANG);
+
+function closeOrBack() {
+  window.close();
+  setTimeout(() => { window.location.href = "index.html"; }, 100);
+}
+</script>
+<script src="highlight.js"></script>
+</body>
+</html>

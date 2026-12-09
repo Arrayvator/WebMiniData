@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Работа с файлами — ScriptAr</title>
+<style>
+  body { margin: 0; padding: 24px; background: #1e1e1e; color: #ddd; font-family: system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.5; }
+  .top-bar { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+  button { background: #333; color: #eee; border: 0; border-radius: 4px; padding: 8px 16px; font-size: 13px; cursor: pointer; }
+  button:hover { background: #444; }
+  .lang-switch { display: flex; gap: 6px; margin-left: auto; }
+  .lang-switch button { background: #262626; color: #ddd; border: 1px solid #444; padding: 6px 12px; font-size: 12px; }
+  .lang-switch button.active { background: #0a84ff; color: #fff; border-color: #0a84ff; }
+  h1 { font-size: 20px; margin: 0 0 10px; color: #fff; }
+  h2 { font-size: 18px; margin: 32px 0 8px; color: #fff; border-bottom: 1px solid #444; padding-bottom: 4px; }
+  h3 { font-size: 15px; margin: 16px 0 8px; color: #ccc; }
+  p { margin: 8px 0; }
+  ul { margin: 8px 0; padding-left: 22px; }
+  li { margin: 4px 0; }
+  pre { background: #151515; color: #b5e8b5; padding: 16px; margin: 16px 0; border-radius: 6px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; line-height: 1.5; white-space: pre; }
+  .lang-block { display: none; }
+  .lang-block.active { display: block; }
+  .info-box { background: #2a2a2a; border-left: 4px solid #0a84ff; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: 14px; }
+  code { background: #151515; padding: 1px 5px; border-radius: 3px; color: #b5e8b5; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button onclick="closeOrBack()">✕ Закрыть</button>
+  <div class="lang-switch">
+    <button data-lang="ru">RU</button>
+    <button data-lang="en">EN</button>
+  </div>
+</div>
+
+<!-- РУССКАЯ ВЕРСИЯ -->
+<div class="lang-block" id="lang-ru">
+  <h1>Работа с файлами</h1>
+
+  <div class="info-box">
+    Все функции открытия работают <b>через диалог</b> — окно выбора файла.
+    Путь к файлу указывать не нужно.
+  </div>
+
+  <h2 id="openexcel">openexcel([sheet]) — открыть Excel</h2>
+  <p>Диалог выбора файла. Если в книге <b>один лист</b> — сразу читает его.
+     Если <b>несколько</b> — открывается диалог выбора листа.</p>
+
+  <h3>Без аргументов — выбрать лист</h3>
+  <pre><code>m = openexcel()
+// → диалог выбора файла
+// → (если >1 листа) диалог выбора листа</code></pre>
+
+  <h3>Сразу нужный лист</h3>
+  <pre><code>m = openexcel("Лист2")   // по имени
+m = openexcel(2)         // по номеру
+m = openexcel("all")     // склеить все листы</code></pre>
+
+  <h3>Склеить все листы</h3>
+  <pre><code>m = openexcel("all")
+print("Строк всего:", lenrow(m))
+printshow(m, "Все листы склеены")</code></pre>
+
+  <h2 id="openexcelbook">openexcelbook() — Excel в переменные по листам</h2>
+  <p>Открывает <code>.xlsx</code>, читает <b>все</b> листы и создаёт переменные
+     <code>sheet_1</code>, <code>sheet_2</code>, <code>sheet_3</code> … по числу листов.
+     В правой панели печатается сводка.</p>
+
+  <pre><code>// Открываем Excel-таблицу с двумя листами
+l = openexcelbook()  // l = матрица N×1 с именами листов
+print(l)
+
+// Переменные sheet_1, sheet_2 созданы автоматически
+printshow(sheet_1)
+printshow(sheet_2)</code></pre>
+
+  <div class="info-box">
+    <b>Возвращает:</b> матрицу <code>N×1</code> с именами листов.<br>
+    <b>Печатает:</b> сводку <code>var, sheet, rows, cols, status</code> в правой панели.<br>
+    <b>status:</b> <code>ok</code> — данные прочитаны, <code>empty</code> — лист пустой.
+  </div>
+
+  <h3>Пример полного цикла</h3>
+  <pre><code>// Когда запустите код, откройте Excel-файл, в котором больше одного листа
+l = openexcelbook()
+print(l)
+
+printshow(sheet_1)
+printshow(sheet_2)
+
+// Сохраняем 2 таблицы в новую книгу, переименовав листы
+saveexcelbook(sheet_1, "One", sheet_2, "Two")</code></pre>
+
+  <h2 id="excelsheets">excelsheets() — список листов</h2>
+  <p>Диалог выбора файла → матрица <code>N×1</code> с именами листов.</p>
+
+  <pre><code>sheets = excelsheets()
+printshow(sheets, "Листы")
+// Лист1
+// Лист2
+// Данные</code></pre>
+
+  <h2 id="opencsv">opencsv() — открыть CSV</h2>
+  <pre><code>m = opencsv()
+print(m)</code></pre>
+
+  <h2 id="opentxt">opentxt() — открыть TXT</h2>
+  <pre><code>m = opentxt()
+print(m)</code></pre>
+
+  <h2 id="opensqlite">opensqlite([table, where]) — открыть SQLite</h2>
+  <pre><code>m = opensqlite()                    // первая таблица
+m = opensqlite("users")             // таблица users
+m = opensqlite("users", "id > 5")   // users с WHERE</code></pre>
+
+  <h2>Куда сохранять?</h2>
+  <p>См. <a href="files_save.html" style="color:#0a84ff;">Сохранение файлов</a>.</p>
+</div>
+
+<!-- АНГЛИЙСКАЯ ВЕРСИЯ -->
+<div class="lang-block" id="lang-en">
+  <h1>Working with files</h1>
+
+  <div class="info-box">
+    All open functions work <b>through a dialog</b> — a file picker.
+    You don't pass file paths.
+  </div>
+
+  <h2 id="openexcel-en">openexcel([sheet]) — open Excel</h2>
+  <p>File picker. If the workbook has <b>one sheet</b> — it is read immediately.
+     If <b>several</b> — a sheet picker appears.</p>
+
+  <pre><code>m = openexcel()
+// → file picker
+// → (if >1 sheet) sheet picker</code></pre>
+
+  <pre><code>m = openexcel("Sheet2")   // by name
+m = openexcel(2)          // by number
+m = openexcel("all")      // concatenate all sheets</code></pre>
+
+  <h2 id="openexcelbook-en">openexcelbook() — Excel → variables per sheet</h2>
+  <p>Opens <code>.xlsx</code>, reads <b>all</b> sheets and creates variables
+     <code>sheet_1</code>, <code>sheet_2</code>, <code>sheet_3</code> … per sheet.
+     A summary is printed to the output panel.</p>
+
+  <pre><code>// Open an Excel file with two sheets
+l = openexcelbook()  // l = N×1 matrix with sheet names
+print(l)
+
+// Variables sheet_1, sheet_2 are created automatically
+printshow(sheet_1)
+printshow(sheet_2)</code></pre>
+
+  <div class="info-box">
+    <b>Returns:</b> an <code>N×1</code> matrix with sheet names.<br>
+    <b>Prints:</b> the summary <code>var, sheet, rows, cols, status</code>.<br>
+    <b>status:</b> <code>ok</code> — data read, <code>empty</code> — empty sheet.
+  </div>
+
+  <h3>Full cycle</h3>
+  <pre><code>// When you run the code, open an Excel file with more than one sheet
+l = openexcelbook()
+print(l)
+
+printshow(sheet_1)
+printshow(sheet_2)
+
+// Save 2 tables to a new book, renaming the sheets
+saveexcelbook(sheet_1, "One", sheet_2, "Two")</code></pre>
+
+  <h2 id="excelsheets-en">excelsheets() — list of sheets</h2>
+  <pre><code>sheets = excelsheets()
+printshow(sheets, "Sheets")</code></pre>
+
+  <h2 id="opencsv-en">opencsv()</h2>
+  <pre><code>m = opencsv()</code></pre>
+
+  <h2 id="opentxt-en">opentxt()</h2>
+  <pre><code>m = opentxt()</code></pre>
+
+  <h2 id="opensqlite-en">opensqlite([table, where])</h2>
+  <pre><code>m = opensqlite()</code></pre>
+</div>
+
+<script>
+function detectLang() {
+  const params = new URLSearchParams(location.search);
+  const q = (params.get("lang") || "").toLowerCase();
+  if (q === "ru" || q === "en") return q;
+  return "ru";
+}
+let LANG = detectLang();
+function applyLang(l) {
+  LANG = l;
+  document.querySelectorAll('.lang-block').forEach(el => el.classList.toggle('active', el.id === 'lang-'+l));
+  document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+}
+document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+applyLang(LANG);
+
+function closeOrBack() {
+  window.close();
+  setTimeout(() => { window.location.href = "index.html"; }, 100);
+}
+</script>
+<script src="highlight.js"></script>
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Срезы столбцов — ScriptAr</title>
+<style>
+  body {
+    margin: 0;
+    padding: 24px;
+    background: #1e1e1e;
+    color: #ddd;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .top-bar { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+  button { background: #333; color: #eee; border: 0; border-radius: 4px; padding: 8px 16px; font-size: 13px; cursor: pointer; }
+  button:hover { background: #444; }
+  .lang-switch { display: flex; gap: 6px; margin-left: auto; }
+  .lang-switch button { background: #262626; color: #ddd; border: 1px solid #444; padding: 6px 12px; font-size: 12px; }
+  .lang-switch button.active { background: #0a84ff; color: #fff; border-color: #0a84ff; }
+
+  /* Никакого жирного нигде: ни в заголовках, ни в b/strong */
+  body, h1, h2, h3, b, strong, th { font-weight: normal; }
+
+  h1 { font-size: 20px; margin: 0 0 10px; color: #fff; }
+  h2 { font-size: 18px; margin: 28px 0 8px; color: #fff; }
+  p { margin: 8px 0; }
+
+  .lang-block { display: none; }
+  .lang-block.active { display: block; }
+
+  /* Сплошной текст: без фона и рамок. Подсветка — только цветом букв. */
+  pre, code {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 13.5px;
+    line-height: 1.5;
+    white-space: pre;
+  }
+  pre {
+    margin: 8px 0 16px 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: #ddd;
+  }
+  code {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: #ddd;
+  }
+
+  /* подсветка из highlight.js */
+  .hl-str     { color: #e6db74; }
+  .hl-comment { color: #75715e; font-style: italic; }
+  .hl-num     { color: #ae81ff; }
+  .hl-kw      { color: #f92672; }
+  .hl-atom    { color: #66d9ef; }
+  .hl-fn      { color: #a6e22e; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button onclick="closeOrBack()">✕ Закрыть</button>
+  <div class="lang-switch">
+    <button data-lang="ru">RU</button>
+    <button data-lang="en">EN</button>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- РУССКАЯ ВЕРСИЯ -->
+<!-- ============================================================ -->
+<div class="lang-block" id="lang-ru">
+  <h1>Как работать с колонками</h1>
+
+  <p>Колонка — это второй аргумент в квадратных скобках: <code>m[строки, колонки]</code>.</p>
+
+  <p>Исходная таблица:</p>
+  <pre><code>m = ["Имя", "Отдел", "Итого";
+     "Аня",   "IT",    100;
+     "Боб",   "HR",     80;
+     "Света", "IT",    120;
+     "Гоша",  "HR",     90;
+     "Даша",  "IT",    110]
+print(m)</code></pre>
+
+  <p>Вывод (вся таблица):</p>
+  <pre><code>Имя    Отдел   Итого
+Аня    IT      100
+Боб    HR      80
+Света  IT      120
+Гоша   HR      90
+Даша   IT      110</code></pre>
+
+  <p>В программировании таблиц можно использовать только колонку, если участвуют все строки. В этом случае пишем слово <code>column</code>.</p>
+
+  <h2>Столбец по номеру: в расчёты включается заголовок</h2>
+  <pre><code>print(m[column 3])</code></pre>
+  <p>Вывод:</p>
+  <pre><code>Итого 100 80 120 90 110</code></pre>
+
+  <h2>Столбец по имени: в расчёты не включается заголовок</h2>
+  <pre><code>print(m[column "Имя"])</code></pre>
+  <p>Вывод:</p>
+  <pre><code>Аня Боб Света Гоша Даша</code></pre>
+
+  <h2>Строки с номером столбца</h2>
+  <pre><code>print(m[:, 3])</code></pre>
+  <p>Вывод:</p>
+  <pre><code>Итого 100 80 120 90 110</code></pre>
+
+  <h2>Строки с именем столбца (заголовок не участвует)</h2>
+  <pre><code>print(m[:, "Итого"])</code></pre>
+  <p>Вывод:</p>
+  <pre><code>100 80 120 90 110</code></pre>
+
+  <h2>Диапазон строк со столбцом (обработка начинается с 4-й строки и до конца)</h2>
+  <pre><code>print(m[4:end, "Итого"])</code></pre>
+  <p>Вывод:</p>
+  <pre><code>120 90 110</code></pre>
+
+  <h2>Диапазон строк со столбцом (с 4-й по 5-ю строки)</h2>
+  <pre><code>print(m[4:5, "Итого"])</code></pre>
+  <p>Вывод:</p>
+  <pre><code>120 90</code></pre>
+
+  <h2>Последние 2 строки со столбцом</h2>
+  <pre><code>print(m[last 2, "Итого"])</code></pre>
+  <p>Вывод:</p>
+  <pre><code>90 110</code></pre>
+
+  <h2>Сводная таблица</h2>
+  <p>Кратко о том, что берёт каждый срез и попадает ли заголовок в результат:</p>
+  <pre><code>m[:, 2]              → все строки, столбец 2              — заголовок входит
+m[:, "Итого"]        → все строки, столбец по имени       — заголовок не входит
+m[column "Итого"]    → то же, короче                      — заголовок не входит
+m[column 2]          → то же, по номеру                   — заголовок входит
+m[2:end, 2]          → со 2-й строки, столбец 2           — заголовок не входит
+m[5:10, 2]           → строки 5..10, столбец 2            — заголовок не входит
+m[last 5, 2]         → последние 5 строк, столбец 2       — заголовок не входит
+m[last 5, "Итого"]   → последние 5 строк, столбец по имени — заголовок не входит</code></pre>
+
+  <h2>Где работают срезы</h2>
+  <p>Срезы (в том числе <code>m[column "..."]</code>) можно передавать в функции, которые ожидают столбец:</p>
+  <pre><code>// Скалярные агрегаты
+sum(m[column "Итого"])            // 500
+avg(m[column "Итого"])            // 100
+min(m[column "Итого"])            // 80
+max(m[column "Итого"])            // 120
+
+// Условные агрегаты
+sumif(m[column "Отдел"] == "IT", m[column "Итого"])   // 330
+countif(m[column "Отдел"] == "IT")                    // 3
+
+// Группировка
+groupby(by m[column "Отдел"], agg sum(m[column "Итого"]))
+groupagg(m[column "Отдел"], m[column "Итого"], sum, "TOTAL")
+
+// Сводная
+pivot(m[column "Отдел"], m[column "Имя"], m[column "Итого"], sum)
+
+// Фильтрация
+filterif(m[column "Отдел"] == "IT")
+
+// Заполнение
+filldown(m[column "Отдел"])</code></pre>
+
+  <h2>Оба варианта работают во всех функциях</h2>
+  <p>Важно: <code>m[:, "Колонка"]</code> и <code>m[column "Колонка"]</code> — полные аналоги. Парсер разворачивает <code>m[column "X"]</code> в <code>m[:, "X"]</code>, а <code>m[column N]</code> — в <code>m[:, N]</code>. Поэтому оба варианта работают во всех функциях: <code>sum</code>, <code>avg</code>, <code>min</code>, <code>max</code>, <code>count</code>, <code>filterif</code>, <code>groupby</code>, <code>groupagg</code>, <code>pivot</code>, <code>sort</code>, <code>vlookup</code>, <code>filldown</code>, <code>sumif</code>, <code>countif</code> и любых других, которые принимают столбец. Выбирайте тот, который вам удобнее читать.</p>
+
+  <h2>Ограничения</h2>
+  <p>1. column работает только с литералом. После <code>column</code> должно идти число, строка в кавычках или <code>all</code>.</p>
+  <pre><code>❌ m[column x]          — не сработает (x — переменная)
+✅ m[:, x]              — работает
+✅ m[column "Отдел"]    — работает
+✅ m[column 2]          — работает</code></pre>
+
+  <p>2. column — обычная переменная вне [...]. Код <code>column = 5</code> работает как обычно. Код <code>m[column "Отдел"]</code> понимает <code>column</code> как маркер, потому что он внутри <code>[...]</code> и за ним идёт литерал. Код <code>m[column]</code> понимает <code>column</code> как переменную (значение = 5) — то есть это <code>m[5]</code> (одна строка).</p>
+
+  <p>3. Нет диапазона столбцов через column. <code>m[column 1:3]</code> — не поддерживается. Для диапазона используйте классический срез: <code>m[:, 1:3]</code>.</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- АНГЛИЙСКАЯ ВЕРСИЯ -->
+<!-- ============================================================ -->
+<div class="lang-block" id="lang-en">
+  <h1>How to work with columns</h1>
+
+  <p>A column is the second argument in square brackets: <code>m[rows, columns]</code>.</p>
+
+  <p>Source table:</p>
+  <pre><code>m = ["Name", "Dept", "Total";
+     "Ann",  "IT",   100;
+     "Bob",  "HR",    80;
+     "Vic",  "IT",   120;
+     "Joe",  "HR",    90;
+     "Sue",  "IT",   110]
+print(m)</code></pre>
+
+  <p>Output (whole table):</p>
+  <pre><code>Name   Dept   Total
+Ann    IT     100
+Bob    HR     80
+Vic    IT     120
+Joe    HR     90
+Sue    IT     110</code></pre>
+
+  <p>In table programming you can use only the column if all rows are involved. In this case we write the word <code>column</code>.</p>
+
+  <h2>Column by number: the header is included</h2>
+  <pre><code>print(m[column 3])</code></pre>
+  <p>Output:</p>
+  <pre><code>Total 100 80 120 90 110</code></pre>
+
+  <h2>Column by name: the header is not included</h2>
+  <pre><code>print(m[column "Name"])</code></pre>
+  <p>Output:</p>
+  <pre><code>Ann Bob Vic Joe Sue</code></pre>
+
+  <h2>Rows with column number</h2>
+  <pre><code>print(m[:, 3])</code></pre>
+  <p>Output:</p>
+  <pre><code>Total 100 80 120 90 110</code></pre>
+
+  <h2>Rows with column name (header is not included)</h2>
+  <pre><code>print(m[:, "Total"])</code></pre>
+  <p>Output:</p>
+  <pre><code>100 80 120 90 110</code></pre>
+
+  <h2>Row range with column (from row 4 to the end)</h2>
+  <pre><code>print(m[4:end, "Total"])</code></pre>
+  <p>Output:</p>
+  <pre><code>120 90 110</code></pre>
+
+  <h2>Row range with column (rows 4 to 5)</h2>
+  <pre><code>print(m[4:5, "Total"])</code></pre>
+  <p>Output:</p>
+  <pre><code>120 90</code></pre>
+
+  <h2>Last 2 rows with column</h2>
+  <pre><code>print(m[last 2, "Total"])</code></pre>
+  <p>Output:</p>
+  <pre><code>90 110</code></pre>
+
+  <h2>Summary</h2>
+  <pre><code>m[:, 2]              → all rows, column 2              — header included
+m[:, "Total"]        → all rows, column by name        — header not included
+m[column "Total"]    → same, shorter                   — header not included
+m[column 2]          → same, by number                 — header included
+m[2:end, 2]          → from row 2, column 2            — header not included
+m[5:10, 2]           → rows 5..10, column 2            — header not included
+m[last 5, 2]         → last 5 rows, column 2           — header not included
+m[last 5, "Total"]   → last 5 rows, column by name     — header not included</code></pre>
+
+  <h2>Where slices work</h2>
+  <pre><code>// Scalar aggregates
+sum(m[column "Total"])
+avg(m[column "Total"])
+min(m[column "Total"])
+max(m[column "Total"])
+
+// Conditional aggregates
+sumif(m[column "Dept"] == "IT", m[column "Total"])
+countif(m[column "Dept"] == "IT")
+
+// Grouping
+groupby(by m[column "Dept"], agg sum(m[column "Total"]))
+groupagg(m[column "Dept"], m[column "Total"], sum, "TOTAL")
+
+// Pivot
+pivot(m[column "Dept"], m[column "Name"], m[column "Total"], sum)
+
+// Filtering
+filterif(m[column "Dept"] == "IT")
+
+// Filling
+filldown(m[column "Dept"])</code></pre>
+
+  <h2>Both forms work in all functions</h2>
+  <p>Important: <code>m[:, "Column"]</code> and <code>m[column "Column"]</code> are exact equivalents. The parser expands <code>m[column "X"]</code> into <code>m[:, "X"]</code>, and <code>m[column N]</code> into <code>m[:, N]</code>. So both forms work in all functions: <code>sum</code>, <code>avg</code>, <code>min</code>, <code>max</code>, <code>count</code>, <code>filterif</code>, <code>groupby</code>, <code>groupagg</code>, <code>pivot</code>, <code>sort</code>, <code>vlookup</code>, <code>filldown</code>, <code>sumif</code>, <code>countif</code> and any other function that accepts a column. Pick the one that reads better for you.</p>
+
+  <h2>Limitations</h2>
+  <p>1. column works only with a literal. After <code>column</code> there must be a number, a quoted string or <code>all</code>.</p>
+  <pre><code>❌ m[column x]          — won't work (x is a variable)
+✅ m[:, x]              — works
+✅ m[column "Dept"]     — works
+✅ m[column 2]          — works</code></pre>
+
+  <p>2. column is an ordinary variable outside [...]. Code <code>column = 5</code> works as usual. Code <code>m[column "Dept"]</code> treats <code>column</code> as a marker, because it is inside <code>[...]</code> and is followed by a literal. Code <code>m[column]</code> treats <code>column</code> as a variable (value = 5) — that is, it is <code>m[5]</code> (a single row).</p>
+
+  <p>3. No column range via column. <code>m[column 1:3]</code> — not supported. For a range use the classic slice: <code>m[:, 1:3]</code>.</p>
+</div>
+
+<script>
+function detectLang() {
+  const params = new URLSearchParams(location.search);
+  const q = (params.get("lang") || "").toLowerCase();
+  if (q === "ru" || q === "en") return q;
+  return "ru";
+}
+let LANG = detectLang();
+function applyLang(l) {
+  LANG = l;
+  document.querySelectorAll('.lang-block').forEach(el => el.classList.toggle('active', el.id === 'lang-'+l));
+  document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+}
+document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+applyLang(LANG);
+
+function closeOrBack() {
+  window.close();
+  setTimeout(() => { window.location.href = "index.html"; }, 100);
+}
+</script>
+<script src="highlight.js"></script>
+</body>
+</html>

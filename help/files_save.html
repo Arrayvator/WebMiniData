@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сохранение файлов — ScriptAr</title>
+<style>
+  body { margin: 0; padding: 24px; background: #1e1e1e; color: #ddd; font-family: system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.5; }
+  .top-bar { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+  button { background: #333; color: #eee; border: 0; border-radius: 4px; padding: 8px 16px; font-size: 13px; cursor: pointer; }
+  button:hover { background: #444; }
+  .lang-switch { display: flex; gap: 6px; margin-left: auto; }
+  .lang-switch button { background: #262626; color: #ddd; border: 1px solid #444; padding: 6px 12px; font-size: 12px; }
+  .lang-switch button.active { background: #0a84ff; color: #fff; border-color: #0a84ff; }
+  h1 { font-size: 20px; margin: 0 0 10px; color: #fff; }
+  h2 { font-size: 18px; margin: 24px 0 8px; color: #fff; }
+  h3 { font-size: 15px; margin: 16px 0 8px; color: #ccc; }
+  p { margin: 8px 0; }
+  pre { background: #151515; color: #b5e8b5; padding: 16px; margin: 16px 0; border-radius: 6px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; line-height: 1.5; white-space: pre; }
+  .lang-block { display: none; }
+  .lang-block.active { display: block; }
+  .info-box { background: #2a2a2a; border-left: 4px solid #0a84ff; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button onclick="closeOrBack()">✕ Закрыть</button>
+  <div class="lang-switch">
+    <button data-lang="ru">RU</button>
+    <button data-lang="en">EN</button>
+  </div>
+</div>
+
+<!-- РУССКАЯ ВЕРСИЯ -->
+<div class="lang-block" id="lang-ru">
+  <h1>Сохранение файлов</h1>
+
+  <div class="info-box">
+    Все <code>save*</code> функции <b>скачивают</b> файл в «Загрузки».
+    Имя файла — <code>result.*</code>. Имя листа по умолчанию — <code>Лист1, Лист2, …</code>.
+  </div>
+
+  <h2 id="saveexcel">saveexcel(m1, m2, m3, …) — скачать .xlsx</h2>
+  <p>Каждый аргумент-матрица становится отдельным листом.
+     Порядок листов — порядок аргументов.</p>
+
+  <div class="info-box">
+    <b>Старое имя:</b> <code>saveexcelbook</code> работает как алиас и делает то же самое.
+    В новом коде используйте <code>saveexcel</code>.
+  </div>
+
+  <h3>С явными именами листов</h3>
+  <pre><code>// Сохраняем 2 таблицы в книгу Excel по листам:
+// "One" — имя первой вкладки, "Two" — имя второй вкладки
+saveexcel(sheet_1, "One", sheet_2, "Two")</code></pre>
+
+  <h3>Без имён</h3>
+  <pre><code>m1 = ["A", "B"; 1, 2]
+m2 = ["X", "Y"; 3, 4]
+m3 = ["P", "Q"; 5, 6]
+
+saveexcel(m1, m2, m3)
+// → result.xlsx
+//   лист 1 (Лист1) = m1
+//   лист 2 (Лист2) = m2
+//   лист 3 (Лист3) = m3</code></pre>
+
+  <h3>Один лист</h3>
+  <pre><code>m = ["Name", "Dept"; "Ann", "IT"]
+saveexcel(m)
+// → result.xlsx, один лист Лист1</code></pre>
+
+  <div class="info-box">
+    <b>Правила:</b><br>
+    • Имя листа ≤ 31 симв.<br>
+    • Символы <code>\ / ? * [ ] :</code> заменяются на <code>_</code>.<br>
+    • Дубликаты имён → <code>Лист1_1</code>.<br>
+    • Файл всегда скачивается как <code>result.xlsx</code>.
+  </div>
+
+  <h2>savecsv(m) — сохранить в CSV</h2>
+  <pre><code>m = ["Name", "Dept"; "Ann", "IT"]
+savecsv(m)
+// → result.csv</code></pre>
+
+  <h2>savetxt(m [, "разделитель"]) — сохранить в TXT</h2>
+  <pre><code>m = ["Name", "Dept"; "Ann", "IT"]
+savetxt(m)         // разделитель ;
+savetxt(m, ",")    // разделитель ,
+// → result.txt</code></pre>
+
+  <h2>savesqlite(m [, "имя_таблицы"]) — сохранить в SQLite</h2>
+  <pre><code>m = ["Name", "Dept"; "Ann", "IT"]
+savesqlite(m)
+savesqlite(m, "users")
+// → result.db</code></pre>
+</div>
+
+<!-- АНГЛИЙСКАЯ ВЕРСИЯ -->
+<div class="lang-block" id="lang-en">
+  <h1>Saving files</h1>
+
+  <div class="info-box">
+    All <code>save*</code> functions <b>download</b> a file to "Downloads".
+    File name is <code>result.*</code>. Default sheet name — <code>Sheet1, Sheet2, …</code>
+    (Russian locale: <code>Лист1, Лист2, …</code>).
+  </div>
+
+  <h2 id="saveexcel-en">saveexcel(m1, m2, m3, …) — download .xlsx</h2>
+
+  <div class="info-box">
+    <b>Old name:</b> <code>saveexcelbook</code> still works as an alias and does the same thing.
+    Use <code>saveexcel</code> in new code.
+  </div>
+
+  <h3>Explicit sheet names</h3>
+  <pre><code>// Save 2 tables to an Excel book, sheet by sheet:
+// "One" — name of the first tab, "Two" — name of the second tab
+saveexcel(sheet_1, "One", sheet_2, "Two")</code></pre>
+
+  <h3>Without names</h3>
+  <pre><code>m1 = ["A", "B"; 1, 2]
+m2 = ["X", "Y"; 3, 4]
+m3 = ["P", "Q"; 5, 6]
+
+saveexcel(m1, m2, m3)
+// → result.xlsx
+//   Лист1 = m1
+//   Лист2 = m2
+//   Лист3 = m3</code></pre>
+
+  <h3>Single sheet</h3>
+  <pre><code>m = ["Name", "Dept"; "Ann", "IT"]
+saveexcel(m)
+// → result.xlsx, one sheet Лист1</code></pre>
+
+  <div class="info-box">
+    <b>Rules:</b><br>
+    • Sheet name ≤ 31 chars.<br>
+    • Characters <code>\ / ? * [ ] :</code> are replaced by <code>_</code>.<br>
+    • Duplicate names → <code>Лист1_1</code>.<br>
+    • File is always downloaded as <code>result.xlsx</code>.
+  </div>
+
+  <h2>savecsv(m)</h2>
+  <pre><code>savecsv(m)</code></pre>
+
+  <h2>savetxt(m [, "delimiter"])</h2>
+  <pre><code>savetxt(m)         // delimiter ;
+savetxt(m, ",")    // delimiter ,</code></pre>
+
+  <h2>savesqlite(m [, "table_name"])</h2>
+  <pre><code>savesqlite(m)
+savesqlite(m, "users")</code></pre>
+</div>
+
+<script>
+function detectLang() {
+  const params = new URLSearchParams(location.search);
+  const q = (params.get("lang") || "").toLowerCase();
+  if (q === "ru" || q === "en") return q;
+  return "ru";
+}
+let LANG = detectLang();
+function applyLang(l) {
+  LANG = l;
+  document.querySelectorAll('.lang-block').forEach(el => el.classList.toggle('active', el.id === 'lang-'+l));
+  document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+}
+document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+applyLang(LANG);
+
+function closeOrBack() {
+  window.close();
+  setTimeout(() => { window.location.href = "index.html"; }, 100);
+}
+</script>
+<script src="highlight.js"></script>
+</body>
+</html>

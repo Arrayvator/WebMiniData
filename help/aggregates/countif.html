@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>countif — ScriptAr</title>
+<style>
+  body { margin: 0; padding: 24px; background: #1e1e1e; color: #ddd; font-family: system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.5; }
+  .top-bar { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+  button { background: #333; color: #eee; border: 0; border-radius: 4px; padding: 8px 16px; font-size: 13px; cursor: pointer; }
+  button:hover { background: #444; }
+  .lang-switch { display: flex; gap: 6px; margin-left: auto; }
+  .lang-switch button { background: #262626; color: #ddd; border: 1px solid #444; padding: 6px 12px; font-size: 12px; }
+  .lang-switch button.active { background: #0a84ff; color: #fff; border-color: #0a84ff; }
+  h1 { font-size: 20px; margin: 0 0 10px; color: #fff; }
+  h2 { font-size: 16px; margin: 24px 0 8px; color: #fff; }
+  p { margin: 8px 0; }
+  pre { background: #151515; color: #b5e8b5; padding: 16px; margin: 16px 0; border-radius: 6px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; line-height: 1.5; white-space: pre; }
+  .hl-kw { color: #f92672; }
+  .hl-str { color: #e6db74; }
+  .hl-num { color: #ae81ff; }
+  .hl-atom { color: #66d9ef; }
+  .hl-fn { color: #a6e22e; text-decoration: none; }
+  .hl-comment { color: #75715e; font-style: italic; }
+  .lang-block { display: none; }
+  .lang-block.active { display: block; }
+  .info-box { background: #2a2a2a; border-left: 4px solid #0a84ff; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button onclick="closeOrBack()">✕ Закрыть</button>
+  <div class="lang-switch">
+    <button data-lang="ru">RU</button>
+    <button data-lang="en">EN</button>
+  </div>
+</div>
+
+<div class="lang-block" id="lang-ru">
+  <h1>countif() — Количество по условию</h1>
+  <p>Возвращает количество строк, которые удовлетворяют заданному условию.</p>
+
+  <h2>Синтаксис</h2>
+  <pre><code>countif(условие)</code></pre>
+
+  <h2>Пример 1. Простое условие</h2>
+  <pre><code>m = ["Имя", "Отдел";
+     "Аня", "IT";
+     "Боб", "HR";
+     "Света", "IT";
+     "Гоша", "HR"]
+
+c = countif(m[:, "Отдел"] == "IT")
+print(c)
+/*
+2
+*/</code></pre>
+
+  <h2>Пример 2. С числовым сравнением</h2>
+  <pre><code>m = ["Имя", "Возраст";
+     "Аня", 25;
+     "Боб", 30;
+     "Света", 35;
+     "Гоша", 40]
+
+c = countif(m[:, "Возраст"] > 30)
+print(c)
+/*
+2
+*/</code></pre>
+
+  <h2>Пример 3. Сложное условие (and)</h2>
+  <pre><code>m = ["Имя", "Отдел", "Возраст";
+     "Аня", "IT", 25;
+     "Боб", "HR", 30;
+     "Света", "IT", 35;
+     "Гоша", "HR", 40]
+
+// Сколько IT-шников старше 30?
+c = countif(m[:, "Отдел"] == "IT" and m[:, "Возраст"] > 30)
+print(c)
+/*
+1
+*/</code></pre>
+</div>
+
+<div class="lang-block" id="lang-en">
+  <h1>countif() — Count by condition</h1>
+  <p>Returns the number of rows that satisfy the condition.</p>
+
+  <h2>Syntax</h2>
+  <pre><code>countif(condition)</code></pre>
+
+  <h2>Example 1. Simple condition</h2>
+  <pre><code>m = ["Name", "Dept";
+     "Ann", "IT";
+     "Bob", "HR";
+     "Vic", "IT";
+     "Joe", "HR"]
+
+c = countif(m[:, "Dept"] == "IT")
+print(c)
+/*
+2
+*/</code></pre>
+
+  <h2>Example 2. Numeric comparison</h2>
+  <pre><code>m = ["Name", "Age";
+     "Ann", 25;
+     "Bob", 30;
+     "Vic", 35;
+     "Joe", 40]
+
+c = countif(m[:, "Age"] > 30)
+print(c)
+/*
+2
+*/</code></pre>
+
+  <h2>Example 3. Complex condition (and)</h2>
+  <pre><code>m = ["Name", "Dept", "Age";
+     "Ann", "IT", 25;
+     "Bob", "HR", 30;
+     "Vic", "IT", 35;
+     "Joe", "HR", 40]
+
+// How many IT employees over 30?
+c = countif(m[:, "Dept"] == "IT" and m[:, "Age"] > 30)
+print(c)
+/*
+1
+*/</code></pre>
+</div>
+
+<script>
+function detectLang() {
+  const params = new URLSearchParams(location.search);
+  const q = (params.get("lang") || "").toLowerCase();
+  if (q === "ru" || q === "en") return q;
+  return "ru";
+}
+let LANG = detectLang();
+function applyLang(l) {
+  LANG = l;
+  document.querySelectorAll('.lang-block').forEach(el => el.classList.toggle('active', el.id === 'lang-'+l));
+  document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+}
+document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+applyLang(LANG);
+
+function closeOrBack() {
+  window.close();
+  setTimeout(() => { window.location.href = "../index.html"; }, 100);
+}
+</script>
+<script src="../highlight.js"></script>
+</body>
+</html>

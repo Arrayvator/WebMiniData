@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>len — ScriptAr</title>
+<style>
+  body { margin: 0; padding: 24px; background: #1e1e1e; color: #ddd; font-family: system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.5; }
+  .top-bar { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+  button { background: #333; color: #eee; border: 0; border-radius: 4px; padding: 8px 16px; font-size: 13px; cursor: pointer; }
+  button:hover { background: #444; }
+  .lang-switch { display: flex; gap: 6px; margin-left: auto; }
+  .lang-switch button { background: #262626; color: #ddd; border: 1px solid #444; padding: 6px 12px; font-size: 12px; }
+  .lang-switch button.active { background: #0a84ff; color: #fff; border-color: #0a84ff; }
+  h1 { font-size: 20px; margin: 0 0 10px; color: #fff; }
+  h2 { font-size: 16px; margin: 24px 0 8px; color: #fff; }
+  p { margin: 8px 0; }
+  pre { background: #151515; color: #b5e8b5; padding: 16px; margin: 16px 0; border-radius: 6px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; line-height: 1.5; white-space: pre; }
+  .lang-block { display: none; }
+  .lang-block.active { display: block; }
+  .info-box { background: #2a2a2a; border-left: 4px solid #0a84ff; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: 14px; }
+  .warn-box { background: #2a1a1a; border-left: 4px solid #d9534f; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: 14px; }
+  code { background: #151515; padding: 1px 5px; border-radius: 3px; color: #b5e8b5; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button onclick="closeOrBack()">✕ Закрыть</button>
+  <div class="lang-switch">
+    <button data-lang="ru">RU</button>
+    <button data-lang="en">EN</button>
+  </div>
+</div>
+
+<div class="lang-block" id="lang-ru">
+  <h1>len() — Длина значения</h1>
+  <p>Возвращает количество символов в строковом представлении значения.</p>
+
+  <h2>Синтаксис</h2>
+  <pre><code>len(x)</code></pre>
+
+  <div class="info-box">
+    <b>Правила:</b><br>
+    • <code>None</code> → 0<br>
+    • Число → длина его строки, включая точку и минус<br>
+    • Логическое → <code>"true"</code> = 4, <code>"false"</code> = 5<br>
+    • Строка → количество символов<br>
+    • Матрица или список → <b>ошибка</b>
+  </div>
+
+  <h2>Примеры</h2>
+  <pre><code>print(len(42))          // 2
+print(len(1.23))        // 4
+print(len(-1.5))        // 4
+print(len("Аня"))       // 3
+print(len("Hello"))     // 5
+print(len(None))        // 0
+print(len(true))        // 4
+print(len(false))       // 5</code></pre>
+
+  <h2>В матрице</h2>
+  <p>Примените к конкретной ячейке:</p>
+  <pre><code>m = ["Имя", "Возраст";
+     "Аня", 25;
+     "Боб", 15;
+     "Света", 32]
+
+print(len(m[1, 1]))     // 3  — длина "Имя"
+print(len(m[2, 1]))     // 3  — длина "Аня"
+print(len(m[2, 2]))     // 2  — длина "25"</code></pre>
+
+  <h2>Ошибки</h2>
+  <div class="warn-box">
+    <b>Нельзя применять len к матрице или списку:</b><br>
+    <code>len(m)</code> — ошибка (это матрица)<br>
+    <code>len(m[:, "Имя"])</code> — ошибка (это список)<br><br>
+    Используйте <code>lenrow(m)</code> и <code>lencol(m)</code> для размеров матрицы.
+  </div>
+
+  <h2>В цикле</h2>
+  <pre><code>m = ["Имя", "Возраст";
+     "Аня", 25;
+     "Боб", 15;
+     "Света", 32]
+
+for i = 2 to lenrow(m) {
+    print(m[i, "Имя"], "—", len(m[i, "Имя"]), "символов")
+}</code></pre>
+</div>
+
+<div class="lang-block" id="lang-en">
+  <h1>len() — Length of a value</h1>
+  <p>Returns the number of characters in the string representation of a value.</p>
+
+  <h2>Syntax</h2>
+  <pre><code>len(x)</code></pre>
+
+  <div class="info-box">
+    <b>Rules:</b><br>
+    • <code>None</code> → 0<br>
+    • Number → length of its string form, including dot and minus<br>
+    • Boolean → <code>"true"</code> = 4, <code>"false"</code> = 5<br>
+    • String → number of characters<br>
+    • Matrix or list → <b>error</b>
+  </div>
+
+  <h2>Examples</h2>
+  <pre><code>print(len(42))          // 2
+print(len(1.23))        // 4
+print(len(-1.5))        // 4
+print(len("Ann"))       // 3
+print(len("Hello"))     // 5
+print(len(None))        // 0
+print(len(true))        // 4
+print(len(false))       // 5</code></pre>
+
+  <h2>Inside a matrix</h2>
+  <p>Apply to a specific cell:</p>
+  <pre><code>m = ["Name", "Age";
+     "Ann", 25;
+     "Bob", 15;
+     "Vic", 32]
+
+print(len(m[1, 1]))     // 4  — "Name"
+print(len(m[2, 1]))     // 3  — "Ann"
+print(len(m[2, 2]))     // 2  — "25"</code></pre>
+
+  <h2>Errors</h2>
+  <div class="warn-box">
+    <b>len cannot be applied to a matrix or list:</b><br>
+    <code>len(m)</code> — error (it's a matrix)<br>
+    <code>len(m[:, "Name"])</code> — error (it's a list)<br><br>
+    Use <code>lenrow(m)</code> and <code>lencol(m)</code> for matrix dimensions.
+  </div>
+</div>
+
+<script>
+function detectLang() {
+  const params = new URLSearchParams(location.search);
+  const q = (params.get("lang") || "").toLowerCase();
+  if (q === "ru" || q === "en") return q;
+  return "ru";
+}
+let LANG = detectLang();
+function applyLang(l) {
+  LANG = l;
+  document.querySelectorAll('.lang-block').forEach(el => el.classList.toggle('active', el.id === 'lang-'+l));
+  document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+}
+document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+applyLang(LANG);
+
+function closeOrBack() {
+  window.close();
+  setTimeout(() => { window.location.href = "index.html"; }, 100);
+}
+</script>
+<script src="highlight.js"></script>
+</body>
+</html>

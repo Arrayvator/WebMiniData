@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Изменение таблицы без функций — ScriptAr</title>
+<style>
+  body { margin: 0; padding: 24px; background: #1e1e1e; color: #ddd; font-family: system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.5; }
+  .top-bar { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+  button { background: #333; color: #eee; border: 0; border-radius: 4px; padding: 8px 16px; font-size: 13px; cursor: pointer; }
+  button:hover { background: #444; }
+  .lang-switch { display: flex; gap: 6px; margin-left: auto; }
+  .lang-switch button { background: #262626; color: #ddd; border: 1px solid #444; padding: 6px 12px; font-size: 12px; }
+  .lang-switch button.active { background: #0a84ff; color: #fff; border-color: #0a84ff; }
+  h1 { font-size: 20px; margin: 0 0 10px; color: #fff; }
+  h2 { font-size: 18px; margin: 32px 0 8px; color: #fff; border-bottom: 1px solid #444; padding-bottom: 4px; }
+  h3 { font-size: 15px; margin: 16px 0 8px; color: #ccc; }
+  p { margin: 8px 0; }
+  pre { background: #151515; color: #b5e8b5; padding: 16px; margin: 16px 0; border-radius: 6px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; line-height: 1.5; white-space: pre; }
+  .hl-kw { color: #f92672; }
+  .hl-str { color: #e6db74; }
+  .hl-num { color: #ae81ff; }
+  .hl-atom { color: #66d9ef; }
+  .hl-fn { color: #a6e22e; text-decoration: none; }
+  .hl-comment { color: #75715e; font-style: italic; }
+  .lang-block { display: none; }
+  .lang-block.active { display: block; }
+  .info-box { background: #2a2a2a; border-left: 4px solid #0a84ff; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: 14px; }
+  .warn-box { background: #2a1a1a; border-left: 4px solid #d9534f; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: 14px; }
+  table.example { border-collapse: collapse; margin: 10px 0; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  table.example th { background: #2d2d2d; color: #b5e8b5; padding: 6px 12px; border: 1px solid #444; text-align: left; }
+  table.example td { padding: 4px 12px; border: 1px solid #333; }
+  table.example td.null { color: #777; font-style: italic; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button onclick="closeOrBack()">✕ Закрыть</button>
+  <div class="lang-switch">
+    <button data-lang="ru">RU</button>
+    <button data-lang="en">EN</button>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- РУССКАЯ ВЕРСИЯ -->
+<!-- ============================================================ -->
+<div class="lang-block" id="lang-ru">
+  <h1>Изменение таблицы без функций</h1>
+  <p>В ScriptAr таблицу можно менять <b>напрямую через присваивание</b> — без специальных функций. Присваивание работает с одной ячейкой, целым столбцом, целой строкой и даже расширяет таблицу, если индексы выходят за её границы.</p>
+
+  <div class="info-box">
+    <b>Главное правило:</b> <code>m[строка, столбец] = значение</code> меняет таблицу <code>m</code> на месте. Слева от <code>=</code> — куда записать, справа — что записать.
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Исходная таблица</h2>
+  <p>Все примеры ниже используют одну и ту же таблицу:</p>
+  <pre><code>m = ["Имя", "Отдел", "Возраст";
+     "Аня", "IT", 25;
+     "Боб", "HR", 30;
+     "Света", "IT", 35;
+     "Гоша", "HR", 40;
+     "Даша", "IT", 22]
+
+print(m)
+print("---")</code></pre>
+  <p>Вывод:</p>
+  <table class="example">
+    <tr><th>Имя</th><th>Отдел</th><th>Возраст</th></tr>
+    <tr><td>Аня</td><td>IT</td><td>25</td></tr>
+    <tr><td>Боб</td><td>HR</td><td>30</td></tr>
+    <tr><td>Света</td><td>IT</td><td>35</td></tr>
+    <tr><td>Гоша</td><td>HR</td><td>40</td></tr>
+    <tr><td>Даша</td><td>IT</td><td>22</td></tr>
+  </table>
+  <pre>---</pre>
+
+  <!-- ============================================================ -->
+  <h2>1. Изменить одну ячейку</h2>
+  <p>Слева — конкретная ячейка <code>m[строка, столбец]</code>. Справа — новое значение. Строка 1 — заголовок.</p>
+
+  <h3>По номеру</h3>
+  <pre><code>// Ячейка во 2-й строке, 3-м столбце (возраст Ани) → 26
+m[2, 3] = 26
+
+// Ячейка во 3-й строке, 2-м столбце (отдел Боба) → "Sales"
+m[3, 2] = "Sales"
+
+print(m)
+/*
+Имя    Отдел  Возраст
+Аня    IT     26
+Боб    Sales  30
+Света  IT     35
+Гоша   HR     40
+Даша   IT     22
+*/</code></pre>
+
+  <h3>По имени столбца</h3>
+  <p>Вместо номера столбца можно использовать его имя:</p>
+  <pre><code>m[2, column "Возраст"] = 26
+m[3, column "Отдел"]   = "Sales"
+print(m)
+// тот же результат</code></pre>
+
+  <!-- ============================================================ -->
+  <h2>2. Изменить заголовок</h2>
+  <p>Строка 1 — это заголовок. Её тоже можно менять через присваивание.</p>
+  <pre><code>// Переименовать столбец "Возраст" в "Лет"
+m[1, 3] = "Лет"
+
+// Или по имени — но тогда пишем новый заголовок в 1-ю строку явно
+m[1, column "Отдел"] = "Департамент"
+
+print(m)
+/*
+Имя    Департамент  Лет
+Аня    IT           25
+Боб    HR           30
+Света  IT           35
+Гоша   HR           40
+Даша   IT           22
+*/</code></pre>
+
+  <div class="info-box">
+    <b>Осторожно:</b> если переименовать заголовок, старые ссылки <code>m[:, "Отдел"]</code> перестанут работать — столбца с таким именем больше нет. Используйте <code>m[:, "Департамент"]</code> или номер столбца <code>m[:, 2]</code>.
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>3. Изменить весь столбец</h2>
+  <p>Если слева — срез столбца (<code>m[:, столбец]</code> или <code>m[column "..."]</code>), а справа — <b>скаляр</b>, то весь столбец (все строки данных) заполняется этим значением. <b>Заголовок защищён</b> — запись начинается со 2-й строки.</p>
+
+  <pre><code>// Всем поставить отдел "IT"
+m[:, 2] = "IT"
+// или
+m[column "Отдел"] = "IT"
+
+print(m)
+/*
+Имя    Отдел  Возраст
+Аня    IT     25
+Боб    IT     30
+Света  IT     35
+Гоша   IT     40
+Даша   IT     22
+*/</code></pre>
+
+  <h3>Вектор в столбец</h3>
+  <p>Справа можно передать список значений той же длины, что и столбец. Значения разложатся построчно.</p>
+  <pre><code>m[column "Возраст"] = [18, 19, 20, 21, 22]
+
+print(m)
+/*
+Имя    Отдел  Возраст
+Аня    IT     18
+Боб    HR     19
+Света  IT     20
+Гоша   HR     21
+Даша   IT     22
+*/</code></pre>
+
+  <h3>Новый столбец по имени</h3>
+  <p>Если указать имя, которого ещё нет, <b>столбец создастся автоматически</b> и заполнится значением:</p>
+  <pre><code>// Создать столбец "Статус" и заполнить нулями
+m[column "Статус"] = 0
+
+print(m)
+/*
+Имя    Отдел  Возраст  Статус
+Аня    IT     25       0
+Боб    HR     30       0
+Света  IT     35       0
+Гоша   HR     40       0
+Даша   IT     22       0
+*/</code></pre>
+
+  <!-- ============================================================ -->
+  <h2>4. Изменить всю строку</h2>
+  <p>Если слева — срез строки (<code>m[строка, :]</code>), а справа — <b>скаляр</b>, вся строка заполняется этим значением.</p>
+
+  <pre><code>// Всю строку 2 (Аню) заполнить "—"
+m[2, :] = "—"
+
+print(m)
+/*
+Имя    Отдел  Возраст
+—      —      —
+Боб    HR     30
+Света  IT     35
+Гоша   HR     40
+Даша   IT     22
+*/</code></pre>
+
+  <h3>Вектор в строку</h3>
+  <p>Справа можно передать список значений — количество элементов должно совпасть с числом столбцов.</p>
+  <pre><code>m[2, :] = ["Анна", "IT", 28]
+
+print(m)
+/*
+Имя    Отдел  Возраст
+Анна   IT     28
+Боб    HR     30
+Света  IT     35
+Гоша   HR     40
+Даша   IT     22
+*/</code></pre>
+
+  <!-- ============================================================ -->
+  <h2>5. Присваивание за границами — таблица расширяется</h2>
+  <p>Если индекс выходит за текущие размеры, таблица <b>автоматически растёт</b>. Новые ячейки заполняются <code>None</code>, кроме той, в которую присвоили.</p>
+
+  <h3>Одна ячейка за границей</h3>
+  <pre><code>m = ["A", "B"; 1, 2; 3, 4]
+
+// Строка 5, столбец 1 — таблица была 3×2, станет 5×2
+m[5, 1] = "новое"
+
+print(m)
+/*
+A    B
+1    2
+3    4
+None None
+новое None
+*/</code></pre>
+
+  <p>Таблица выросла: было 3 строки, стало 5. Строки 4 и 5 заполнились <code>None</code>, кроме ячейки <code>m[5, 1]</code>.</p>
+
+  <h3>Ячейка за границей по столбцу</h3>
+  <pre><code>m = ["A", "B"; 1, 2; 3, 4]
+
+// Столбец 4 — таблица была 3×2, станет 3×4
+m[1, 4] = "D"
+
+print(m)
+/*
+A    B    None D
+1    2    None None
+3    4    None None
+*/</code></pre>
+
+  <p>Добавились столбцы 3 и 4. Заголовок в столбце 4 — "D", остальные ячейки — <code>None</code>.</p>
+
+  <h3>Расширение по обеим осям</h3>
+  <pre><code>m = ["A", "B"; 1, 2]
+
+m[5, 4] = "X"
+
+print(m)
+/*
+A    B    None None
+1    2    None None
+None None None None
+None None None None
+X    None None None
+*/</code></pre>
+
+  <p>Таблица выросла до 5×4. Единственное заполненное значение — <code>m[5, 4] = "X"</code>, остальное — <code>None</code>.</p>
+
+  <div class="info-box">
+    <b>Зачем это нужно:</b> удобно добавлять новые строки или столбцы по мере работы. Например, накопить результаты в таблице, которая растёт по ходу цикла.
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>6. Комбинированный пример</h2>
+  <p>Допустим, у нас таблица с сотрудниками. Заменим отдел IT на "Айтишники" прямо в столбце, переименуем заголовок и добавим новый столбец "Статус".</p>
+
+  <pre><code>m = ["Имя", "Отдел", "Возраст";
+     "Аня", "IT", 25;
+     "Боб", "HR", 30;
+     "Света", "IT", 35;
+     "Гоша", "HR", 40;
+     "Даша", "IT", 22]
+
+// 1. Заменить IT → Айтишники (через цикл)
+for i = 2 to lenrow(m) {
+    if (m[i, column "Отдел"] == "IT") {
+        m[i, column "Отдел"] = "Айтишники"
+    }
+}
+
+// 2. Переименовать заголовок "Возраст" → "Лет"
+m[1, column "Возраст"] = "Лет"
+
+// 3. Добавить новый столбец "Статус" = "активен"
+m[column "Статус"] = "активен"
+
+print(m)
+/*
+Имя    Отдел        Лет  Статус
+Аня    Айтишники    25   активен
+Боб    HR           30   активен
+Света  Айтишники    35   активен
+Гоша   HR           40   активен
+Даша   Айтишники    22   активен
+*/</code></pre>
+
+  <!-- ============================================================ -->
+  <h2>Сводка</h2>
+  <table class="example">
+    <tr><th>Что делаем</th><th>Как пишется</th><th>Результат</th></tr>
+    <tr><td>Одна ячейка</td><td><code>m[2, 3] = 26</code></td><td>1 ячейка = 26</td></tr>
+    <tr><td>Ячейка по имени</td><td><code>m[2, column "Возраст"] = 26</code></td><td>1 ячейка = 26</td></tr>
+    <tr><td>Заголовок</td><td><code>m[1, 3] = "Лет"</code></td><td>Заголовок 3-го столбца = "Лет"</td></tr>
+    <tr><td>Весь столбец = скаляр</td><td><code>m[column "Отдел"] = "IT"</code></td><td>Все строки 2..N = "IT"</td></tr>
+    <tr><td>Весь столбец = вектор</td><td><code>m[column "Возраст"] = [18, 19, 20]</code></td><td>Строки 2..N = 18, 19, 20</td></tr>
+    <tr><td>Новый столбец</td><td><code>m[column "Статус"] = 0</code></td><td>Создан, заполнен 0</td></tr>
+    <tr><td>Вся строка = скаляр</td><td><code>m[2, :] = "—"</code></td><td>Все столбцы строки 2 = "—"</td></tr>
+    <tr><td>Вся строка = вектор</td><td><code>m[2, :] = ["Анна", "IT", 28]</code></td><td>Строка 2 = Анна, IT, 28</td></tr>
+    <tr><td>Ячейка за границей</td><td><code>m[5, 1] = "X"</code></td><td>Таблица растёт до 5 строк</td></tr>
+    <tr><td>Ячейка за границей по столбцу</td><td><code>m[1, 4] = "D"</code></td><td>Таблица растёт до 4 столбцов</td></tr>
+    <tr><td>За обеими границами</td><td><code>m[5, 4] = "X"</code></td><td>Таблица растёт до 5×4</td></tr>
+  </table>
+
+  <div class="warn-box">
+    <b>Ограничения:</b><br>
+    • <code>m[:, :] = матрица</code> — пока не поддерживается (только скаляр).<br>
+    • Присваивание по имени столбца защищает заголовок: запись идёт со 2-й строки.<br>
+    • Присваивание по номеру столбца (<code>m[:, 2]</code>) пишет с 1-й строки — то есть может затронуть заголовок, если в срез попадёт строка 1.<br>
+    • В присваивании по имени столбца нельзя писать <code>m[2:4, column "X"]</code> с ограничением по строкам — только весь столбец.
+  </div>
+
+  <div class="info-box">
+    <b>См. также:</b> функции для работы с таблицами (<code>addcolumn</code>, <code>delete</code>,
+    <code>append</code>, <code>insert</code>, <code>transpose</code> и т.д.) — в разделе
+    «Таблицы».
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- АНГЛИЙСКАЯ ВЕРСИЯ -->
+<!-- ============================================================ -->
+<div class="lang-block" id="lang-en">
+  <h1>Changing a table without functions</h1>
+  <p>In ScriptAr you can change a table <b>directly through assignment</b> — without special functions. Assignment works with a single cell, an entire column, an entire row, and even grows the table if indices go beyond its bounds.</p>
+
+  <div class="info-box">
+    <b>Key rule:</b> <code>m[row, column] = value</code> modifies table <code>m</code> in place. Left of <code>=</code> is where to write; right is what to write.
+  </div>
+
+  <h2>Source table</h2>
+  <p>All examples below use the same matrix:</p>
+  <pre><code>m = ["Name", "Dept", "Age";
+     "Ann", "IT", 25;
+     "Bob", "HR", 30;
+     "Vic", "IT", 35;
+     "Joe", "HR", 40;
+     "Sue", "IT", 22]
+
+print(m)
+print("---")</code></pre>
+
+  <h2>1. Change a single cell</h2>
+  <pre><code>// Row 2, column 3 (Ann's age) → 26
+m[2, 3] = 26
+
+// Row 3, column 2 (Bob's dept) → "Sales"
+m[3, 2] = "Sales"
+
+print(m)
+/*
+Name   Dept   Age
+Ann    IT     26
+Bob    Sales  30
+Vic    IT     35
+Joe    HR     40
+Sue    IT     22
+*/</code></pre>
+
+  <h3>By column name</h3>
+  <pre><code>m[2, column "Age"]  = 26
+m[3, column "Dept"] = "Sales"
+print(m)
+// same result</code></pre>
+
+  <h2>2. Change a header</h2>
+  <pre><code>// Rename column "Age" → "Years"
+m[1, 3] = "Years"
+
+// Or by name
+m[1, column "Dept"] = "Department"
+
+print(m)
+/*
+Name   Department  Years
+Ann    IT          25
+Bob    HR          30
+Vic    IT          35
+Joe    HR          40
+Sue    IT          22
+*/</code></pre>
+
+  <div class="info-box">
+    <b>Careful:</b> after renaming a header, the old references <code>m[:, "Dept"]</code> stop working — no column with that name. Use <code>m[:, "Department"]</code> or <code>m[:, 2]</code>.
+  </div>
+
+  <h2>3. Change an entire column</h2>
+  <p>If the left side is a column slice (<code>m[:, col]</code> or <code>m[column "..."]</code>) and the right side is a <b>scalar</b>, the whole column (data rows) is filled with it. <b>The header is protected</b> — writing starts from row 2.</p>
+
+  <pre><code>m[column "Dept"] = "IT"
+print(m)
+/*
+Name   Dept   Age
+Ann    IT     25
+Bob    IT     30
+Vic    IT     35
+Joe    IT     40
+Sue    IT     22
+*/</code></pre>
+
+  <h3>Vector into a column</h3>
+  <pre><code>m[column "Age"] = [18, 19, 20, 21, 22]
+print(m)</code></pre>
+
+  <h3>New column by name</h3>
+  <pre><code>// Create "Status" column filled with 0
+m[column "Status"] = 0
+print(m)
+/*
+Name   Dept   Age  Status
+Ann    IT     25   0
+Bob    HR     30   0
+Vic    IT     35   0
+Joe    HR     40   0
+Sue    IT     22   0
+*/</code></pre>
+
+  <h2>4. Change an entire row</h2>
+  <pre><code>// Fill row 2 (Ann) with "—"
+m[2, :] = "—"
+
+// Or with a vector
+m[2, :] = ["Anna", "IT", 28]
+print(m)</code></pre>
+
+  <h2>5. Assignment beyond bounds — the table grows</h2>
+  <p>If the index is beyond current size, the table <b>grows automatically</b>. New cells are <code>None</code>, except the assigned one.</p>
+
+  <pre><code>m = ["A", "B"; 1, 2; 3, 4]
+
+m[5, 1] = "new"   // table was 3×2, becomes 5×2
+
+print(m)
+/*
+A    B
+1    2
+3    4
+None None
+new  None
+*/</code></pre>
+
+  <h3>Beyond column bound</h3>
+  <pre><code>m = ["A", "B"; 1, 2; 3, 4]
+m[1, 4] = "D"     // table was 3×2, becomes 3×4
+print(m)</code></pre>
+
+  <h3>Beyond both axes</h3>
+  <pre><code>m = ["A", "B"; 1, 2]
+m[5, 4] = "X"     // table was 2×2, becomes 5×4
+print(m)</code></pre>
+
+  <div class="info-box">
+    <b>Why it's useful:</b> easy to append rows or columns on the fly — for example,
+    accumulate results in a table that grows during a loop.
+  </div>
+
+  <h2>6. Combined example</h2>
+  <pre><code>m = ["Name", "Dept", "Age";
+     "Ann", "IT", 25;
+     "Bob", "HR", 30;
+     "Vic", "IT", 35;
+     "Joe", "HR", 40;
+     "Sue", "IT", 22]
+
+// 1. Replace IT → Techie
+for i = 2 to lenrow(m) {
+    if (m[i, column "Dept"] == "IT") {
+        m[i, column "Dept"] = "Techie"
+    }
+}
+
+// 2. Rename "Age" → "Years"
+m[1, column "Age"] = "Years"
+
+// 3. Add new column "Status" = "active"
+m[column "Status"] = "active"
+
+print(m)</code></pre>
+
+  <h2>Summary</h2>
+  <table class="example">
+    <tr><th>Task</th><th>Code</th><th>Result</th></tr>
+    <tr><td>One cell</td><td><code>m[2, 3] = 26</code></td><td>1 cell = 26</td></tr>
+    <tr><td>Cell by name</td><td><code>m[2, column "Age"] = 26</code></td><td>1 cell = 26</td></tr>
+    <tr><td>Header</td><td><code>m[1, 3] = "Years"</code></td><td>Header of col 3 = "Years"</td></tr>
+    <tr><td>Whole column = scalar</td><td><code>m[column "Dept"] = "IT"</code></td><td>Rows 2..N = "IT"</td></tr>
+    <tr><td>Whole column = vector</td><td><code>m[column "Age"] = [18, 19, 20]</code></td><td>Rows 2..N = 18, 19, 20</td></tr>
+    <tr><td>New column</td><td><code>m[column "Status"] = 0</code></td><td>Created, filled with 0</td></tr>
+    <tr><td>Whole row = scalar</td><td><code>m[2, :] = "—"</code></td><td>All cols of row 2 = "—"</td></tr>
+    <tr><td>Whole row = vector</td><td><code>m[2, :] = ["Anna", "IT", 28]</code></td><td>Row 2 = Anna, IT, 28</td></tr>
+    <tr><td>Cell beyond bound</td><td><code>m[5, 1] = "X"</code></td><td>Table grows to 5 rows</td></tr>
+    <tr><td>Cell beyond column</td><td><code>m[1, 4] = "D"</code></td><td>Table grows to 4 columns</td></tr>
+    <tr><td>Beyond both</td><td><code>m[5, 4] = "X"</code></td><td>Table grows to 5×4</td></tr>
+  </table>
+</div>
+
+<script>
+function detectLang() {
+  const params = new URLSearchParams(location.search);
+  const q = (params.get("lang") || "").toLowerCase();
+  if (q === "ru" || q === "en") return q;
+  return "ru";
+}
+let LANG = detectLang();
+function applyLang(l) {
+  LANG = l;
+  document.querySelectorAll('.lang-block').forEach(el => el.classList.toggle('active', el.id === 'lang-'+l));
+  document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+}
+document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+applyLang(LANG);
+
+function closeOrBack() {
+  window.close();
+  setTimeout(() => { window.location.href = "index.html"; }, 100);
+}
+</script>
+<script src="highlight.js"></script>
+</body>
+</html>

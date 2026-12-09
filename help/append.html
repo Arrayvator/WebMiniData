@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>append — ScriptAr</title>
+<style>
+  body { margin: 0; padding: 24px; background: #1e1e1e; color: #ddd; font-family: system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.5; }
+  .top-bar { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+  button { background: #333; color: #eee; border: 0; border-radius: 4px; padding: 8px 16px; font-size: 13px; cursor: pointer; }
+  button:hover { background: #444; }
+  .lang-switch { display: flex; gap: 6px; margin-left: auto; }
+  .lang-switch button { background: #262626; color: #ddd; border: 1px solid #444; padding: 6px 12px; font-size: 12px; }
+  .lang-switch button.active { background: #0a84ff; color: #fff; border-color: #0a84ff; }
+  h1 { font-size: 20px; margin: 0 0 10px; color: #fff; }
+  h2 { font-size: 18px; margin: 32px 0 8px; color: #fff; border-bottom: 1px solid #444; padding-bottom: 4px; }
+  h3 { font-size: 15px; margin: 16px 0 8px; color: #ccc; }
+  p { margin: 8px 0; }
+  pre { position: relative; background: #151515; color: #b5e8b5; padding: 16px; padding-top: 40px; margin: 16px 0; border-radius: 6px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; line-height: 1.5; white-space: pre; }
+  .copy-btn { position: absolute; top: 8px; right: 8px; background: #444; color: #eee; border: 0; border-radius: 4px; padding: 5px 11px; font-size: 12px; cursor: pointer; z-index: 2; }
+  .copy-btn:hover { background: #555; }
+  .lang-block { display: none; }
+  .lang-block.active { display: block; }
+  .info-box { background: #2a2a2a; border-left: 4px solid #0a84ff; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: 14px; }
+  .warn-box { background: #2a2a2a; border-left: 4px solid #f0c674; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: 14px; color: #f0e0b0; }
+  .see-also { margin-top: 24px; padding-top: 12px; border-top: 1px solid #333; font-size: 14px; }
+  .see-also a { color: #0a84ff; text-decoration: none; }
+  .see-also a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button onclick="closeOrBack()">✕ Закрыть</button>
+  <div class="lang-switch">
+    <button data-lang="ru">RU</button>
+    <button data-lang="en">EN</button>
+  </div>
+</div>
+
+<!-- ================= РУССКАЯ ВЕРСИЯ ================= -->
+<div class="lang-block" id="lang-ru">
+  <h1>append() — Добавить строки в конец</h1>
+  <p>Добавляет одну строку или целую таблицу в конец матрицы. Результат можно записать в новую переменную или в ту же самую.</p>
+
+  <h3>Синтаксис</h3>
+  <pre><code>append(a, ["значения"])       // добавить одну строку
+append(a, b)                  // добавить таблицу b целиком
+append(a, b[2:end, :])        // добавить таблицу b без заголовка</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+
+  <div class="info-box">
+    <b>Чем отличается от insert?</b><br>
+    • <code>append</code> — добавляет строки <b>в конец</b> таблицы и заполняет их данными.<br>
+    • <code>insert</code> — вставляет <b>пустую</b> строку в любое место (например, в середину).
+  </div>
+
+  <div class="info-box">
+    <b>Срез <code>b[2:end, :]</code>:</b><br>
+    Берёт строки второй таблицы <b>со второй до последней</b>, пропуская заголовок.
+    Это удобно, когда обе таблицы имеют одинаковые столбцы и вы не хотите дублировать шапку.
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- ПРИМЕР 1: добавить одну строку                               -->
+  <!-- ============================================================ -->
+  <h2>Пример 1: добавить одну строку</h2>
+  <p>Самый простой случай — дописать в конец одну строку значений:</p>
+
+  <pre><code>a = ["Имя", "Отдел", "Должность",   "Оклад",  "Стаж", "Город";
+     "Аня", "IT",    "Разработчик", 120000,   3,      "Москва"]
+
+a = append(a, ["Боб", "HR", "Рекрутер", 80000, 1, "Сочи"])
+print(a)
+/*
+Имя  Отдел  Должность    Оклад   Стаж  Город
+Аня  IT     Разработчик  120000  3     Москва
+Боб  HR     Рекрутер      80000  1     Сочи
+*/</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+
+  <!-- ============================================================ -->
+  <!-- ПРИМЕР 2: склеить две таблицы целиком                        -->
+  <!-- ============================================================ -->
+  <h2>Пример 2: склеить две таблицы целиком</h2>
+  <p>Если у обеих таблиц есть заголовок, <code>append(a, b)</code> добавит таблицу <code>b</code> вместе с её шапкой. Заголовок продублируется — это нормально, но не всегда нужно:</p>
+
+  <pre><code>a = ["Имя",  "Отдел", "Должность",   "Оклад",  "Стаж", "Город";
+     "Аня",  "IT",    "Разработчик", 120000,   3,      "Москва";
+     "Иван", "IT",    "Тимлид",      180000,   7,      "Москва"]
+
+b = ["Имя",   "Отдел",     "Должность",   "Оклад",  "Стаж", "Город";
+     "Света", "Финансы",   "Бухгалтер",   95000,   5,      "Москва";
+     "Гоша",  "Финансы",   "Аналитик",    110000,  4,      "Казань"]
+
+c = append(a, b)
+print(c)
+/*
+Имя    Отдел    Должность    Оклад   Стаж  Город
+Аня    IT       Разработчик  120000  3     Москва
+Иван   IT       Тимлид       180000  7     Москва
+Имя    Отдел    Должность    Оклад   Стаж  Город
+Света  Финансы  Бухгалтер     95000  5     Москва
+Гоша   Финансы  Аналитик     110000  4     Казань
+*/</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+
+  <!-- ============================================================ -->
+  <!-- ПРИМЕР 3: без заголовка                                      -->
+  <!-- ============================================================ -->
+  <h2>Пример 3: склеить без заголовка</h2>
+  <p>Чтобы не дублировать шапку, отрежем у <code>b</code> первую строку срезом <code>b[2:end, :]</code> — берём со второй до последней:</p>
+
+  <pre><code>a = ["Имя",  "Отдел", "Должность",   "Оклад",  "Стаж", "Город";
+     "Аня",  "IT",    "Разработчик", 120000,   3,      "Москва";
+     "Иван", "IT",    "Тимлид",      180000,   7,      "Москва"]
+
+b = ["Имя",   "Отдел",     "Должность",   "Оклад",  "Стаж", "Город";
+     "Света", "Финансы",   "Бухгалтер",   95000,   5,      "Москва";
+     "Гоша",  "Финансы",   "Аналитик",    110000,  4,      "Казань"]
+
+// b[2:end, :] — все строки b, начиная со второй (без шапки)
+c = append(a, b[2:end, :])
+print(c)
+/*
+Имя    Отдел    Должность    Оклад   Стаж  Город
+Аня    IT       Разработчик  120000  3     Москва
+Иван   IT       Тимлид       180000  7     Москва
+Света  Финансы  Бухгалтер     95000  5     Москва
+Гоша   Финансы  Аналитик     110000  4     Казань
+*/</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+
+  <!-- ============================================================ -->
+  <!-- ПРИМЕР 4: через цикл                                         -->
+  <!-- ============================================================ -->
+  <h2>Пример 4: добавить строки через цикл</h2>
+  <p>Тот же результат без заголовка можно получить циклом — по одной строке. Полезно, если строки нужно фильтровать или преобразовывать по пути:</p>
+
+  <pre><code>a = ["Имя",  "Отдел", "Должность",   "Оклад",  "Стаж", "Город";
+     "Аня",  "IT",    "Разработчик", 120000,   3,      "Москва";
+     "Иван", "IT",    "Тимлид",      180000,   7,      "Москва"]
+
+b = ["Имя",   "Отдел",     "Должность",   "Оклад",  "Стаж", "Город";
+     "Света", "Финансы",   "Бухгалтер",   95000,   5,      "Москва";
+     "Гоша",  "Финансы",   "Аналитик",    110000,  4,      "Казань"]
+
+// Идём со второй строки (пропускаем заголовок) до последней
+for i = 2 to lenrow(b) do {
+    a = append(a, b[i, :])
+}
+print(a)
+/*
+Имя    Отдел    Должность    Оклад   Стаж  Город
+Аня    IT       Разработчик  120000  3     Москва
+Иван   IT       Тимлид       180000  7     Москва
+Света  Финансы  Бухгалтер     95000  5     Москва
+Гоша   Финансы  Аналитик     110000  4     Казань
+*/</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+
+  <div class="info-box">
+    <b>Когда что использовать:</b><br>
+    • <code>append(a, ["..."])</code> — одна новая строка.<br>
+    • <code>append(a, b)</code> — быстро склеить две таблицы (с дублированием шапки).<br>
+    • <code>append(a, b[2:end, :])</code> — быстро склеить без шапки.<br>
+    • Цикл <code>for i = 2 to lenrow(b)</code> — когда нужно обрабатывать строки по одной.
+  </div>
+
+  <div class="see-also">
+    См. также: <a href="joinarray.html?lang=ru">joinarray() — склеивание с направлением vertical / horizontal →</a><br>
+    См. также: <a href="insert.html?lang=ru">insert() — вставить пустую строку в любое место →</a>
+  </div>
+</div>
+
+<!-- ================= ENGLISH VERSION ================= -->
+<div class="lang-block" id="lang-en">
+  <h1>append() — Add rows to the end</h1>
+  <p>Adds a single row or a whole table to the end of the matrix. The result can be assigned to a new variable or back to the same one.</p>
+
+  <h3>Syntax</h3>
+  <pre><code>append(a, ["values"])         // add a single row
+append(a, b)                  // append the whole table b
+append(a, b[2:end, :])        // append b without its header</code><button class="copy-btn" data-copy>📋 Copy</button></pre>
+
+  <div class="info-box">
+    <b>Difference from insert:</b><br>
+    • <code>append</code> — adds rows <b>to the end</b> of the table and fills them with data.<br>
+    • <code>insert</code> — inserts an <b>empty</b> row at any position (e.g. in the middle).
+  </div>
+
+  <div class="info-box">
+    <b>Slice <code>b[2:end, :]</code>:</b><br>
+    Takes rows of the second table <b>from the second to the last</b>, skipping the header.
+    Useful when both tables have the same columns and you don't want to duplicate the header.
+  </div>
+
+  <h2>Example 1: add a single row</h2>
+  <pre><code>a = ["Name", "Dept", "Role",        "Salary", "Exp", "City";
+     "Ann",  "IT",   "Developer",   120000,   3,     "Moscow"]
+
+a = append(a, ["Bob", "HR", "Recruiter", 80000, 1, "Sochi"])
+print(a)
+/*
+Name  Dept  Role         Salary  Exp  City
+Ann   IT    Developer    120000  3    Moscow
+Bob   HR    Recruiter     80000  1    Sochi
+*/</code><button class="copy-btn" data-copy>📋 Copy</button></pre>
+
+  <h2>Example 2: concatenate two whole tables</h2>
+  <pre><code>a = ["Name",  "Dept", "Role",        "Salary", "Exp", "City";
+     "Ann",   "IT",   "Developer",   120000,   3,     "Moscow";
+     "Ivan",  "IT",   "Team Lead",   180000,   7,     "Moscow"]
+
+b = ["Name",  "Dept",       "Role",         "Salary", "Exp", "City";
+     "Vic",   "Finance",    "Accountant",   95000,    5,     "Moscow";
+     "Joe",   "Finance",    "Analyst",      110000,   4,     "Kazan"]
+
+c = append(a, b)
+print(c)</code><button class="copy-btn" data-copy>📋 Copy</button></pre>
+
+  <h2>Example 3: concatenate without header</h2>
+  <pre><code>a = ["Name",  "Dept", "Role",        "Salary", "Exp", "City";
+     "Ann",   "IT",   "Developer",   120000,   3,     "Moscow";
+     "Ivan",  "IT",   "Team Lead",   180000,   7,     "Moscow"]
+
+b = ["Name",  "Dept",       "Role",         "Salary", "Exp", "City";
+     "Vic",   "Finance",    "Accountant",   95000,    5,     "Moscow";
+     "Joe",   "Finance",    "Analyst",      110000,   4,     "Kazan"]
+
+c = append(a, b[2:end, :])
+print(c)</code><button class="copy-btn" data-copy>📋 Copy</button></pre>
+
+  <h2>Example 4: add rows in a loop</h2>
+  <pre><code>a = ["Name",  "Dept", "Role",        "Salary", "Exp", "City";
+     "Ann",   "IT",   "Developer",   120000,   3,     "Moscow";
+     "Ivan",  "IT",   "Team Lead",   180000,   7,     "Moscow"]
+
+b = ["Name",  "Dept",       "Role",         "Salary", "Exp", "City";
+     "Vic",   "Finance",    "Accountant",   95000,    5,     "Moscow";
+     "Joe",   "Finance",    "Analyst",      110000,   4,     "Kazan"]
+
+for i = 2 to lenrow(b) do {
+    a = append(a, b[i, :])
+}
+print(a)</code><button class="copy-btn" data-copy>📋 Copy</button></pre>
+
+  <div class="info-box">
+    <b>When to use what:</b><br>
+    • <code>append(a, ["..."])</code> — one new row.<br>
+    • <code>append(a, b)</code> — concatenate two tables quickly (header duplicated).<br>
+    • <code>append(a, b[2:end, :])</code> — concatenate quickly without the header.<br>
+    • <code>for i = 2 to lenrow(b)</code> — when you need to process rows one by one.
+  </div>
+
+  <div class="see-also">
+    See also: <a href="joinarray.html?lang=en">joinarray() — concatenation with vertical / horizontal direction →</a><br>
+    See also: <a href="insert.html?lang=en">insert() — insert an empty row at any position →</a>
+  </div>
+</div>
+
+<script>
+function detectLang() {
+  const params = new URLSearchParams(location.search);
+  const q = (params.get("lang") || "").toLowerCase();
+  if (q === "ru" || q === "en") return q;
+  return "ru";
+}
+let LANG = detectLang();
+function applyLang(l) {
+  LANG = l;
+  document.querySelectorAll('.lang-block').forEach(el => el.classList.toggle('active', el.id === 'lang-'+l));
+  document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+}
+document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+applyLang(LANG);
+
+function closeOrBack() {
+  window.close();
+  setTimeout(() => { window.location.href = "index.html"; }, 100);
+}
+
+document.querySelectorAll('.copy-btn[data-copy]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const pre = btn.closest('pre');
+    const code = pre.querySelector('code');
+    const text = code ? code.textContent : pre.textContent;
+    let ok = false;
+    if (navigator.clipboard && window.isSecureContext) {
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+    }
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed'; ta.style.top = '-1000px';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+    }
+    const idle = btn.textContent;
+    btn.textContent = ok ? '✅ Скопировано!' : '❌ Не удалось';
+    setTimeout(() => { btn.textContent = idle; }, 1500);
+  });
+});
+</script>
+<script src="highlight.js"></script>
+</body>
+</html>

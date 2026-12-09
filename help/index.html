@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Справка — WebMiniData</title>
+<style>
+  :root {
+    --bg: #1e1e1e;
+    --bg-soft: #262626;
+    --border: #444;
+    --fg: #ddd;
+    --fg-muted: #888;
+    --accent: #0a84ff;
+    --fn: #66d9ef;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px; line-height: 1.6;
+  }
+  body { padding: 20px 24px 40px; max-width: 900px; margin: 0 auto; }
+
+  .header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  h1 { font-size: 20px; margin: 0; color: #fff; }
+
+  .lang-switch {
+    display: flex;
+    gap: 4px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px;
+  }
+  .lang-switch button {
+    background: transparent;
+    color: var(--fg-muted);
+    border: 0;
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.1s, color 0.1s;
+  }
+  .lang-switch button:hover { color: var(--fg); }
+  .lang-switch button.active { background: var(--accent); color: #fff; }
+
+  .close-btn {
+    background: transparent;
+    color: var(--fg-muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.1s, color 0.1s, border-color 0.1s;
+  }
+  .close-btn:hover {
+    background: #c0392b;
+    color: #fff;
+    border-color: #c0392b;
+  }
+
+  .search {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--bg);
+    padding: 10px 0;
+    margin-bottom: 10px;
+  }
+  .search input {
+    width: 100%; padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-soft); color: var(--fg);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 14px; outline: none;
+  }
+  .search input:focus { border-color: var(--accent); }
+
+  .group { margin: 20px 0 10px; }
+  .group h2 {
+    font-size: 12px; margin: 0 0 6px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+
+  .fn-row {
+    display: block;
+    padding: 3px 0;
+    text-decoration: none;
+    color: var(--fg);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .fn-row:hover { background: var(--bg-soft); }
+  .fn-name { color: var(--fn); font-weight: 600; margin-right: 6px; }
+  .fn-desc { color: #bbb; }
+  .fn-row.no-link { cursor: default; }
+  .fn-row.no-link:hover { background: transparent; }
+  .fn-row.no-link .fn-name { color: #888; }
+
+  .empty {
+    margin-top: 30px;
+    color: var(--fg-muted);
+    font-style: italic;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="header-bar">
+  <h1 id="pageTitle">📖 Справка WebMiniData</h1>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <div class="lang-switch">
+      <button data-lang="ru">RU</button>
+      <button data-lang="en">EN</button>
+    </div>
+    <button class="close-btn" id="closeHelpBtn" title="Закрыть справку и вернуться в редактор">✕ Закрыть</button>
+  </div>
+</div>
+
+<div class="search">
+  <input id="searchInput" type="text"
+         placeholder="Поиск по имени или описанию…"
+         autocomplete="off" spellcheck="false">
+</div>
+
+<div id="toc"></div>
+<div id="empty" class="empty" hidden>Ничего не найдено.</div>
+
+<!-- help-index.js загружается с автосбросом кэша -->
+<script>
+(function () {
+  const V = Date.now().toString();
+  const s = document.createElement("script");
+  s.src = "help-index.js?v=" + V;
+  s.onload = () => document.dispatchEvent(new Event("help-index-loaded"));
+  s.onerror = () => {
+    console.error("Не удалось загрузить help-index.js");
+    document.dispatchEvent(new Event("help-index-loaded"));
+  };
+  document.head.appendChild(s);
+})();
+</script>
+
+<script>
+// ============================================================
+// ЯЗЫК: ?lang= > scriptar.settings > scriptar.lang > navigator
+// ============================================================
+function detectLang() {
+  const params = new URLSearchParams(location.search);
+  const q = (params.get("lang") || "").toLowerCase();
+  if (q === "ru" || q === "en") return q;
+
+  try {
+    const raw = localStorage.getItem("scriptar.settings");
+    if (raw) {
+      const settings = JSON.parse(raw);
+      if (settings.language === "ru" || settings.language === "en") {
+        return settings.language;
+      }
+    }
+  } catch {}
+
+  try {
+    const s = localStorage.getItem("scriptar.lang");
+    if (s === "ru" || s === "en") return s;
+  } catch {}
+
+  return (navigator.language || "ru").toLowerCase().startsWith("en") ? "en" : "ru";
+}
+
+let LANG = detectLang();
+
+const T = {
+  ru: {
+    title: "📖 Справка WebMiniData",
+    placeholder: "Поиск по имени или описанию…",
+    empty: "Ничего не найдено.",
+    noIndex: "Оглавление пусто или не найдено.",
+    noDesc: "—",
+    close: "✕ Закрыть",
+    closeTitle: "Закрыть справку и вернуться в редактор",
+  },
+  en: {
+    title: "📖 WebMiniData Help",
+    placeholder: "Search by name or description…",
+    empty: "Nothing found.",
+    noIndex: "Index is empty or not found.",
+    noDesc: "—",
+    close: "✕ Close",
+    closeTitle: "Close help and return to the editor",
+  },
+};
+
+function applyLang(lang) {
+  LANG = lang === "en" ? "en" : "ru";
+  document.documentElement.lang = LANG;
+
+  document.querySelectorAll(".lang-switch button").forEach(b => {
+    b.classList.toggle("active", b.dataset.lang === LANG);
+  });
+
+  document.getElementById("pageTitle").textContent = T[LANG].title;
+  document.getElementById("searchInput").placeholder = T[LANG].placeholder;
+  document.getElementById("empty").textContent = T[LANG].empty;
+
+  const closeBtn = document.getElementById("closeHelpBtn");
+  if (closeBtn) {
+    closeBtn.textContent = T[LANG].close;
+    closeBtn.title = T[LANG].closeTitle;
+  }
+
+  renderToc(window._helpData || { groups: [] });
+
+  const params = new URLSearchParams(location.search);
+  if (!params.get("lang")) {
+    try { localStorage.setItem("scriptar.lang", LANG); } catch {}
+  }
+}
+
+async function loadIndex() {
+  if (window.SCRIPTAR_HELP_INDEX && window.SCRIPTAR_HELP_INDEX.groups) {
+    return window.SCRIPTAR_HELP_INDEX;
+  }
+  try {
+    const resp = await fetch("help-index.json");
+    if (resp.ok) return await resp.json();
+  } catch (e) {}
+  return { groups: [] };
+}
+
+function renderToc(data) {
+  const root = document.getElementById("toc");
+  root.innerHTML = "";
+
+  const groups = data.groups || [];
+  if (!groups.length) {
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = T[LANG].noIndex;
+    root.appendChild(p);
+    return;
+  }
+
+  for (const group of groups) {
+    const titleObj = group.title || {};
+    const title = titleObj[LANG] || titleObj.ru || titleObj.en || "";
+
+    const wrap = document.createElement("div");
+    wrap.className = "group";
+
+    const h2 = document.createElement("h2");
+    h2.textContent = title;
+    wrap.appendChild(h2);
+
+    for (const item of (group.items || [])) {
+      if (!item.fn) continue;
+
+      const fn = String(item.fn);
+      const shortObj = item.short || {};
+      const desc = shortObj[LANG] || shortObj.ru || shortObj.en || T[LANG].noDesc;
+
+      let row;
+      if (item.file) {
+        row = document.createElement("a");
+        const anchor = item.anchor ? "#" + item.anchor : "";
+        row.href = item.file + "?lang=" + LANG + anchor;
+        row.target = "_blank";
+        row.rel = "noopener";
+      } else {
+        row = document.createElement("div");
+        row.classList.add("no-link");
+      }
+      row.className = "fn-row" + (item.file ? "" : " no-link");
+      row.dataset.fn = fn.toLowerCase();
+      row.dataset.desc = desc.toLowerCase();
+
+      const nameEl = document.createElement("span");
+      nameEl.className = "fn-name";
+      nameEl.textContent = fn + " —";
+
+      const descEl = document.createElement("span");
+      descEl.className = "fn-desc";
+      descEl.textContent = " " + desc;
+
+      row.appendChild(nameEl);
+      row.appendChild(descEl);
+      wrap.appendChild(row);
+    }
+
+    root.appendChild(wrap);
+  }
+
+  const input = document.getElementById("searchInput");
+  if (input.value) applyFilter(input.value);
+}
+
+function applyFilter(query) {
+  const q = String(query || "").trim().toLowerCase();
+  const root = document.getElementById("toc");
+  const empty = document.getElementById("empty");
+  let visibleTotal = 0;
+
+  for (const group of root.querySelectorAll(".group")) {
+    let visibleInGroup = 0;
+
+    for (const row of group.querySelectorAll(".fn-row")) {
+      const fn = row.dataset.fn || "";
+      const desc = row.dataset.desc || "";
+      const match = !q || fn.includes(q) || desc.includes(q);
+      row.style.display = match ? "" : "none";
+      if (match) visibleInGroup++;
+    }
+
+    group.hidden = (visibleInGroup === 0);
+    visibleTotal += visibleInGroup;
+  }
+
+  empty.hidden = (visibleTotal !== 0);
+}
+
+// Старт после загрузки help-index.js
+document.addEventListener("help-index-loaded", async () => {
+  const data = await loadIndex();
+  window._helpData = data;
+
+  document.querySelectorAll(".lang-switch button").forEach(b => {
+    b.addEventListener("click", () => applyLang(b.dataset.lang));
+  });
+
+  applyLang(LANG);
+
+  const input = document.getElementById("searchInput");
+  input.addEventListener("input", () => applyFilter(input.value));
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      input.value = "";
+      applyFilter("");
+    }
+  });
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === "scriptar.settings" && e.newValue) {
+      try {
+        const s = JSON.parse(e.newValue);
+        if (s.language && s.language !== LANG) {
+          applyLang(s.language);
+        }
+      } catch {}
+    }
+  });
+
+  setTimeout(() => input.focus(), 0);
+});
+
+// ============================================================
+// Кнопка «Закрыть справку»
+// ============================================================
+(function () {
+  const btn = document.getElementById("closeHelpBtn");
+  if (!btn) return;
+
+  function closeHelp() {
+    // 1) Пробуем закрыть вкладку (сработает, если её открыл редактор)
+    try { window.close(); } catch (e) {}
+
+    // 2) Если вкладка не закрылась (браузер запретил) — уходим в редактор
+    setTimeout(() => {
+      if (window.closed) return;
+
+      // Если мы в iframe (справка встроена в редактор) — сообщаем родителю
+      if (window.parent && window.parent !== window) {
+        try {
+          window.parent.postMessage({ type: "scriptar-close-help" }, "*");
+          return;
+        } catch (e) {}
+      }
+
+      // Иначе — переходим на редактор
+      try {
+        if (window.history.length > 1) {
+          window.history.back();
+        } else {
+          window.location.href = "webminidata.html";
+        }
+      } catch (e) {
+        window.location.href = "webminidata.html";
+      }
+    }, 150);
+  }
+
+  btn.addEventListener("click", closeHelp);
+
+  // Esc — тоже закрыть (кроме случая, когда фокус в поле поиска:
+  // там Esc уже очищает поиск, см. обработчик выше)
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !e.target.matches("input, textarea")) {
+      closeHelp();
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>joinarray() — Склеивание таблиц — ScriptAr</title>
+<style>
+  body { margin: 0; padding: 24px; background: #1e1e1e; color: #ddd; font-family: system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.5; }
+  .top-bar { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+  button { background: #333; color: #eee; border: 0; border-radius: 4px; padding: 8px 16px; font-size: 13px; cursor: pointer; }
+  button:hover { background: #444; }
+  .lang-switch { display: flex; gap: 6px; margin-left: auto; }
+  .lang-switch button { background: #262626; color: #ddd; border: 1px solid #444; padding: 6px 12px; font-size: 12px; }
+  .lang-switch button.active { background: #0a84ff; color: #fff; border-color: #0a84ff; }
+  h1 { font-size: 20px; margin: 0 0 10px; color: #fff; }
+  h2 { font-size: 18px; margin: 32px 0 8px; color: #fff; border-bottom: 1px solid #444; padding-bottom: 4px; }
+  h3 { font-size: 15px; margin: 16px 0 8px; color: #ccc; }
+  p { margin: 8px 0; }
+  pre { position: relative; background: #151515; color: #b5e8b5; padding: 16px; padding-top: 40px; margin: 16px 0; border-radius: 6px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; line-height: 1.5; white-space: pre; }
+  .copy-btn { position: absolute; top: 8px; right: 8px; background: #444; color: #eee; border: 0; border-radius: 4px; padding: 5px 11px; font-size: 12px; cursor: pointer; z-index: 2; }
+  .copy-btn:hover { background: #555; }
+  .lang-block { display: none; }
+  .lang-block.active { display: block; }
+  .info-box { background: #2a2a2a; border-left: 4px solid #0a84ff; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: 14px; }
+  .warn-box { background: #2a2a2a; border-left: 4px solid #f0c674; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: 14px; color: #f0e0b0; }
+  .see-also { margin-top: 24px; padding-top: 12px; border-top: 1px solid #333; font-size: 14px; }
+  .see-also a { color: #0a84ff; text-decoration: none; }
+  .see-also a:hover { text-decoration: underline; }
+  table.demo { border-collapse: collapse; margin: 12px 0; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  table.demo th { background: #217346; color: #fff; padding: 6px 12px; border: 1px solid #1a5c37; }
+  table.demo td { padding: 4px 12px; border: 1px solid #2f2f2f; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button onclick="closeOrBack()">✕ Закрыть</button>
+  <div class="lang-switch">
+    <button data-lang="ru">RU</button>
+    <button data-lang="en">EN</button>
+  </div>
+</div>
+
+<!-- ================= РУССКАЯ ВЕРСИЯ ================= -->
+<div class="lang-block" id="lang-ru">
+  <h1>joinarray() — Простое склеивание таблиц</h1>
+  <p>Склеивает две (или более) таблиц друг с другом <b>без поиска по ключу</b>. Направление склейки задаётся словом <code>vertical</code> или <code>horizontal</code>.</p>
+
+  <h3>Синтаксис</h3>
+  <pre><code>joinarray(a, b, vertical)     // одна под другой (добавить строки)
+joinarray(a, b, horizontal)   // одна рядом с другой (добавить столбцы)</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+
+  <div class="info-box">
+    <b>Правила:</b><br>
+    • <code>vertical</code> — число столбцов должно совпадать.<br>
+    • <code>horizontal</code> — число строк должно совпадать.<br>
+    • Результат можно записать в ту же переменную: <code>a = joinarray(a, b, vertical)</code>.
+  </div>
+
+  <div class="warn-box">
+    <b>⚠ Важно:</b> слово <code>vertical</code> / <code>horizontal</code> пишется <b>без кавычек</b> — это специальные атомы языка, а не строки.
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- ПРИМЕР 1: сотрудники отдела (широкая матрица)                -->
+  <!-- ============================================================ -->
+  <h2>Пример: матрица сотрудников отдела</h2>
+  <p>Два отдела с одинаковым набором столбцов: <b>Имя, Отдел, Должность, Оклад, Стаж, Город</b>. Склеиваем их по вертикали — строки второго отдела идут под строками первого.</p>
+
+  <pre><code>// Отдел разработки
+a = ["Имя",   "Отдел", "Должность",   "Оклад",  "Стаж", "Город";
+     "Анна",  "IT",    "Разработчик", 120000,   3,      "Москва";
+     "Иван",  "IT",    "Тимлид",      180000,   7,      "Москва";
+     "Мария", "IT",    "Тестировщик",  90000,   2,      "Санкт-Петербург"]
+
+// Отдел аналитики
+b = ["Имя",   "Отдел",      "Должность",        "Оклад",  "Стаж", "Город";
+     "Пётр",  "Аналитика",  "Аналитик",         110000,   4,      "Казань";
+     "Ольга", "Аналитика",  "Старший аналитик", 150000,   9,      "Москва"]
+
+// Склеиваем по вертикали — получаем единый широкий список
+c = joinarray(a, b, vertical)
+print(c)
+/*
+Имя    Отдел      Должность          Оклад   Стаж  Город
+Анна   IT         Разработчик        120000  3     Москва
+Иван   IT         Тимлид             180000  7     Москва
+Мария  IT         Тестировщик         90000  2     Санкт-Петербург
+Пётр   Аналитика  Аналитик           110000  4     Казань
+Ольга  Аналитика  Старший аналитик   150000  9     Москва
+*/</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+
+  <!-- ============================================================ -->
+  <!-- ПРИМЕР 2: дописать в тот же массив                           -->
+  <!-- ============================================================ -->
+  <h2>Пример: дописать в тот же массив</h2>
+  <p>Если старая таблица больше не нужна — можно записать результат в ту же переменную:</p>
+
+  <pre><code>a = ["Имя",  "Отдел", "Должность",  "Оклад",  "Стаж", "Город";
+     "Анна", "IT",    "Разработчик", 120000,   3,      "Москва"]
+
+b = ["Имя",   "Отдел",     "Должность",   "Оклад",  "Стаж", "Город";
+     "Боб",   "HR",        "Рекрутер",     80000,   1,      "Сочи";
+     "Света", "Финансы",   "Бухгалтер",    95000,   5,      "Москва"]
+
+// Дописываем новых сотрудников в конец
+a = joinarray(a, b, vertical)
+print(a)
+/*
+Имя    Отдел    Должность    Оклад   Стаж  Город
+Анна   IT       Разработчик  120000  3     Москва
+Боб    HR       Рекрутер      80000  1     Сочи
+Света  Финансы  Бухгалтер     95000  5     Москва
+*/</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+
+  <!-- ============================================================ -->
+  <!-- ПРИМЕР 3: горизонтально                                      -->
+  <!-- ============================================================ -->
+  <h2>Пример: склейка по горизонтали</h2>
+  <p>Добавляем к таблице сотрудников столбцы с их оценками (число строк должно совпадать):</p>
+
+  <pre><code>a = ["Имя",   "Отдел", "Должность",   "Оклад";
+     "Анна",  "IT",    "Разработчик", 120000;
+     "Боб",   "HR",    "Рекрутер",     80000]
+
+b = ["Оценка", "Рейтинг";
+     5,         "A";
+     4,         "B"]
+
+// Добавляем столбцы справа
+c = joinarray(a, b, horizontal)
+print(c)
+/*
+Имя   Отдел  Должность    Оклад   Оценка  Рейтинг
+Анна  IT     Разработчик  120000  5       A
+Боб   HR     Рекрутер      80000  4       B
+*/</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+
+  <!-- ============================================================ -->
+  <!-- ПРИМЕР 4: append как альтернатива                            -->
+  <!-- ============================================================ -->
+  <h2>Альтернатива: append()</h2>
+  <p>Функция <code>append()</code> делает то же самое, что <code>joinarray(..., vertical)</code>, но короче — направление указывать не нужно (всегда добавляет строки в конец):</p>
+
+  <pre><code>a = ["Имя",   "Отдел", "Должность",   "Оклад",  "Стаж", "Город";
+     "Анна",  "IT",    "Разработчик", 120000,   3,      "Москва";
+     "Иван",  "IT",    "Тимлид",      180000,   7,      "Москва"]
+
+b = ["Имя",   "Отдел",      "Должность",  "Оклад",  "Стаж", "Город";
+     "Пётр",  "Аналитика",  "Аналитик",   110000,   4,      "Казань"]
+
+// То же, что joinarray(a, b, vertical)
+c = append(a, b)
+print(c)
+/*
+Имя    Отдел      Должность     Оклад   Стаж  Город
+Анна   IT         Разработчик   120000  3     Москва
+Иван   IT         Тимлид        180000  7     Москва
+Пётр   Аналитика  Аналитик      110000  4     Казань
+*/</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+
+  <div class="info-box">
+    <b>Когда что использовать:</b><br>
+    • <code>append(a, b)</code> — только вертикальная склейка, коротко.<br>
+    • <code>joinarray(a, b, vertical)</code> — то же самое, но явно.<br>
+    • <code>joinarray(a, b, horizontal)</code> — добавить столбцы (у <code>append</code> такого режима нет).
+  </div>
+
+  <div class="see-also">
+    См. также: <a href="join.html?lang=ru">join() — объединение по ключу →</a>
+  </div>
+</div>
+
+<!-- ================= ENGLISH VERSION ================= -->
+<div class="lang-block" id="lang-en">
+  <h1>joinarray() — Simple concatenation</h1>
+  <p>Concatenates two (or more) tables <b>without key matching</b>. Direction is set by <code>vertical</code> or <code>horizontal</code>.</p>
+
+  <h3>Syntax</h3>
+  <pre><code>joinarray(a, b, vertical)     // one below another (add rows)
+joinarray(a, b, horizontal)   // side by side (add columns)</code><button class="copy-btn" data-copy>📋 Copy</button></pre>
+
+  <div class="info-box">
+    <b>Rules:</b><br>
+    • <code>vertical</code> — number of columns must match.<br>
+    • <code>horizontal</code> — number of rows must match.<br>
+    • Result can be assigned back: <code>a = joinarray(a, b, vertical)</code>.
+  </div>
+
+  <div class="warn-box">
+    <b>⚠ Important:</b> <code>vertical</code> / <code>horizontal</code> are written <b>without quotes</b> — these are special atoms, not strings.
+  </div>
+
+  <h2>Example: department staff matrix</h2>
+  <p>Two departments with the same set of columns: <b>Name, Dept, Role, Salary, Exp, City</b>. Concatenate them vertically — rows of the second department go below the first.</p>
+
+  <pre><code>// Dev department
+a = ["Name",  "Dept", "Role",        "Salary", "Exp", "City";
+     "Ann",   "IT",   "Developer",   120000,   3,     "Moscow";
+     "Ivan",  "IT",   "Team Lead",   180000,   7,     "Moscow";
+     "Mary",  "IT",   "QA",           90000,   2,     "St. Petersburg"]
+
+// Analytics department
+b = ["Name",  "Dept",       "Role",            "Salary", "Exp", "City";
+     "Peter", "Analytics",  "Analyst",         110000,   4,     "Kazan";
+     "Olga",  "Analytics",  "Senior Analyst",  150000,   9,     "Moscow"]
+
+// Vertical concat — one combined wide list
+c = joinarray(a, b, vertical)
+print(c)
+/*
+Name   Dept       Role              Salary  Exp  City
+Ann    IT         Developer         120000  3    Moscow
+Ivan   IT         Team Lead         180000  7    Moscow
+Mary   IT         QA                 90000  2    St. Petersburg
+Peter  Analytics  Analyst           110000  4    Kazan
+Olga   Analytics  Senior Analyst    150000  9    Moscow
+*/</code><button class="copy-btn" data-copy>📋 Copy</button></pre>
+
+  <h2>Example: append to itself</h2>
+  <pre><code>a = ["Name", "Dept", "Role",        "Salary", "Exp", "City";
+     "Ann",  "IT",   "Developer",   120000,   3,     "Moscow"]
+
+b = ["Name", "Dept",     "Role",       "Salary", "Exp", "City";
+     "Bob",  "HR",       "Recruiter",   80000,   1,     "Sochi";
+     "Vic",  "Finance",  "Accountant",  95000,   5,     "Moscow"]
+
+a = joinarray(a, b, vertical)
+print(a)
+/*
+Name  Dept     Role         Salary  Exp  City
+Ann   IT       Developer    120000  3    Moscow
+Bob   HR       Recruiter     80000  1    Sochi
+Vic   Finance  Accountant    95000  5    Moscow
+*/</code><button class="copy-btn" data-copy>📋 Copy</button></pre>
+
+  <h2>Example: horizontal concat</h2>
+  <pre><code>a = ["Name", "Dept", "Role",        "Salary";
+     "Ann",  "IT",   "Developer",   120000;
+     "Bob",  "HR",   "Recruiter",    80000]
+
+b = ["Score", "Rating";
+     5,       "A";
+     4,       "B"]
+
+c = joinarray(a, b, horizontal)
+print(c)
+/*
+Name  Dept  Role         Salary  Score  Rating
+Ann   IT    Developer    120000  5      A
+Bob   HR    Recruiter     80000  4      B
+*/</code><button class="copy-btn" data-copy>📋 Copy</button></pre>
+
+  <h2>Alternative: append()</h2>
+  <p><code>append()</code> does the same as <code>joinarray(..., vertical)</code>, but shorter — direction is always vertical:</p>
+
+  <pre><code>a = ["Name",  "Dept", "Role",        "Salary", "Exp", "City";
+     "Ann",   "IT",   "Developer",   120000,   3,     "Moscow";
+     "Ivan",  "IT",   "Team Lead",   180000,   7,     "Moscow"]
+
+b = ["Name",  "Dept",       "Role",       "Salary", "Exp", "City";
+     "Peter", "Analytics",  "Analyst",    110000,   4,     "Kazan"]
+
+c = append(a, b)
+print(c)
+/*
+Name   Dept       Role         Salary  Exp  City
+Ann    IT         Developer    120000  3    Moscow
+Ivan   IT         Team Lead    180000  7    Moscow
+Peter  Analytics  Analyst      110000  4    Kazan
+*/</code><button class="copy-btn" data-copy>📋 Copy</button></pre>
+
+  <div class="info-box">
+    <b>When to use what:</b><br>
+    • <code>append(a, b)</code> — vertical only, short.<br>
+    • <code>joinarray(a, b, vertical)</code> — same, explicit.<br>
+    • <code>joinarray(a, b, horizontal)</code> — add columns (no <code>append</code> equivalent).
+  </div>
+
+  <div class="see-also">
+    See also: <a href="join.html?lang=en">join() — join by key →</a>
+  </div>
+</div>
+
+<script>
+function detectLang() {
+  const params = new URLSearchParams(location.search);
+  const q = (params.get("lang") || "").toLowerCase();
+  if (q === "ru" || q === "en") return q;
+  return "ru";
+}
+let LANG = detectLang();
+function applyLang(l) {
+  LANG = l;
+  document.querySelectorAll('.lang-block').forEach(el => el.classList.toggle('active', el.id === 'lang-'+l));
+  document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+}
+document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+applyLang(LANG);
+
+function closeOrBack() {
+  window.close();
+  setTimeout(() => { window.location.href = "index.html"; }, 100);
+}
+
+document.querySelectorAll('.copy-btn[data-copy]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const pre = btn.closest('pre');
+    const code = pre.querySelector('code');
+    const text = code ? code.textContent : pre.textContent;
+    let ok = false;
+    if (navigator.clipboard && window.isSecureContext) {
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+    }
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed'; ta.style.top = '-1000px';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+    }
+    const idle = btn.textContent;
+    btn.textContent = ok ? '✅ Скопировано!' : '❌ Не удалось';
+    setTimeout(() => { btn.textContent = idle; }, 1500);
+  });
+});
+</script>
+<script src="highlight.js"></script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>avgif — ScriptAr</title>
+<style>
+  body { margin: 0; padding: 24px; background: #1e1e1e; color: #ddd; font-family: system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.5; }
+  .top-bar { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+  button { background: #333; color: #eee; border: 0; border-radius: 4px; padding: 8px 16px; font-size: 13px; cursor: pointer; }
+  button:hover { background: #444; }
+  .lang-switch { display: flex; gap: 6px; margin-left: auto; }
+  .lang-switch button { background: #262626; color: #ddd; border: 1px solid #444; padding: 6px 12px; font-size: 12px; }
+  .lang-switch button.active { background: #0a84ff; color: #fff; border-color: #0a84ff; }
+  h1 { font-size: 20px; margin: 0 0 10px; color: #fff; }
+  h2 { font-size: 16px; margin: 24px 0 8px; color: #fff; }
+  p { margin: 8px 0; }
+  pre { background: #151515; color: #b5e8b5; padding: 16px; margin: 16px 0; border-radius: 6px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; line-height: 1.5; white-space: pre; }
+  .hl-kw { color: #f92672; }
+  .hl-str { color: #e6db74; }
+  .hl-num { color: #ae81ff; }
+  .hl-atom { color: #66d9ef; }
+  .hl-fn { color: #a6e22e; text-decoration: none; }
+  .hl-comment { color: #75715e; font-style: italic; }
+  .lang-block { display: none; }
+  .lang-block.active { display: block; }
+  .info-box { background: #2a2a2a; border-left: 4px solid #0a84ff; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button onclick="closeOrBack()">✕ Закрыть</button>
+  <div class="lang-switch">
+    <button data-lang="ru">RU</button>
+    <button data-lang="en">EN</button>
+  </div>
+</div>
+
+<div class="lang-block" id="lang-ru">
+  <h1>avgif() — Среднее по условию</h1>
+  <p>Возвращает среднее арифметическое значений из одного столбца, но только для тех строк, которые удовлетворяют заданному условию. Аналог <code>СРЗНАЧЕСЛИ</code> в Excel.</p>
+
+  <h2>Синтаксис</h2>
+  <pre><code>avgif(условие, столбец_значений)</code></pre>
+
+  <div class="info-box">
+    <b>Параметры:</b><br>
+    • <code>условие</code> — логический вектор (результат сравнения столбца).<br>
+    • <code>столбец_значений</code> — столбец, значения которого усредняются.<br>
+    • Можно добавить флаги <code>inside</code> и <code>ignore</code> для текстовых условий.
+  </div>
+
+  <h2>Пример 1. Среднее по отделу</h2>
+  <pre><code>m = ["Имя", "Отдел", "Зарплата";
+     "Аня", "IT", 100;
+     "Боб", "HR", 80;
+     "Света", "IT", 120;
+     "Гоша", "HR", 90]
+
+a = avgif(m[:, "Отдел"] == "IT", m[:, "Зарплата"])
+print(a)
+/*
+110
+*/</code></pre>
+
+  <h2>Пример 2. С числовым условием</h2>
+  <pre><code>m = ["Имя", "Возраст", "Зарплата";
+     "Аня", 25, 100;
+     "Боб", 35, 200;
+     "Света", 42, 300;
+     "Гоша", 28, 150]
+
+a = avgif(m[:, "Возраст"] > 30, m[:, "Зарплата"])
+print(a)
+/*
+250
+*/</code></pre>
+
+  <h2>Пример 3. Сложное условие (and)</h2>
+  <pre><code>m = ["Имя", "Отдел", "Возраст", "Зарплата";
+     "Аня", "IT", 25, 100;
+     "Боб", "HR", 35, 200;
+     "Света", "IT", 35, 300;
+     "Гоша", "HR", 42, 400]
+
+// Средняя зарплата IT-шников старше 30
+a = avgif(m[:, "Отдел"] == "IT" and m[:, "Возраст"] > 30, m[:, "Зарплата"])
+print(a)
+/*
+300
+*/</code></pre>
+
+  <h2>Пример 4. С подстрокой (inside)</h2>
+  <pre><code>m = ["Отдел", "Зарплата";
+     "IT-разработка", 100;
+     "HR", 80;
+     "IT-поддержка", 120]
+
+// Средняя зарплата отделов, содержащих "IT"
+a = avgif(m[:, "Отдел"] == "IT" inside, m[:, "Зарплата"])
+print(a)
+/*
+110
+*/</code></pre>
+
+  <h2>См. также</h2>
+  <p>
+    <a href="aggregates/sumif.html">sumif</a> — сумма по условию ·
+    <a href="aggregates/countif.html">countif</a> — количество по условию ·
+    <a href="aggregates/minif.html">minif</a> — минимум по условию ·
+    <a href="aggregates/maxif.html">maxif</a> — максимум по условию
+  </p>
+</div>
+
+<div class="lang-block" id="lang-en">
+  <h1>avgif() — Average by condition</h1>
+  <p>Returns the arithmetic mean of values from one column, but only for rows that satisfy the condition. Similar to Excel's <code>AVERAGEIF</code>.</p>
+
+  <h2>Syntax</h2>
+  <pre><code>avgif(condition, values_column)</code></pre>
+
+  <div class="info-box">
+    <b>Parameters:</b><br>
+    • <code>condition</code> — boolean vector (result of a column comparison).<br>
+    • <code>values_column</code> — column whose values are averaged.<br>
+    • You can add <code>inside</code> and <code>ignore</code> flags for text conditions.
+  </div>
+
+  <h2>Example 1. Average by department</h2>
+  <pre><code>m = ["Name", "Dept", "Salary";
+     "Ann", "IT", 100;
+     "Bob", "HR", 80;
+     "Vic", "IT", 120;
+     "Joe", "HR", 90]
+
+a = avgif(m[:, "Dept"] == "IT", m[:, "Salary"])
+print(a)
+/*
+110
+*/</code></pre>
+
+  <h2>Example 2. Numeric condition</h2>
+  <pre><code>m = ["Name", "Age", "Salary";
+     "Ann", 25, 100;
+     "Bob", 35, 200;
+     "Vic", 42, 300;
+     "Joe", 28, 150]
+
+a = avgif(m[:, "Age"] > 30, m[:, "Salary"])
+print(a)
+/*
+250
+*/</code></pre>
+
+  <h2>Example 3. Complex condition (and)</h2>
+  <pre><code>m = ["Name", "Dept", "Age", "Salary";
+     "Ann", "IT", 25, 100;
+     "Bob", "HR", 35, 200;
+     "Vic", "IT", 35, 300;
+     "Joe", "HR", 42, 400]
+
+// Average salary of IT employees over 30
+a = avgif(m[:, "Dept"] == "IT" and m[:, "Age"] > 30, m[:, "Salary"])
+print(a)
+/*
+300
+*/</code></pre>
+
+  <h2>Example 4. Substring match (inside)</h2>
+  <pre><code>m = ["Dept", "Salary";
+     "IT-development", 100;
+     "HR", 80;
+     "IT-support", 120]
+
+// Average salary of departments containing "IT"
+a = avgif(m[:, "Dept"] == "IT" inside, m[:, "Salary"])
+print(a)
+/*
+110
+*/</code></pre>
+
+  <h2>See also</h2>
+  <p>
+    <a href="aggregates/sumif.html">sumif</a> — sum by condition ·
+    <a href="aggregates/countif.html">countif</a> — count by condition ·
+    <a href="aggregates/minif.html">minif</a> — min by condition ·
+    <a href="aggregates/maxif.html">maxif</a> — max by condition
+  </p>
+</div>
+
+<script>
+function detectLang() {
+  const params = new URLSearchParams(location.search);
+  const q = (params.get("lang") || "").toLowerCase();
+  if (q === "ru" || q === "en") return q;
+  return "ru";
+}
+let LANG = detectLang();
+function applyLang(l) {
+  LANG = l;
+  document.querySelectorAll('.lang-block').forEach(el => el.classList.toggle('active', el.id === 'lang-'+l));
+  document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+}
+document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+applyLang(LANG);
+
+function closeOrBack() {
+  window.close();
+  setTimeout(() => { window.location.href = "index.html"; }, 100);
+}
+</script>
+<script src="highlight.js"></script>
+</body>
+</html>

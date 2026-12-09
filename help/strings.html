@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Строки — ScriptAr</title>
+<style>
+  body { margin: 0; padding: 24px; background: #1e1e1e; color: #ddd; font-family: system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.5; }
+  .top-bar { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+  button { background: #333; color: #eee; border: 0; border-radius: 4px; padding: 8px 16px; font-size: 13px; cursor: pointer; }
+  button:hover { background: #444; }
+  .lang-switch { display: flex; gap: 6px; margin-left: auto; }
+  .lang-switch button { background: #262626; color: #ddd; border: 1px solid #444; padding: 6px 12px; font-size: 12px; }
+  .lang-switch button.active { background: #0a84ff; color: #fff; border-color: #0a84ff; }
+  
+  .fn-menu { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; background: #262626; padding: 10px; border-radius: 6px; border: 1px solid #333; }
+  .fn-menu button { background: #333; color: #ccc; border: 1px solid #444; padding: 4px 10px; font-size: 12px; font-family: ui-monospace, Consolas, monospace; border-radius: 3px; }
+  .fn-menu button:hover { background: #444; color: #fff; }
+  .fn-menu button.active { background: #0a84ff; color: #fff; border-color: #0a84ff; font-weight: bold; }
+
+  h1 { font-size: 20px; margin: 0 0 10px; color: #fff; }
+  h2 { font-size: 18px; margin: 0 0 8px; color: #fff; }
+  h3 { font-size: 15px; margin: 16px 0 8px; color: #ccc; }
+  p { margin: 8px 0; }
+  pre { background: #151515; color: #b5e8b5; padding: 16px; margin: 16px 0; border-radius: 6px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; line-height: 1.5; white-space: pre; }
+  .hl-kw { color: #f92672; }
+  .hl-str { color: #e6db74; }
+  .hl-num { color: #ae81ff; }
+  .hl-atom { color: #66d9ef; }
+  .hl-fn { color: #a6e22e; text-decoration: none; }
+  .hl-comment { color: #75715e; font-style: italic; }
+  
+  .lang-block { display: none; }
+  .lang-block.active { display: block; }
+  .info-box { background: #2a2a2a; border-left: 4px solid #0a84ff; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: 14px; }
+  
+  .fn-section { display: none; margin-top: 20px; }
+  .fn-section.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button onclick="closeOrBack()">✕ Закрыть</button>
+  <div class="lang-switch">
+    <button data-lang="ru">RU</button>
+    <button data-lang="en">EN</button>
+  </div>
+</div>
+
+<!-- РУССКАЯ ВЕРСИЯ -->
+<div class="lang-block" id="lang-ru">
+  <h1>Строки</h1>
+  <p>Функции для очистки и обработки текста: удаление лишних пробелов, разбиение на части и замена символов.</p>
+
+  <div class="fn-menu" id="menu-ru">
+    <button data-target="trim">trim</button>
+    <button data-target="trimleft">trimleft</button>
+    <button data-target="trimright">trimright</button>
+    <button data-target="split">split</button>
+    <button data-target="joinvector">joinvector</button>
+    <button data-target="replacetext">replacetext</button>
+    <button data-target="deletetextleft">deletetextleft</button>
+    <button data-target="deletetextright">deletetextright</button>
+    <button data-target="clean">clean</button>
+  </div>
+
+  <!-- TRIM -->
+  <section id="sec-trim" class="fn-section">
+    <h2>trim() — Убрать пробелы по краям</h2>
+    <p>Удаляет лишние пробелы в начале и в конце строки (внутри строки пробелы сохраняются).</p>
+    <pre><code>text = "  Привет, мир  "
+r = trim(text)
+print("[" + r + "]")
+/*
+[Привет, мир]
+*/</code></pre>
+  </section>
+
+  <!-- TRIMLEFT / TRIMRIGHT -->
+  <section id="sec-trimleft" class="fn-section">
+    <h2>trimleft(), trimright() — Пробелы с одной стороны</h2>
+    <p>Убирают пробелы только слева (в начале) или только справа (в конце).</p>
+    <pre><code>text = "  IT  "
+print("[" + trimleft(text) + "]")  // [IT  ]
+print("[" + trimright(text) + "]") // [  IT]
+*/</code></pre>
+  </section>
+
+  <section id="sec-trimright" class="fn-section">
+    <h2>trimright()</h2>
+  </section>
+
+  <!-- SPLIT -->
+  <section id="sec-split" class="fn-section">
+    <h2>split() — Разбить строку</h2>
+    <p>Разбивает строку на части по указанному разделителю и превращает в список (вектор).</p>
+    <pre><code>text = "яблоко,банан,апельсин"
+r = split(text, ",")
+print(r)
+/*
+яблоко
+банан
+апельсин
+*/</code></pre>
+  </section>
+
+  <!-- JOINVECTOR -->
+  <section id="sec-joinvector" class="fn-section">
+    <h2>joinvector() — Склеить в строку</h2>
+    <p>Собирает список (вектор) обратно в одну строку с указанным разделителем.</p>
+    <pre><code>v = ["яблоко", "банан", "апельсин"]
+r = joinvector(v, ", ")
+print(r)
+/*
+яблоко, банан, апельсин
+*/</code></pre>
+  </section>
+
+  <!-- REPLACETEXT -->
+  <section id="sec-replacetext" class="fn-section">
+    <h2>replacetext() — Заменить текст</h2>
+    <p>Ищет в тексте одну подстроку и заменяет её на другую.</p>
+    <pre><code>text = "Я люблю Python"
+r = replacetext(text, "Python", "ScriptAr")
+print(r)
+/*
+Я люблю ScriptAr
+*/</code></pre>
+  </section>
+
+  <!-- DELETETEXTLEFT / RIGHT -->
+  <section id="sec-deletetextleft" class="fn-section">
+    <h2>deletetextleft(), deletetextright() — Удалить N символов</h2>
+    <p>Удаляет указанное количество символов слева или справа.</p>
+    <pre><code>text = "ABC-123"
+r1 = deletetextleft(text, 4)
+print(r1)
+/*
+123
+*/
+
+r2 = deletetextright(text, 4)
+print(r2)
+/*
+ABC-
+*/</code></pre>
+  </section>
+
+  <section id="sec-deletetextright" class="fn-section">
+    <h2>deletetextright()</h2>
+  </section>
+
+  <!-- CLEAN -->
+  <section id="sec-clean" class="fn-section">
+    <h2>clean() — Очистить от лишних символов</h2>
+    <p>Оставляет только нужные символы: цифры, буквы или всё, кроме спецсимволов.</p>
+    
+    <div class="info-box">
+      <b>Режимы:</b><br>
+      • <code>"digits"</code> — только цифры (0-9).<br>
+      • <code>"letters"</code> — только буквы.<br>
+      • <code>"alnum"</code> — буквы и цифры.<br>
+      • <code>"special"</code> — только спецсимволы.
+    </div>
+
+    <pre><code>text = "Тел: +7 (999) 123-45-67"
+r = clean(text, "digits")
+print(r)
+/*
+79991234567
+*/</code></pre>
+  </section>
+
+</div>
+
+<!-- АНГЛИЙСКАЯ ВЕРСИЯ -->
+<div class="lang-block" id="lang-en">
+  <h1>Strings</h1>
+  <p>Functions for cleaning and processing text: removing extra spaces, splitting, and replacing characters.</p>
+
+  <div class="fn-menu" id="menu-en">
+    <button data-target="trim-en">trim</button>
+    <button data-target="trimleft-en">trimleft</button>
+    <button data-target="trimright-en">trimright</button>
+    <button data-target="split-en">split</button>
+    <button data-target="joinvector-en">joinvector</button>
+    <button data-target="replacetext-en">replacetext</button>
+    <button data-target="deletetextleft-en">deletetextleft</button>
+    <button data-target="deletetextright-en">deletetextright</button>
+    <button data-target="clean-en">clean</button>
+  </div>
+
+  <section id="sec-trim-en" class="fn-section">
+    <h2>trim() — Trim spaces</h2>
+    <pre><code>text = "  Hello, world  "
+r = trim(text)
+print("[" + r + "]")
+/*
+[Hello, world]
+*/</code></pre>
+  </section>
+
+  <section id="sec-trimleft-en" class="fn-section"><h2>trimleft()</h2></section>
+  <section id="sec-trimright-en" class="fn-section"><h2>trimright()</h2></section>
+
+  <section id="sec-split-en" class="fn-section">
+    <h2>split() — Split string</h2>
+    <pre><code>text = "apple,banana,orange"
+r = split(text, ",")
+print(r)
+/*
+apple
+banana
+orange
+*/</code></pre>
+  </section>
+
+  <section id="sec-joinvector-en" class="fn-section">
+    <h2>joinvector()</h2>
+  </section>
+
+  <section id="sec-replacetext-en" class="fn-section">
+    <h2>replacetext()</h2>
+  </section>
+
+  <section id="sec-deletetextleft-en" class="fn-section"><h2>deletetextleft()</h2></section>
+  <section id="sec-deletetextright-en" class="fn-section"><h2>deletetextright()</h2></section>
+
+  <section id="sec-clean-en" class="fn-section">
+    <h2>clean() — Clean text</h2>
+    <pre><code>text = "Phone: +7 (999) 123-45-67"
+r = clean(text, "digits")
+print(r)
+/*
+79991234567
+*/</code></pre>
+  </section>
+</div>
+
+<script>
+function detectLang() {
+  const params = new URLSearchParams(location.search);
+  const q = (params.get("lang") || "").toLowerCase();
+  if (q === "ru" || q === "en") return q;
+  return "ru";
+}
+let LANG = detectLang();
+let currentFn = "trim"; // по умолчанию
+
+function applyLang(l) {
+  LANG = l;
+  document.querySelectorAll('.lang-block').forEach(el => el.classList.toggle('active', el.id === 'lang-'+l));
+  document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+  showFn(currentFn);
+}
+
+function showFn(fnName) {
+  currentFn = fnName;
+  document.querySelectorAll('.fn-menu button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.fn-section').forEach(s => s.classList.remove('active'));
+
+  const menuId = 'menu-' + LANG;
+  const btnTarget = fnName + (LANG === 'en' ? '-en' : '');
+  const menu = document.getElementById(menuId);
+  if (menu) {
+    const btn = menu.querySelector(`button[data-target="${btnTarget}"]`) || menu.querySelector(`button[data-target="${fnName}"]`);
+    if (btn) btn.classList.add('active');
+  }
+
+  const secId = 'sec-' + fnName + (LANG === 'en' ? '-en' : '');
+  const sec = document.getElementById(secId) || document.getElementById('sec-' + fnName);
+  if (sec) sec.classList.add('active');
+}
+
+document.querySelectorAll('.fn-menu').forEach(menu => {
+  menu.addEventListener('click', (e) => {
+    if (e.target.tagName === 'BUTTON') {
+      let target = e.target.dataset.target;
+      if (target.endsWith('-en')) target = target.slice(0, -3);
+      showFn(target);
+    }
+  });
+});
+
+document.querySelectorAll('.lang-switch button').forEach(b => {
+  b.addEventListener('click', () => applyLang(b.dataset.lang));
+});
+
+applyLang(LANG);
+
+function closeOrBack() {
+  window.close();
+  setTimeout(() => { window.location.href = "index.html"; }, 100);
+}
+</script>
+<script src="highlight.js"></script>
+</body>
+</html>

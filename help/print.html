@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>print / println / printshow — ScriptAr</title>
+<style>
+  :root {
+    --bg: #1e1e1e;
+    --bg-soft: #262626;
+    --border: #444;
+    --fg: #ddd;
+    --fg-muted: #999;
+    --code-bg: #151515;
+    --code-fg: #b5e8b5;
+    --accent: #0a84ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px 24px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--fg);
+    font-size: 14px; line-height: 1.55;
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; color: #fff; }
+  h1 .sig {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 15px; color: var(--accent);
+    background: var(--bg-soft);
+    padding: 2px 8px; border-radius: 4px;
+    border: 1px solid var(--border);
+    margin-right: 8px;
+  }
+  h2 {
+    font-size: 16px; margin: 24px 0 8px;
+    color: #fff; border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+  }
+  h3 { font-size: 14px; margin: 16px 0 6px; color: #ccc; }
+  p  { margin: 6px 0; }
+  code, pre {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 12.5px;
+  }
+  code {
+    background: var(--code-bg); color: var(--code-fg);
+    padding: 1px 5px; border-radius: 3px;
+    border: 1px solid #333;
+  }
+  pre {
+    background: var(--code-bg); color: var(--code-fg);
+    border: 1px solid #333; border-radius: 6px;
+    padding: 10px 12px; overflow: auto;
+    line-height: 1.5;
+  }
+  .muted { color: var(--fg-muted); }
+  .lang-switch {
+    display: flex; gap: 6px; margin-bottom: 12px;
+    font-size: 12px;
+  }
+  .lang-switch button {
+    background: var(--bg-soft); color: var(--fg);
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 12px; cursor: pointer; font-size: 12px;
+  }
+  .lang-switch button.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+  section.lang { display: none; }
+  section.lang.visible { display: block; }
+  .see-also {
+    margin-top: 20px; padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--fg-muted);
+  }
+  .see-also a { color: var(--accent); text-decoration: none; }
+  .see-also a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="lang-switch">
+  <button data-lang="ru">RU</button>
+  <button data-lang="en">EN</button>
+</div>
+
+<!-- ============================================================ -->
+<!-- РУССКАЯ ВЕРСИЯ                                              -->
+<!-- ============================================================ -->
+<section class="lang" data-lang="ru" id="ru">
+
+<h1><span class="sig">print / println / printshow</span>вывод в консоль и в окно</h1>
+
+<h2>print</h2>
+
+<h3>Синтаксис</h3>
+<pre>print()
+print(x)
+print(a, b, c, ...)</pre>
+
+<h3>Поведение</h3>
+<ul>
+  <li><code>print(x)</code> — печатает <b>одно</b> значение:
+    <ul>
+      <li>скаляр — как есть;</li>
+      <li>вектор — в одну строку через пробел: <code>1 2 3</code>;</li>
+      <li>матрицу — таблицей.</li>
+    </ul>
+  </li>
+  <li><code>print(a, b, c)</code> — печатает через пробел в одну строку.</li>
+  <li>В конце — <b>перевод строки</b>.</li>
+  <li><code>print()</code> без аргументов — ничего не печатает.</li>
+</ul>
+
+<h3>Примеры</h3>
+<pre>print(42)                  # 42
+print("Привет")            # Привет
+print([1, 2, 3])           # 1 2 3
+print([1,2; 3,4])          # таблица
+print("a", 1, true)        # a 1 true</pre>
+
+<h2>println</h2>
+
+<h3>Синтаксис</h3>
+<pre>println()
+println(x)
+println(a, b, c, ...)</pre>
+
+<h3>Поведение</h3>
+<ul>
+  <li><code>println(x)</code> — как <code>print(x)</code>, <b>но вектор печатается построчно</b> (каждый элемент с новой строки).</li>
+  <li><code>println()</code> — печатает пустую строку.</li>
+  <li><code>println(a, b, c)</code> — через пробел в одну строку + перевод строки.</li>
+</ul>
+
+<h3>Примеры</h3>
+<pre>println([1, 2, 3])
+# 1
+# 2
+# 3
+
+println()                  # пустая строка
+println("a", "b")          # a b</pre>
+
+<h2>printshow</h2>
+
+<h3>Синтаксис</h3>
+<pre>printshow(m)
+printshow(m, "Заголовок")
+printshow(m, "Заголовок", limit)</pre>
+
+<h3>Поведение</h3>
+<ul>
+  <li>Показывает матрицу в правой панели в стиле Excel.</li>
+  <li>Ограничение — до 10000 строк на блок.</li>
+  <li>Кнопки «Скачать .txt / .csv / .xlsx» в шапке.</li>
+  <li>Возвращает <code>"ok"</code>.</li>
+</ul>
+
+<div class="see-also">
+  См. также: <a href="chart.html">chart</a>, <a href="report.html">report</a>.
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<!-- ENGLISH VERSION                                              -->
+<!-- ============================================================ -->
+<section class="lang" data-lang="en" id="en">
+
+<h1><span class="sig">print / println / printshow</span>console and window output</h1>
+
+<h2>print</h2>
+
+<h3>Syntax</h3>
+<pre>print()
+print(x)
+print(a, b, c, ...)</pre>
+
+<h3>Behavior</h3>
+<ul>
+  <li><code>print(x)</code> — prints one value:
+    <ul>
+      <li>scalar — as is;</li>
+      <li>vector — on a single line separated by spaces: <code>1 2 3</code>;</li>
+      <li>matrix — as a table.</li>
+    </ul>
+  </li>
+  <li><code>print(a, b, c)</code> — prints them space-separated on one line.</li>
+  <li>Ends with a <b>newline</b>.</li>
+  <li><code>print()</code> with no arguments — prints nothing.</li>
+</ul>
+
+<h3>Examples</h3>
+<pre>print(42)                  # 42
+print("Hello")             # Hello
+print([1, 2, 3])           # 1 2 3
+print([1,2; 3,4])          # table
+print("a", 1, true)        # a 1 true</pre>
+
+<h2>println</h2>
+
+<h3>Syntax</h3>
+<pre>println()
+println(x)
+println(a, b, c, ...)</pre>
+
+<h3>Behavior</h3>
+<ul>
+  <li><code>println(x)</code> — like <code>print(x)</code>, <b>but a vector is printed line by line</b>.</li>
+  <li><code>println()</code> — prints an empty line.</li>
+  <li><code>println(a, b, c)</code> — space-separated on one line + newline.</li>
+</ul>
+
+<h3>Examples</h3>
+<pre>println([1, 2, 3])
+# 1
+# 2
+# 3
+
+println()                  # empty line
+println("a", "b")          # a b</pre>
+
+<h2>printshow</h2>
+
+<h3>Syntax</h3>
+<pre>printshow(m)
+printshow(m, "Title")
+printshow(m, "Title", limit)</pre>
+
+<h3>Behavior</h3>
+<ul>
+  <li>Shows the matrix in the right panel, Excel-style.</li>
+  <li>Limit — up to 10000 rows per block.</li>
+  <li>Buttons "Download .txt / .csv / .xlsx" in the header.</li>
+  <li>Returns <code>"ok"</code>.</li>
+</ul>
+
+<div class="see-also">
+  See also: <a href="chart.html">chart</a>, <a href="report.html">report</a>.
+</div>
+
+</section>
+
+<script>
+// ============================================================
+// Переключение языка + автопереключение по ?lang= или navigator.language
+// ============================================================
+(function () {
+  const params = new URLSearchParams(location.search);
+  let lang = (params.get("lang") || "").toLowerCase();
+
+  if (lang !== "ru" && lang !== "en") {
+    // 1) пробуем ?lang=, 2) пробуем localStorage, 3) navigator.language
+    let stored = null;
+    try { stored = localStorage.getItem("scriptar.lang"); } catch {}
+    if (stored === "ru" || stored === "en") lang = stored;
+    else lang = (navigator.language || "ru").toLowerCase().startsWith("en") ? "en" : "ru";
+  }
+
+  function apply(lang) {
+    for (const sec of document.querySelectorAll("section.lang")) {
+      sec.classList.toggle("visible", sec.dataset.lang === lang);
+    }
+    for (const b of document.querySelectorAll(".lang-switch button")) {
+      b.classList.toggle("active", b.dataset.lang === lang);
+    }
+    document.documentElement.lang = lang;
+    try { localStorage.setItem("scriptar.lang", lang); } catch {}
+  }
+
+  for (const b of document.querySelectorAll(".lang-switch button")) {
+    b.addEventListener("click", () => apply(b.dataset.lang));
+  }
+
+  apply(lang);
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Управляющие конструкции — ScriptAr</title>
+<style>
+  body { margin: 0; padding: 24px; background: #1e1e1e; color: #ddd; font-family: system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.5; }
+  .top-bar { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+  button { background: #333; color: #eee; border: 0; border-radius: 4px; padding: 8px 16px; font-size: 13px; cursor: pointer; }
+  button:hover { background: #444; }
+  .lang-switch { display: flex; gap: 6px; margin-left: auto; }
+  .lang-switch button { background: #262626; color: #ddd; border: 1px solid #444; padding: 6px 12px; font-size: 12px; }
+  .lang-switch button.active { background: #0a84ff; color: #fff; border-color: #0a84ff; }
+  h1 { font-size: 20px; margin: 0 0 10px; color: #fff; }
+  h2 { font-size: 18px; margin: 32px 0 8px; color: #fff; border-bottom: 1px solid #444; padding-bottom: 4px; }
+  h3 { font-size: 15px; margin: 16px 0 8px; color: #ccc; }
+  p { margin: 8px 0; }
+  pre { position: relative; background: #151515; color: #b5e8b5; padding: 16px; padding-top: 40px; margin: 16px 0; border-radius: 6px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; line-height: 1.5; white-space: pre; }
+  .copy-btn { position: absolute; top: 8px; right: 8px; background: #444; color: #eee; border: 0; border-radius: 4px; padding: 5px 11px; font-size: 12px; cursor: pointer; z-index: 2; }
+  .copy-btn:hover { background: #555; }
+  .hl-kw { color: #f92672; }
+  .hl-str { color: #e6db74; }
+  .hl-num { color: #ae81ff; }
+  .hl-atom { color: #66d9ef; }
+  .hl-fn { color: #a6e22e; text-decoration: none; }
+  .hl-comment { color: #75715e; font-style: italic; }
+  .lang-block { display: none; }
+  .lang-block.active { display: block; }
+  .info-box { background: #2a2a2a; border-left: 4px solid #0a84ff; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button onclick="closeOrBack()">✕ Закрыть</button>
+  <div class="lang-switch">
+    <button data-lang="ru">RU</button>
+    <button data-lang="en">EN</button>
+  </div>
+</div>
+
+<!-- РУССКАЯ ВЕРСИЯ -->
+<div class="lang-block" id="lang-ru">
+  <h1>Управляющие конструкции</h1>
+  <p>Конструкции, которые управляют порядком выполнения кода: ветвление, циклы и прерывание циклов.</p>
+
+  <!-- IF -->
+  <section id="if">
+    <h2>if — Условный оператор</h2>
+    <p>Выполняет блок кода, только если условие истинно (<code>true</code>). Можно добавить блок <code>else</code>, который выполнится, если условие ложно, и <code>else if</code> для проверки дополнительных условий.</p>
+
+    <h3>Синтаксис</h3>
+    <pre><code>if (условие) {
+    // выполнится, если условие истинно
+} else if (другое_условие) {
+    // выполнится, если первое ложно, а это истинно
+} else {
+    // выполнится, если все условия ложны
+}</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+
+    <div class="info-box">
+      <b>Важно:</b> Тело условия обязательно заключается в фигурные скобки <code>{ ... }</code>. Ключевые слова <code>then</code> и <code>do</code> опциональны и могут использоваться для читаемости.
+    </div>
+
+    <h3>Пример</h3>
+    <pre><code>age = 25
+
+if (age >= 18) {
+    print("Доступ разрешен")
+} else {
+    print("Доступ запрещен")
+}
+// Выведет: Доступ разрешен</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+  </section>
+
+  <!-- WHILE -->
+  <section id="while">
+    <h2>while — Цикл с условием</h2>
+    <p>Повторяет блок кода, пока условие остаётся истинным. Проверка условия происходит <b>перед</b> каждой итерацией. Если условие изначально ложно, цикл не выполнится ни разу.</p>
+
+    <h3>Синтаксис</h3>
+    <pre><code>while (условие) {
+    // тело цикла
+}</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+
+    <h3>Пример</h3>
+    <pre><code>i = 1
+while (i <= 5) {
+    print("Итерация номер", i)
+    i = i + 1
+}
+/*
+Итерация номер 1
+Итерация номер 2
+Итерация номер 3
+Итерация номер 4
+Итерация номер 5
+*/</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+    <div class="info-box">
+      <b>Осторожно:</b> Убедитесь, что условие когда-нибудь станет ложным, иначе цикл будет выполняться бесконечно. В примере выше <code>i = i + 1</code> гарантирует завершение.
+    </div>
+  </section>
+
+  <!-- FOR -->
+  <section id="for">
+    <h2>for — Цикл со счётчиком</h2>
+    <p>Выполняет блок кода заданное количество раз, изменяя переменную-счётчик в определённом диапазоне.</p>
+
+    <h3>Синтаксис</h3>
+    <pre><code>for переменная = начало to конец [step шаг] {
+    // тело цикла
+}</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+
+    <div class="info-box">
+      <b>Параметры:</b><br>
+      • <code>переменная</code> — имя счётчика (например, <code>i</code>).<br>
+      • <code>начало</code> и <code>конец</code> — целые числа, задающие диапазон.<br>
+      • <code>step шаг</code> — необязательный параметр. Если не указан, шаг равен 1 (или -1, если <code>начало > конец</code>).
+    </div>
+
+    <h3>Пример 1. Прямой цикл</h3>
+    <pre><code>for i = 1 to 3 {
+    print("Шаг", i)
+}
+/*
+Шаг 1
+Шаг 2
+Шаг 3
+*/</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+
+    <h3>Пример 2. Обратный цикл</h3>
+    <pre><code>for i = 5 to 1 {
+    print("Обратный отсчет:", i)
+}
+/*
+Обратный отсчет: 5
+Обратный отсчет: 4
+Обратный отсчет: 3
+Обратный отсчет: 2
+Обратный отсчет: 1
+*/</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+
+    <h3>Пример 3. Цикл с шагом</h3>
+    <pre><code>for i = 0 to 10 step 2 {
+    print("Четное число:", i)
+}
+/*
+Четное число: 0
+Четное число: 2
+Четное число: 4
+Четное число: 6
+Четное число: 8
+Четное число: 10
+*/</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+  </section>
+
+  <!-- FOR: РЕАЛЬНЫЙ ПРИМЕР С БУКВАМИ -->
+  <section id="for-letters">
+    <h2>Пример: цикл for по буквам из ячейки матрицы</h2>
+    <p>Возьмём матрицу сотрудников, скопируем из неё город одного сотрудника и разобьём на буквы функцией <code>split()</code>. Так как в языке нет списков, результат <code>split</code> — это таблица с одним столбцом (N×1). Перебрать её можно циклом <code>for</code>, обращаясь к каждой букве через <code>letters[i, 1]</code>.</p>
+
+    <h3>Код</h3>
+    <pre><code>// Матрица сотрудников
+m = ["Имя",   "Отдел", "Город";
+     "Анна",  "IT",    "Москва";
+     "Боб",   "HR",    "Казань"]
+
+// Берём город Анны: вторая строка, столбец "Город"
+city = m[2, "Город"]
+print("Город:", city)
+
+// Разбиваем строку на буквы.
+// Пустой разделитель "" — значит «каждый символ отдельно».
+// Результат — таблица с одним столбцом (N×1), потому что списков в языке нет.
+letters = split(city, "")
+
+// Перебираем буквы через for.
+// lenrow(letters) — количество строк (то есть букв).
+// letters[i, 1]  — буква в строке i, первом столбце.
+for i = 1 to lenrow(letters) {
+    print("Буква", i, ":", letters[i, 1])
+}
+/*
+Город: Москва
+Буква 1 : М
+Буква 2 : о
+Буква 3 : с
+Буква 4 : к
+Буква 5 : в
+Буква 6 : а
+*/</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+
+    <div class="info-box">
+      <b>Почему <code>letters[i, 1]</code>, а не <code>letters[i]</code>?</b><br>
+      <code>split()</code> возвращает <b>таблицу</b> (N строк × 1 столбец), а не одномерный список. У таблицы всегда два индекса: строка и столбец. Поэтому берём <code>letters[i, 1]</code> — строка <code>i</code>, первый столбец.
+    </div>
+  </section>
+
+  <!-- BREAK -->
+  <section id="break">
+    <h2>break — Прервать цикл</h2>
+    <p>Немедленно прекращает выполнение текущего цикла (<code>for</code> или <code>while</code>) и передаёт управление коду, который идёт сразу после цикла.</p>
+
+    <h3>Синтаксис</h3>
+    <pre><code>while (условие) {
+    if (какое_то_условие) {
+        break
+    }
+    // ...
+}</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+
+    <h3>Пример</h3>
+    <pre><code>for i = 1 to 100 {
+    if (i == 5) {
+        print("Дошли до пяти, выходим.")
+        break
+    }
+    print("Число:", i)
+}
+/*
+Число: 1
+Число: 2
+Число: 3
+Число: 4
+Дошли до пяти, выходим.
+*/</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+  </section>
+</div>
+
+<!-- АНГЛИЙСКАЯ ВЕРСИЯ -->
+<div class="lang-block" id="lang-en">
+  <h1>Control Flow</h1>
+  <p>Statements that control the execution order of your code: branching, loops, and loop interruption.</p>
+
+  <!-- IF -->
+  <section id="if-en">
+    <h2>if — Conditional statement</h2>
+    <p>Executes a block of code only if the condition is true. You can add an <code>else</code> block for when the condition is false, and <code>else if</code> to check more conditions.</p>
+
+    <h3>Syntax</h3>
+    <pre><code>if (condition) {
+    // executes if condition is true
+} else if (another_condition) {
+    // executes if first is false and this one is true
+} else {
+    // executes if all conditions are false
+}</code><button class="copy-btn" data-copy>📋 Copy</button></pre>
+
+    <div class="info-box">
+      <b>Important:</b> The body must be enclosed in curly braces <code>{ ... }</code>. The keywords <code>then</code> and <code>do</code> are optional and can be used for readability.
+    </div>
+
+    <h3>Example</h3>
+    <pre><code>age = 25
+
+if (age >= 18) {
+    print("Access granted")
+} else {
+    print("Access denied")
+}
+// Output: Access granted</code><button class="copy-btn" data-copy>📋 Copy</button></pre>
+  </section>
+
+  <!-- WHILE -->
+  <section id="while-en">
+    <h2>while — Conditional loop</h2>
+    <p>Repeats a block of code as long as the condition remains true. The condition is checked <b>before</b> each iteration.</p>
+
+    <h3>Syntax</h3>
+    <pre><code>while (condition) {
+    // loop body
+}</code><button class="copy-btn" data-copy>📋 Copy</button></pre>
+
+    <h3>Example</h3>
+    <pre><code>i = 1
+while (i <= 5) {
+    print("Iteration number", i)
+    i = i + 1
+}
+/*
+Iteration number 1
+Iteration number 2
+Iteration number 3
+Iteration number 4
+Iteration number 5
+*/</code><button class="copy-btn" data-copy>📋 Copy</button></pre>
+  </section>
+
+  <!-- FOR -->
+  <section id="for-en">
+    <h2>for — Counter-based loop</h2>
+    <p>Executes a block of code a specific number of times by changing a counter variable over a range.</p>
+
+    <h3>Syntax</h3>
+    <pre><code>for variable = start to end [step step_value] {
+    // loop body
+}</code><button class="copy-btn" data-copy>📋 Copy</button></pre>
+
+    <h3>Example</h3>
+    <pre><code>for i = 1 to 3 {
+    print("Step", i)
+}
+/*
+Step 1
+Step 2
+Step 3
+*/</code><button class="copy-btn" data-copy>📋 Copy</button></pre>
+  </section>
+
+  <!-- FOR: REAL EXAMPLE WITH LETTERS -->
+  <section id="for-letters-en">
+    <h2>Example: for loop over letters from a matrix cell</h2>
+    <p>Take a matrix of employees, copy one employee's city, and split it into letters with <code>split()</code>. Since the language has no lists, the result of <code>split</code> is a single-column table (N×1). You can iterate over it with a <code>for</code> loop, accessing each letter via <code>letters[i, 1]</code>.</p>
+
+    <h3>Code</h3>
+    <pre><code>// Employee matrix
+m = ["Name",  "Dept", "City";
+     "Ann",   "IT",   "Moscow";
+     "Bob",   "HR",   "Kazan"]
+
+// Take Ann's city: row 2, column "City"
+city = m[2, "City"]
+print("City:", city)
+
+// Split the string into letters.
+// Empty separator "" means "each character separately".
+// The result is a single-column table (N×1), because there are no lists in the language.
+letters = split(city, "")
+
+// Iterate over letters with for.
+// lenrow(letters) — number of rows (i.e. letters).
+// letters[i, 1]  — the letter in row i, first column.
+for i = 1 to lenrow(letters) {
+    print("Letter", i, ":", letters[i, 1])
+}
+/*
+City: Moscow
+Letter 1 : M
+Letter 2 : o
+Letter 3 : s
+Letter 4 : c
+Letter 5 : o
+Letter 6 : w
+*/</code><button class="copy-btn" data-copy>📋 Copy</button></pre>
+
+    <div class="info-box">
+      <b>Why <code>letters[i, 1]</code> and not <code>letters[i]</code>?</b><br>
+      <code>split()</code> returns a <b>table</b> (N rows × 1 column), not a one-dimensional list. A table always takes two indices: row and column. So we use <code>letters[i, 1]</code> — row <code>i</code>, first column.
+    </div>
+  </section>
+
+  <!-- BREAK -->
+  <section id="break-en">
+    <h2>break — Break the loop</h2>
+    <p>Immediately terminates the current loop (<code>for</code> or <code>while</code>) and transfers control to the code immediately following the loop.</p>
+
+    <h3>Syntax</h3>
+    <pre><code>while (condition) {
+    if (some_condition) {
+        break
+    }
+    // ...
+}</code><button class="copy-btn" data-copy>📋 Copy</button></pre>
+
+    <h3>Example</h3>
+    <pre><code>for i = 1 to 100 {
+    if (i == 5) {
+        print("Reached five, exiting.")
+        break
+    }
+    print("Number:", i)
+}
+/*
+Number: 1
+Number: 2
+Number: 3
+Number: 4
+Reached five, exiting.
+*/</code><button class="copy-btn" data-copy>📋 Copy</button></pre>
+  </section>
+</div>
+
+<script>
+function detectLang() {
+  const params = new URLSearchParams(location.search);
+  const q = (params.get("lang") || "").toLowerCase();
+  if (q === "ru" || q === "en") return q;
+  return "ru";
+}
+let LANG = detectLang();
+function applyLang(l) {
+  LANG = l;
+  document.querySelectorAll('.lang-block').forEach(el => el.classList.toggle('active', el.id === 'lang-'+l));
+  document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+}
+document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+applyLang(LANG);
+
+function closeOrBack() {
+  window.close();
+  setTimeout(() => { window.location.href = "index.html"; }, 100);
+}
+
+document.querySelectorAll('.copy-btn[data-copy]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const pre = btn.closest('pre');
+    const code = pre.querySelector('code');
+    const text = code ? code.textContent : pre.textContent;
+    let ok = false;
+    if (navigator.clipboard && window.isSecureContext) {
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+    }
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed'; ta.style.top = '-1000px';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+    }
+    const idle = btn.textContent;
+    btn.textContent = ok ? '✅ Скопировано!' : '❌ Не удалось';
+    setTimeout(() => { btn.textContent = idle; }, 1500);
+  });
+});
+</script>
+<script src="highlight.js"></script>
+</body>
+</html>

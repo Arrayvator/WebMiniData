@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Аналитика — ScriptAr</title>
+<style>
+  body { margin: 0; padding: 24px; background: #1e1e1e; color: #ddd; font-family: system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.5; }
+  .top-bar { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+  button { background: #333; color: #eee; border: 0; border-radius: 4px; padding: 8px 16px; font-size: 13px; cursor: pointer; }
+  button:hover { background: #444; }
+  .lang-switch { display: flex; gap: 6px; margin-left: auto; }
+  .lang-switch button { background: #262626; color: #ddd; border: 1px solid #444; padding: 6px 12px; font-size: 12px; }
+  .lang-switch button.active { background: #0a84ff; color: #fff; border-color: #0a84ff; }
+  h1 { font-size: 20px; margin: 0 0 10px; color: #fff; }
+  h2 { font-size: 18px; margin: 32px 0 8px; color: #fff; border-bottom: 1px solid #444; padding-bottom: 4px; }
+  h3 { font-size: 15px; margin: 16px 0 8px; color: #ccc; }
+  p { margin: 8px 0; }
+  pre { background: #151515; color: #b5e8b5; padding: 16px; margin: 16px 0; border-radius: 6px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; line-height: 1.5; white-space: pre; }
+  .hl-kw { color: #f92672; }
+  .hl-str { color: #e6db74; }
+  .hl-num { color: #ae81ff; }
+  .hl-atom { color: #66d9ef; }
+  .hl-fn { color: #a6e22e; text-decoration: none; }
+  .hl-comment { color: #75715e; font-style: italic; }
+  .lang-block { display: none; }
+  .lang-block.active { display: block; }
+  .info-box { background: #2a2a2a; border-left: 4px solid #0a84ff; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button onclick="closeOrBack()">✕ Закрыть</button>
+  <div class="lang-switch">
+    <button data-lang="ru">RU</button>
+    <button data-lang="en">EN</button>
+  </div>
+</div>
+
+<!-- РУССКАЯ ВЕРСИЯ -->
+<div class="lang-block" id="lang-ru">
+  <h1>Аналитика</h1>
+  <p>Функции для анализа данных: ABC-анализ, вычисление долей в процентах и поиск аномалий.</p>
+
+  <!-- ABC -->
+  <section id="abc">
+    <h2>abc() — ABC-анализ</h2>
+    <p>Разделяет значения на три группы: <b>A</b> (самые важные, дают ~80% результата), <b>B</b> (средние) и <b>C</b> (малозначимые). Добавляет новый столбец с буквой группы.</p>
+    
+    <div class="info-box">
+      <b>Как работает:</b><br>
+      • По умолчанию порог для A — 80%, для B — 95%, остальное C.<br>
+      • Можно изменить пороги: <code>abc(m[:, "Сумма"], 70, 90)</code>.
+    </div>
+
+    <h3>Пример</h3>
+    <pre><code>m2 = ["Товар", "Сумма"; 
+      "A", 100; 
+      "B", 50; 
+      "C", 20; 
+      "D", 80]
+
+r2 = abc(m2[:, "Сумма"], 70, 90)
+print(r2)
+/*
+Товар  Сумма  __abc
+A        100      A
+B         50      B
+C         20      C
+D         80      A
+*/</code></pre>
+  </section>
+
+  <!-- PERCENTOF -->
+  <section id="percentof">
+    <h2>percentof() — Доля в процентах</h2>
+    <p>Показывает, какую долю (в процентах) составляет каждое значение от общей суммы. Можно считать долю как от всей таблицы, так и внутри группы.</p>
+
+    <h3>Пример 1. От всей таблицы</h3>
+    <pre><code>m = ["Товар", "Сумма"; 
+     "A", 100; 
+     "B", 50; 
+     "C", 50]
+
+r = percentof(m[:, "Сумма"])
+print(r)
+/*
+50
+25
+25
+*/</code></pre>
+
+    <h3>Пример 2. Внутри группы (by)</h3>
+    <pre><code>m = ["Отдел", "Зарплата";
+     "IT", 100;
+     "IT", 300;
+     "HR", 200]
+
+// Доля каждой зарплаты от суммы по её отделу
+r2 = percentof(m[:, "Зарплата"], by m[:, "Отдел"])
+print(r2)
+/*
+25
+75
+100
+*/</code></pre>
+  </section>
+
+  <!-- ANOMALY -->
+  <section id="anomaly">
+    <h2>anomaly() — Поиск аномалий</h2>
+    <p>Находит выбросы (слишком большие или слишком маленькие значения). Добавляет новый столбец: <code>1</code> — аномально много, <code>-1</code> — аномально мало, <code>0</code> — норма.</p>
+
+    <h3>Пример</h3>
+    <pre><code>m = ["Зарплата"; 100; 110; 105; 1000]
+
+// По умолчанию использует метод IQR
+r = anomaly(m[:, "Зарплата"])
+print(r)
+/*
+Зарплата  __anomaly
+100               0
+110               0
+105               0
+1000              1
+*/</code></pre>
+  </section>
+
+</div>
+
+<!-- АНГЛИЙСКАЯ ВЕРСИЯ -->
+<div class="lang-block" id="lang-en">
+  <h1>Analytics</h1>
+  <p>Functions for data analysis: ABC analysis, percentage of total, and anomaly detection.</p>
+
+  <section id="abc-en">
+    <h2>abc() — ABC analysis</h2>
+    <p>Divides values into three groups: <b>A</b> (most important, ~80% of result), <b>B</b> (average), and <b>C</b> (least significant). Adds a new column with the group letter.</p>
+    
+    <pre><code>m2 = ["Item", "Value"; 
+      "A", 100; 
+      "B", 50; 
+      "C", 20; 
+      "D", 80]
+
+r2 = abc(m2[:, "Value"], 70, 90)
+print(r2)
+/*
+Item  Value  __abc
+A       100      A
+B        50      B
+C        20      C
+D        80      A
+*/</code></pre>
+  </section>
+
+  <section id="percentof-en">
+    <h2>percentof() — Percentage of total</h2>
+    <p>Shows what percentage each value makes up of the total sum.</p>
+
+    <pre><code>m = ["Item", "Value"; 
+     "A", 100; 
+     "B", 50; 
+     "C", 50]
+
+r = percentof(m[:, "Value"])
+print(r)
+/*
+50
+25
+25
+*/</code></pre>
+  </section>
+
+  <section id="anomaly-en">
+    <h2>anomaly() — Anomaly detection</h2>
+    <p>Finds outliers. Adds a new column: <code>1</code> — abnormally high, <code>-1</code> — abnormally low, <code>0</code> — normal.</p>
+
+    <pre><code>m = ["Salary"; 100; 110; 105; 1000]
+
+r = anomaly(m[:, "Salary"])
+print(r)
+/*
+Salary  __anomaly
+100             0
+110             0
+105             0
+1000            1
+*/</code></pre>
+  </section>
+</div>
+
+<script>
+function detectLang() {
+  const params = new URLSearchParams(location.search);
+  const q = (params.get("lang") || "").toLowerCase();
+  if (q === "ru" || q === "en") return q;
+  return "ru";
+}
+let LANG = detectLang();
+function applyLang(l) {
+  LANG = l;
+  document.querySelectorAll('.lang-block').forEach(el => el.classList.toggle('active', el.id === 'lang-'+l));
+  document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+}
+document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+applyLang(LANG);
+
+function closeOrBack() {
+  window.close();
+  setTimeout(() => { window.location.href = "index.html"; }, 100);
+}
+</script>
+<script src="highlight.js"></script>
+</body>
+</html>

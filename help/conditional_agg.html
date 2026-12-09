@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Условные агрегаты — ScriptAr</title>
+<style>
+  body { margin: 0; padding: 24px; background: #1e1e1e; color: #ddd; font-family: system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.5; }
+  .top-bar { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+  button { background: #333; color: #eee; border: 0; border-radius: 4px; padding: 8px 16px; font-size: 13px; cursor: pointer; }
+  button:hover { background: #444; }
+  .lang-switch { display: flex; gap: 6px; margin-left: auto; }
+  .lang-switch button { background: #262626; color: #ddd; border: 1px solid #444; padding: 6px 12px; font-size: 12px; }
+  .lang-switch button.active { background: #0a84ff; color: #fff; border-color: #0a84ff; }
+  h1 { font-size: 20px; margin: 0 0 10px; color: #fff; }
+  h2 { font-size: 18px; margin: 32px 0 8px; color: #fff; border-bottom: 1px solid #444; padding-bottom: 4px; }
+  h3 { font-size: 15px; margin: 16px 0 8px; color: #ccc; }
+  p { margin: 8px 0; }
+  pre { background: #151515; color: #b5e8b5; padding: 16px; margin: 16px 0; border-radius: 6px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; line-height: 1.5; white-space: pre; }
+  .hl-kw { color: #f92672; }
+  .hl-str { color: #e6db74; }
+  .hl-num { color: #ae81ff; }
+  .hl-atom { color: #66d9ef; }
+  .hl-fn { color: #a6e22e; text-decoration: none; }
+  .hl-comment { color: #75715e; font-style: italic; }
+  .lang-block { display: none; }
+  .lang-block.active { display: block; }
+  .info-box { background: #2a2a2a; border-left: 4px solid #0a84ff; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button onclick="closeOrBack()">✕ Закрыть</button>
+  <div class="lang-switch">
+    <button data-lang="ru">RU</button>
+    <button data-lang="en">EN</button>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- РУССКАЯ ВЕРСИЯ                                               -->
+<!-- ============================================================ -->
+<div class="lang-block" id="lang-ru">
+  <h1>Условные агрегаты</h1>
+  <p>Функции, которые считают сумму, среднее или количество <b>только для тех строк, которые подходят под условие</b>. Это аналог функции <code>СУММЕСЛИ</code> в Excel.</p>
+
+  <!-- sumif -->
+  <section id="sumif">
+    <h2>sumif() — Сумма по условию</h2>
+    <h3>Синтаксис</h3>
+    <pre><code>sumif(условие, срез_значений)</code></pre>
+    <h3>Пример</h3>
+    <pre><code>m = ["Имя", "Отдел", "Зарплата";
+     "Аня", "IT", 100;
+     "Боб", "HR", 80;
+     "Света", "IT", 120;
+     "Гоша", "HR", 90]
+
+// Сумма зарплат только для IT
+r = sumif(m[:, "Отдел"] == "IT", m[:, "Зарплата"])
+print(r)
+/*
+220
+*/</code></pre>
+  </section>
+
+  <!-- countif -->
+  <section id="countif">
+    <h2>countif() — Количество по условию</h2>
+    <h3>Синтаксис</h3>
+    <pre><code>countif(условие)</code></pre>
+    <h3>Пример</h3>
+    <pre><code>m = ["Имя", "Отдел", "Зарплата";
+     "Аня", "IT", 100;
+     "Боб", "HR", 80;
+     "Света", "IT", 120;
+     "Гоша", "HR", 90]
+
+// Сколько человек в IT?
+c = countif(m[:, "Отдел"] == "IT")
+print(c)
+/*
+2
+*/</code></pre>
+  </section>
+
+  <!-- avgif -->
+  <section id="avgif">
+    <h2>avgif() — Среднее по условию</h2>
+    <h3>Синтаксис</h3>
+    <pre><code>avgif(условие, срез_значений)</code></pre>
+    <h3>Пример</h3>
+    <pre><code>m = ["Имя", "Отдел", "Зарплата";
+     "Аня", "IT", 100;
+     "Боб", "HR", 80;
+     "Света", "IT", 120;
+     "Гоша", "HR", 90]
+
+a = avgif(m[:, "Отдел"] == "IT", m[:, "Зарплата"])
+print(a)
+/*
+110
+*/</code></pre>
+  </section>
+
+  <!-- minif / maxif -->
+  <section id="minif">
+    <h2>minif() и maxif() — Минимум и максимум по условию</h2>
+    <h3>Синтаксис</h3>
+    <pre><code>minif(условие, срез_значений)
+maxif(условие, срез_значений)</code></pre>
+    <h3>Пример</h3>
+    <pre><code>m = ["Имя", "Отдел", "Зарплата";
+     "Аня", "IT", 100;
+     "Боб", "HR", 80;
+     "Света", "IT", 120;
+     "Гоша", "HR", 90]
+
+r_min = minif(m[:, "Отдел"] == "IT", m[:, "Зарплата"])
+print(r_min)
+/*
+100
+*/
+
+r_max = maxif(m[:, "Отдел"] == "IT", m[:, "Зарплата"])
+print(r_max)
+/*
+120
+*/</code></pre>
+  </section>
+
+  <!-- medianif -->
+  <section id="medianif">
+    <h2>medianif() — Медиана по условию</h2>
+    <h3>Синтаксис</h3>
+    <pre><code>medianif(условие, срез_значений)</code></pre>
+    <h3>Пример</h3>
+    <pre><code>m = ["Имя", "Отдел", "Зарплата";
+     "Аня", "IT", 100;
+     "Боб", "HR", 80;
+     "Света", "IT", 120;
+     "Гоша", "HR", 90]
+
+md = medianif(m[:, "Отдел"] == "IT", m[:, "Зарплата"])
+print(md)
+/*
+110
+*/</code></pre>
+  </section>
+
+  <!-- countuniqueif -->
+  <section id="countuniqueif">
+    <h2>countuniqueif() — Уникальные по условию</h2>
+    <h3>Синтаксис</h3>
+    <pre><code>countuniqueif(условие, срез_значений)</code></pre>
+    <h3>Пример</h3>
+    <pre><code>m = ["Имя", "Отдел", "Возраст";
+     "Аня", "IT", 25;
+     "Боб", "HR", 30;
+     "Света", "IT", 25;
+     "Гоша", "HR", 40]
+
+// Сколько уникальных возрастов среди IT-шников?
+// (У Ани и Светы возраст 25 — значит уникальных 1)
+c = countuniqueif(m[:, "Отдел"] == "IT", m[:, "Возраст"])
+print(c)
+/*
+1
+*/</code></pre>
+  </section>
+
+  <!-- sumproduct -->
+  <section id="sumproduct">
+    <h2>sumproduct() — Сумма произведений</h2>
+    <p>Умножает значения из указанных столбцов построчно и складывает результаты.</p>
+    <h3>Синтаксис</h3>
+    <pre><code>sumproduct(m[:, "Цена"], m[:, "Количество"])</code></pre>
+    <h3>Пример</h3>
+    <pre><code>m = ["Товар", "Цена", "Кол-во";
+     "Яблоки", 50, 2;
+     "Бананы", 30, 4]
+
+// 50*2 + 30*4 = 100 + 120 = 220
+r = sumproduct(m[:, "Цена"], m[:, "Кол-во"])
+print(r)
+/*
+220
+*/</code></pre>
+  </section>
+
+</div>
+
+<!-- ============================================================ -->
+<!-- АНГЛИЙСКАЯ ВЕРСИЯ                                            -->
+<!-- ============================================================ -->
+<div class="lang-block" id="lang-en">
+  <h1>Conditional aggregates</h1>
+  <p>Functions that calculate sum, average, or count <b>only for those rows that satisfy a condition</b> (like <code>SUMIF</code> in Excel).</p>
+
+  <section id="sumif-en">
+    <h2>sumif() — Sum by condition</h2>
+    <pre><code>m = ["Name", "Dept", "Salary";
+     "Ann", "IT", 100;
+     "Bob", "HR", 80;
+     "Vic", "IT", 120;
+     "Joe", "HR", 90]
+
+r = sumif(m[:, "Dept"] == "IT", m[:, "Salary"])
+print(r)
+/*
+220
+*/</code></pre>
+  </section>
+
+  <section id="countif-en">
+    <h2>countif() — Count by condition</h2>
+    <pre><code>c = countif(m[:, "Dept"] == "IT")
+print(c)
+/*
+2
+*/</code></pre>
+  </section>
+
+  <section id="avgif-en">
+    <h2>avgif() — Average by condition</h2>
+    <pre><code>a = avgif(m[:, "Dept"] == "IT", m[:, "Salary"])
+print(a)
+/*
+110
+*/</code></pre>
+  </section>
+
+  <section id="minif-en">
+    <h2>minif() / maxif()</h2>
+    <pre><code>r_min = minif(m[:, "Dept"] == "IT", m[:, "Salary"])
+print(r_min)
+/*
+100
+*/
+r_max = maxif(m[:, "Dept"] == "IT", m[:, "Salary"])
+print(r_max)
+/*
+120
+*/</code></pre>
+  </section>
+
+  <section id="countuniqueif-en">
+    <h2>countuniqueif()</h2>
+    <pre><code>c = countuniqueif(m[:, "Dept"] == "IT", m[:, "Age"])
+print(c)
+/*
+1
+*/</code></pre>
+  </section>
+
+  <section id="sumproduct-en">
+    <h2>sumproduct()</h2>
+    <pre><code>m2 = ["Item", "Price", "Qty";
+      "Apples", 50, 2;
+      "Bananas", 30, 4]
+
+r = sumproduct(m2[:, "Price"], m2[:, "Qty"])
+print(r)
+/*
+220
+*/</code></pre>
+  </section>
+</div>
+
+<script>
+function detectLang() {
+  const params = new URLSearchParams(location.search);
+  const q = (params.get("lang") || "").toLowerCase();
+  if (q === "ru" || q === "en") return q;
+  return "ru";
+}
+let LANG = detectLang();
+function applyLang(l) {
+  LANG = l;
+  document.querySelectorAll('.lang-block').forEach(el => el.classList.toggle('active', el.id === 'lang-'+l));
+  document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+}
+document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+applyLang(LANG);
+
+function closeOrBack() {
+  window.close();
+  setTimeout(() => { window.location.href = "index.html"; }, 100);
+}
+</script>
+<script src="highlight.js"></script>
+</body>
+</html>

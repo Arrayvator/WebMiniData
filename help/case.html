@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>case — ScriptAr</title>
+<style>
+  body { margin: 0; padding: 24px; background: #1e1e1e; color: #ddd; font-family: system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.5; }
+  .top-bar { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+  button { background: #333; color: #eee; border: 0; border-radius: 4px; padding: 8px 16px; font-size: 13px; cursor: pointer; }
+  button:hover { background: #444; }
+  .lang-switch { display: flex; gap: 6px; margin-left: auto; }
+  .lang-switch button { background: #262626; color: #ddd; border: 1px solid #444; padding: 6px 12px; font-size: 12px; }
+  .lang-switch button.active { background: #0a84ff; color: #fff; border-color: #0a84ff; }
+  h1 { font-size: 20px; margin: 0 0 10px; color: #fff; }
+  h2 { font-size: 18px; margin: 32px 0 8px; color: #fff; border-bottom: 1px solid #444; padding-bottom: 4px; }
+  h3 { font-size: 15px; margin: 16px 0 8px; color: #ccc; }
+  p { margin: 8px 0; }
+  pre { background: #151515; color: #b5e8b5; padding: 16px; margin: 16px 0; border-radius: 6px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; line-height: 1.5; white-space: pre; }
+  .hl-kw { color: #f92672; }
+  .hl-str { color: #e6db74; }
+  .hl-num { color: #ae81ff; }
+  .hl-atom { color: #66d9ef; }
+  .hl-fn { color: #a6e22e; text-decoration: none; }
+  .hl-comment { color: #75715e; font-style: italic; }
+  .lang-block { display: none; }
+  .lang-block.active { display: block; }
+  .info-box { background: #2a2a2a; border-left: 4px solid #0a84ff; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: 14px; }
+  .warn-box { background: #2a1a1a; border-left: 4px solid #d9534f; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: 14px; }
+  code { background: #151515; padding: 1px 5px; border-radius: 3px; color: #b5e8b5; }
+  table.example { border-collapse: collapse; margin: 10px 0; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  table.example th { background: #2d2d2d; color: #b5e8b5; padding: 6px 12px; border: 1px solid #444; text-align: left; }
+  table.example td { padding: 4px 12px; border: 1px solid #333; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button onclick="closeOrBack()">✕ Закрыть</button>
+  <div class="lang-switch">
+    <button data-lang="ru">RU</button>
+    <button data-lang="en">EN</button>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- РУССКАЯ ВЕРСИЯ -->
+<!-- ============================================================ -->
+<div class="lang-block" id="lang-ru">
+  <h1>case() — Условное выражение</h1>
+  <p>Возвращает значение в зависимости от того, какое условие сработало. Работает <b>поэлементно</b>: если на вход подать столбец, на выходе тоже будет столбец — той же длины.</p>
+
+  <h2>Синтаксис</h2>
+  <pre><code>case(выражение,
+    when оператор значение then результат,
+    ...
+    else результат_по_умолчанию
+)</code></pre>
+
+  <div class="info-box">
+    <b>Ключевые моменты:</b><br>
+    • <code>when</code> и <code>then</code> — <b>взаимозаменяемы</b>. Можно писать <code>then &lt;условие&gt; then &lt;результат&gt;</code>.<br>
+    • Ветки проверяются <b>сверху вниз</b>. Срабатывает первая подходящая, остальные пропускаются.<br>
+    • <code>else</code> необязателен. Если его нет — для несовпавших строк вернётся <code>None</code>.<br>
+    • Операторы: <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>.
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Исходные данные</h2>
+  <p>Все примеры ниже используют одну и ту же матрицу:</p>
+  <pre><code>m = ["Имя", "Отдел", "Возраст";
+     "Аня", "IT", 25;
+     "Боб", "HR", 30;
+     "Света", "IT", 35;
+     "Гоша", "HR", 40;
+     "Даша", "IT", 22]
+
+print(m)
+print("---")</code></pre>
+  <p>Вывод:</p>
+  <table class="example">
+    <tr><th>Имя</th><th>Отдел</th><th>Возраст</th></tr>
+    <tr><td>Аня</td><td>IT</td><td>25</td></tr>
+    <tr><td>Боб</td><td>HR</td><td>30</td></tr>
+    <tr><td>Света</td><td>IT</td><td>35</td></tr>
+    <tr><td>Гоша</td><td>HR</td><td>40</td></tr>
+    <tr><td>Даша</td><td>IT</td><td>22</td></tr>
+  </table>
+  <pre>---</pre>
+
+  <!-- ============================================================ -->
+  <h2>Пример 1. Скалярное условие</h2>
+  <p>Самое простое: одно значение на входе, одно — на выходе.</p>
+  <pre><code>age = 25
+
+status = case(age,
+    when &lt; 18 then "ребёнок",
+    when &lt; 65 then "взрослый",
+    else "пенсионер"
+)
+
+print(status)
+// взрослый</code></pre>
+
+  <!-- ============================================================ -->
+  <h2>Пример 2. Поэлементно — категория по возрасту</h2>
+  <p>На вход — столбец <code>Возраст</code>. На выход — столбец категорий той же длины.</p>
+  <pre><code>m2 = addcolumn(m, "Категория", case(m[column "Возраст"],
+    when &lt; 25 then "молодой",
+    when &lt; 35 then "средний",
+    else "старший"
+))
+
+print(m2)</code></pre>
+  <p>Вывод:</p>
+  <table class="example">
+    <tr><th>Имя</th><th>Отдел</th><th>Возраст</th><th>Категория</th></tr>
+    <tr><td>Аня</td><td>IT</td><td>25</td><td>средний</td></tr>
+    <tr><td>Боб</td><td>HR</td><td>30</td><td>средний</td></tr>
+    <tr><td>Света</td><td>IT</td><td>35</td><td>старший</td></tr>
+    <tr><td>Гоша</td><td>HR</td><td>40</td><td>старший</td></tr>
+    <tr><td>Даша</td><td>IT</td><td>22</td><td>молодой</td></tr>
+  </table>
+
+  <!-- ============================================================ -->
+  <h2>Пример 3. Сравнение по строкам (<code>==</code>)</h2>
+  <p>Можно проверять текст и числа. Например, выделить сотрудников IT-отдела:</p>
+  <pre><code>m2 = addcolumn(m, "Отдел_метка", case(m[column "Отдел"],
+    when == "IT" then "технический",
+    when == "HR" then "кадровый",
+    else "другой"
+))
+
+print(m2)</code></pre>
+  <p>Вывод:</p>
+  <table class="example">
+    <tr><th>Имя</th><th>Отдел</th><th>Возраст</th><th>Отдел_метка</th></tr>
+    <tr><td>Аня</td><td>IT</td><td>25</td><td>технический</td></tr>
+    <tr><td>Боб</td><td>HR</td><td>30</td><td>кадровый</td></tr>
+    <tr><td>Света</td><td>IT</td><td>35</td><td>технический</td></tr>
+    <tr><td>Гоша</td><td>HR</td><td>40</td><td>кадровый</td></tr>
+    <tr><td>Даша</td><td>IT</td><td>22</td><td>технический</td></tr>
+  </table>
+
+  <!-- ============================================================ -->
+  <h2>Пример 4. Комбинация двух столбцов</h2>
+  <p>Условие может зависеть от нескольких столбцов сразу. Например, надбавка IT-отделу + бонус за возраст:</p>
+  <pre><code>m2 = addcolumn(m, "Надбавка", case(m[column "Отдел"],
+    when == "IT" then case(m[column "Возраст"],
+        when &gt;= 30 then 30,
+        else 20
+    ),
+    when == "HR" then 10,
+    else 0
+))
+
+print(m2)</code></pre>
+  <p>Вывод:</p>
+  <table class="example">
+    <tr><th>Имя</th><th>Отдел</th><th>Возраст</th><th>Надбавка</th></tr>
+    <tr><td>Аня</td><td>IT</td><td>25</td><td>20</td></tr>
+    <tr><td>Боб</td><td>HR</td><td>30</td><td>10</td></tr>
+    <tr><td>Света</td><td>IT</td><td>35</td><td>30</td></tr>
+    <tr><td>Гоша</td><td>HR</td><td>40</td><td>10</td></tr>
+    <tr><td>Даша</td><td>IT</td><td>22</td><td>20</td></tr>
+  </table>
+
+  <!-- ============================================================ -->
+  <h2>Пример 5. Без <code>else</code> — для несовпавших строк будет <code>None</code></h2>
+  <pre><code>m2 = addcolumn(m, "Только_IT", case(m[column "Отдел"],
+    when == "IT" then "да"
+))
+
+print(m2)</code></pre>
+  <p>Вывод:</p>
+  <table class="example">
+    <tr><th>Имя</th><th>Отдел</th><th>Возраст</th><th>Только_IT</th></tr>
+    <tr><td>Аня</td><td>IT</td><td>25</td><td>да</td></tr>
+    <tr><td>Боб</td><td>HR</td><td>30</td><td>None</td></tr>
+    <tr><td>Света</td><td>IT</td><td>35</td><td>да</td></tr>
+    <tr><td>Гоша</td><td>HR</td><td>40</td><td>None</td></tr>
+    <tr><td>Даша</td><td>IT</td><td>22</td><td>да</td></tr>
+  </table>
+
+  <!-- ============================================================ -->
+  <h2>Пример 6. <code>then</code> вместо <code>when</code></h2>
+  <p>Ключевые слова взаимозаменяемы. Это тот же код, что и Пример 2:</p>
+  <pre><code>m2 = addcolumn(m, "Категория", case(m[column "Возраст"],
+    then &lt; 25 then "молодой",
+    then &lt; 35 then "средний",
+    else "старший"
+))
+
+print(m2)
+// результат идентичен Примеру 2</code></pre>
+
+  <!-- ============================================================ -->
+  <h2>Пример 7. <code>case</code> в <code>print</code></h2>
+  <pre><code>x = 3
+
+print(case(x,
+    when == 1 then "один",
+    when == 2 then "два",
+    when == 3 then "три",
+    else "много"
+))
+// три</code></pre>
+
+  <!-- ============================================================ -->
+  <h2>Сводная таблица</h2>
+  <table class="example">
+    <tr><th>Элемент</th><th>Описание</th></tr>
+    <tr><td><code>case(выражение, ...)</code></td><td>Что проверяем — скаляр, столбец или матрицу</td></tr>
+    <tr><td><code>when ОП значение then результат</code></td><td>Ветка. <code>ОП</code> — <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code></td></tr>
+    <tr><td><code>else результат</code></td><td>Необязательный. Если нет — для несовпавших вернётся <code>None</code></td></tr>
+  </table>
+
+  <div class="warn-box">
+    <b>Не путать с <code>if</code>.</b><br>
+    <code>if (cond) { ... }</code> — управляющая конструкция (ветвление <b>потока выполнения</b>).<br>
+    <code>case</code> — <b>выражение</b>, возвращает значение. Работает <b>поэлементно</b> над данными.<br>
+    <br>
+    Типичное место <code>case</code> — внутри <code>addcolumn</code>, <code>filterif</code>, <code>print</code>.
+  </div>
+
+  <h2>Типичное применение</h2>
+  <pre><code>// Категоризация
+m2 = addcolumn(m, "Категория", case(m[column "X"], ...))
+
+// Биннинг (разбиение на интервалы)
+m2 = addcolumn(m, "Диапазон", case(m[column "X"],
+    when &lt; 100 then "низкий",
+    when &lt; 500 then "средний",
+    else "высокий"
+))
+
+// Условные вычисления
+m2 = addcolumn(m, "Бонус", case(m[column "Отдел"],
+    when == "IT" then m[column "Зарплата"] * 0.2,
+    else 0
+))</code></pre>
+</div>
+
+<!-- ============================================================ -->
+<!-- АНГЛИЙСКАЯ ВЕРСИЯ -->
+<!-- ============================================================ -->
+<div class="lang-block" id="lang-en">
+  <h1>case() — Conditional expression</h1>
+  <p>Returns a value depending on which condition matched. Works <b>element-wise</b>: given a column, returns a column of the same length.</p>
+
+  <h2>Syntax</h2>
+  <pre><code>case(expression,
+    when operator value then result,
+    ...
+    else default_result
+)</code></pre>
+
+  <div class="info-box">
+    <b>Key points:</b><br>
+    • <code>when</code> and <code>then</code> are <b>interchangeable</b>. You can write <code>then &lt;condition&gt; then &lt;result&gt;</code>.<br>
+    • Branches are checked <b>top to bottom</b>. The first match wins, the rest are skipped.<br>
+    • <code>else</code> is optional. If omitted, non-matching rows get <code>None</code>.<br>
+    • Operators: <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>.
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>Source data</h2>
+  <p>All examples below use the same matrix:</p>
+  <pre><code>m = ["Name", "Dept", "Age";
+     "Ann", "IT", 25;
+     "Bob", "HR", 30;
+     "Vic", "IT", 35;
+     "Joe", "HR", 40;
+     "Sue", "IT", 22]
+
+print(m)
+print("---")</code></pre>
+  <p>Output:</p>
+  <table class="example">
+    <tr><th>Name</th><th>Dept</th><th>Age</th></tr>
+    <tr><td>Ann</td><td>IT</td><td>25</td></tr>
+    <tr><td>Bob</td><td>HR</td><td>30</td></tr>
+    <tr><td>Vic</td><td>IT</td><td>35</td></tr>
+    <tr><td>Joe</td><td>HR</td><td>40</td></tr>
+    <tr><td>Sue</td><td>IT</td><td>22</td></tr>
+  </table>
+  <pre>---</pre>
+
+  <!-- ============================================================ -->
+  <h2>Example 1. Scalar condition</h2>
+  <pre><code>age = 25
+
+status = case(age,
+    when &lt; 18 then "child",
+    when &lt; 65 then "adult",
+    else "senior"
+)
+
+print(status)
+// adult</code></pre>
+
+  <!-- ============================================================ -->
+  <h2>Example 2. Element-wise — category by age</h2>
+  <pre><code>m2 = addcolumn(m, "Category", case(m[column "Age"],
+    when &lt; 25 then "young",
+    when &lt; 35 then "middle",
+    else "senior"
+))
+
+print(m2)</code></pre>
+  <p>Output:</p>
+  <table class="example">
+    <tr><th>Name</th><th>Dept</th><th>Age</th><th>Category</th></tr>
+    <tr><td>Ann</td><td>IT</td><td>25</td><td>middle</td></tr>
+    <tr><td>Bob</td><td>HR</td><td>30</td><td>middle</td></tr>
+    <tr><td>Vic</td><td>IT</td><td>35</td><td>senior</td></tr>
+    <tr><td>Joe</td><td>HR</td><td>40</td><td>senior</td></tr>
+    <tr><td>Sue</td><td>IT</td><td>22</td><td>young</td></tr>
+  </table>
+
+  <!-- ============================================================ -->
+  <h2>Example 3. String comparison (<code>==</code>)</h2>
+  <pre><code>m2 = addcolumn(m, "Dept_tag", case(m[column "Dept"],
+    when == "IT" then "technical",
+    when == "HR" then "personnel",
+    else "other"
+))
+
+print(m2)</code></pre>
+
+  <!-- ============================================================ -->
+  <h2>Example 4. Combining two columns</h2>
+  <pre><code>m2 = addcolumn(m, "Bonus", case(m[column "Dept"],
+    when == "IT" then case(m[column "Age"],
+        when &gt;= 30 then 30,
+        else 20
+    ),
+    when == "HR" then 10,
+    else 0
+))
+
+print(m2)</code></pre>
+  <p>Output:</p>
+  <table class="example">
+    <tr><th>Name</th><th>Dept</th><th>Age</th><th>Bonus</th></tr>
+    <tr><td>Ann</td><td>IT</td><td>25</td><td>20</td></tr>
+    <tr><td>Bob</td><td>HR</td><td>30</td><td>10</td></tr>
+    <tr><td>Vic</td><td>IT</td><td>35</td><td>30</td></tr>
+    <tr><td>Joe</td><td>HR</td><td>40</td><td>10</td></tr>
+    <tr><td>Sue</td><td>IT</td><td>22</td><td>20</td></tr>
+  </table>
+
+  <!-- ============================================================ -->
+  <h2>Example 5. Without <code>else</code> — non-matching rows get <code>None</code></h2>
+  <pre><code>m2 = addcolumn(m, "Only_IT", case(m[column "Dept"],
+    when == "IT" then "yes"
+))
+
+print(m2)</code></pre>
+
+  <!-- ============================================================ -->
+  <h2>Example 6. <code>then</code> instead of <code>when</code></h2>
+  <p>The keywords are interchangeable. Same code as Example 2:</p>
+  <pre><code>m2 = addcolumn(m, "Category", case(m[column "Age"],
+    then &lt; 25 then "young",
+    then &lt; 35 then "middle",
+    else "senior"
+))</code></pre>
+
+  <!-- ============================================================ -->
+  <h2>Example 7. <code>case</code> in <code>print</code></h2>
+  <pre><code>x = 3
+
+print(case(x,
+    when == 1 then "one",
+    when == 2 then "two",
+    when == 3 then "three",
+    else "many"
+))
+// three</code></pre>
+
+  <!-- ============================================================ -->
+  <h2>Summary</h2>
+  <table class="example">
+    <tr><th>Element</th><th>Description</th></tr>
+    <tr><td><code>case(expression, ...)</code></td><td>What we check — scalar, column, or matrix</td></tr>
+    <tr><td><code>when OP value then result</code></td><td>Branch. <code>OP</code> — <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code></td></tr>
+    <tr><td><code>else result</code></td><td>Optional. If omitted — non-matching rows get <code>None</code></td></tr>
+  </table>
+
+  <div class="warn-box">
+    <b>Don't confuse with <code>if</code>.</b><br>
+    <code>if (cond) { ... }</code> is a control-flow statement (branching of <b>execution flow</b>).<br>
+    <code>case</code> is an <b>expression</b> returning a value. It works <b>element-wise</b> over data.<br>
+    <br>
+    Typical place for <code>case</code> is inside <code>addcolumn</code>, <code>filterif</code>, <code>print</code>.
+  </div>
+</div>
+
+<script>
+function detectLang() {
+  const params = new URLSearchParams(location.search);
+  const q = (params.get("lang") || "").toLowerCase();
+  if (q === "ru" || q === "en") return q;
+  return "ru";
+}
+let LANG = detectLang();
+function applyLang(l) {
+  LANG = l;
+  document.querySelectorAll('.lang-block').forEach(el => el.classList.toggle('active', el.id === 'lang-'+l));
+  document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+}
+document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+applyLang(LANG);
+
+function closeOrBack() {
+  window.close();
+  setTimeout(() => { window.location.href = "index.html"; }, 100);
+}
+</script>
+<script src="highlight.js"></script>
+</body>
+</html>

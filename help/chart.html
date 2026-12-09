@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daxytab — chart</title>
+<style>
+  :root {
+    --bg: #1e1e1e; --bg-soft: #262626; --border: #444;
+    --fg: #ddd; --fg-muted: #888; --accent: #0a84ff; --fn: #66d9ef;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, sans-serif; font-size: 14px; line-height: 1.6; }
+  body { padding: 20px 24px 40px; max-width: 900px; margin: 0 auto; }
+  h1, h2, h3 { color: #fff; margin-top: 1.5em; margin-bottom: 0.5em; }
+  h1 { font-size: 22px; }
+  h2 { font-size: 18px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  h3 { font-size: 16px; color: #b5e8b5; }
+  p { color: #bbb; }
+  code { background: #151515; padding: 2px 6px; border-radius: 4px; color: #b5e8b5; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  pre { background: #151515; padding: 14px; border-radius: 6px; overflow-x: auto; border: 1px solid #333; margin: 10px 0 20px; }
+  pre code { background: transparent; padding: 0; color: #b5e8b5; font-size: 13.5px; }
+  ul, ol { padding-left: 20px; color: #ccc; }
+  li { margin-bottom: 6px; }
+  .note { background: #2a2a2a; border-left: 4px solid #0a84ff; padding: 10px 14px; border-radius: 4px; font-size: 13px; margin: 16px 0; color: #ccc; }
+</style>
+</head>
+<body>
+
+<h1>📊 Функция chart</h1>
+
+<p>Строит интерактивные графики с помощью библиотеки Plotly. Поддерживает несколько типов, а также множественные серии на одном графике.</p>
+
+<h2>Базовый синтаксис</h2>
+<pre><code>chart(тип, x, y1, y2, ..., опции...)</code></pre>
+<ul>
+  <li><code>тип</code> — <code>bar</code>, <code>line</code>, <code>pie</code>, <code>hist</code>, <code>scatter</code>, <code>box</code> (без кавычек).</li>
+  <li><code>x</code> — столбец (срез) для оси X.</li>
+  <li><code>y1, y2...</code> — один или несколько столбцов для оси Y.</li>
+  <li><b>Опции:</b>
+    <ul>
+      <li><code>title "Заголовок"</code> — заголовок графика.</li>
+      <li><code>xlabel "..."</code> / <code>ylabel "..."</code> — подписи осей.</li>
+      <li><code>color "#RRGGBB"</code> — цвет одной серии.</li>
+      <li><code>colors ["#c1", "#c2"]</code> — цвета для нескольких серий.</li>
+      <li><code>bins N</code> — число бинов (для hist).</li>
+    </ul>
+  </li>
+</ul>
+
+<h2>Примеры (с подробными комментариями)</h2>
+
+<h3>1. Столбцы (bar) — сгруппированные, несколько серий</h3>
+<pre><code>// Данные: месяц, продажи, расходы
+m = ["Месяц", "Продажи", "Расходы";
+     "Янв", 100, 60;
+     "Фев", 150, 80;
+     "Мар", 200, 100]
+
+// Строим сгруппированную диаграмму.
+// В colors передаём список цветов для двух серий: зелёный и красный.
+chart(bar, m[:, "Месяц"], m[:, "Продажи"], m[:, "Расходы"],
+      colors ["#27ae60", "#e74c3c"],
+      title "Продажи vs Расходы")</code></pre>
+
+<h3>2. Линии (line) — динамика за несколько месяцев</h3>
+<pre><code>m = ["Месяц", "Продажи", "Расходы", "Прибыль";
+     "Янв", 100, 60, 40;
+     "Фев", 150, 80, 70;
+     "Мар", 200, 100, 100;
+     "Апр", 120, 90, 30]
+
+// Три линии на одном графике.
+// Цвета заданы вручную: зелёный, красный, синий.
+chart(line, m[:, "Месяц"], m[:, "Продажи"], m[:, "Расходы"], m[:, "Прибыль"],
+      colors ["#27ae60", "#e74c3c", "#2980b9"],
+      title "Динамика", xlabel "Месяц", ylabel "Сумма")</code></pre>
+
+<h3>3. Круговая (pie) — доли</h3>
+<pre><code>// pie — особый тип. Он не поддерживает несколько серий,
+// поэтому передаём только один y-столбец.
+m = ["Отдел", "Доля";
+     "IT", 45;
+     "HR", 30;
+     "Sales", 25]
+
+chart(pie, m[:, "Отдел"], m[:, "Доля"], title "Доли отделов")</code></pre>
+
+<h3>4. Гистограмма (hist) — распределение</h3>
+<pre><code>// hist строит распределение значений.
+// bins 5 — разбить диапазон на 5 корзин.
+m = ["Возраст"; 22; 25; 27; 30; 32; 35; 38; 40; 42; 45]
+
+chart(hist, m[:, "Возраст"], bins 5,
+      colors ["#e67e22"],
+      title "Распределение возрастов")</code></pre>
+
+<h3>5. Точки (scatter) — две серии</h3>
+<pre><code>// scatter рисует точки.
+// Y1 и Y2 — два независимых набора.
+m = ["X", "Y1", "Y2";
+     1, 2, 1;
+     2, 4, 3;
+     3, 6, 5;
+     4, 8, 7]
+
+chart(scatter, m[:, "X"], m[:, "Y1"], m[:, "Y2"],
+      colors ["#2980b9", "#e67e22"],
+      title "Две серии точек")</code></pre>
+
+<h3>6. Ящик с усами (box) — распределение по группам</h3>
+<pre><code>// box показывает медиану, квартили и выбросы.
+// ВАЖНО: для каждой группы нужно МНОГО значений (а не одно).
+m = ["Группа", "Значение";
+     "A", 10; "A", 12; "A", 15; "A", 18; "A", 22;
+     "B", 20; "B", 22; "B", 25; "B", 28; "B", 35]
+
+// colors — фиолетовый и бирюзовый
+chart(box, m[:, "Группа"], m[:, "Значение"],
+      colors ["#8e44ad", "#16a085"],
+      title "A vs B (настоящий box)")</code></pre>
+
+<div class="note">
+  <b>Совет:</b> Если график не отображается (пустое окно), проверьте консоль браузера. Обычно это связано с тем, что Plotly не загрузился (нет интернета) или в данных есть ошибка.
+</div>
+
+</body>
+</html>

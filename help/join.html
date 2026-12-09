@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Объединение по ключу — ScriptAr</title>
+<style>
+  body { margin: 0; padding: 24px; background: #1e1e1e; color: #ddd; font-family: system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.5; }
+  .top-bar { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+  button { background: #333; color: #eee; border: 0; border-radius: 4px; padding: 8px 16px; font-size: 13px; cursor: pointer; }
+  button:hover { background: #444; }
+  .lang-switch { display: flex; gap: 6px; margin-left: auto; }
+  .lang-switch button { background: #262626; color: #ddd; border: 1px solid #444; padding: 6px 12px; font-size: 12px; }
+  .lang-switch button.active { background: #0a84ff; color: #fff; border-color: #0a84ff; }
+  h1 { font-size: 20px; margin: 0 0 10px; color: #fff; }
+  h2 { font-size: 18px; margin: 32px 0 8px; color: #fff; border-bottom: 1px solid #444; padding-bottom: 4px; }
+  h3 { font-size: 15px; margin: 16px 0 8px; color: #ccc; }
+  p { margin: 8px 0; }
+  pre { position: relative; background: #151515; color: #b5e8b5; padding: 16px; padding-top: 40px; margin: 16px 0; border-radius: 6px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; line-height: 1.5; white-space: pre; }
+  .copy-btn { position: absolute; top: 8px; right: 8px; background: #444; color: #eee; border: 0; border-radius: 4px; padding: 5px 11px; font-size: 12px; cursor: pointer; z-index: 2; }
+  .copy-btn:hover { background: #555; }
+  .lang-block { display: none; }
+  .lang-block.active { display: block; }
+  .info-box { background: #2a2a2a; border-left: 4px solid #0a84ff; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: 14px; }
+  .see-also { margin-top: 24px; padding-top: 12px; border-top: 1px solid #333; font-size: 14px; }
+  .see-also a { color: #0a84ff; text-decoration: none; }
+  .see-also a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button onclick="closeOrBack()">✕ Закрыть</button>
+  <div class="lang-switch">
+    <button data-lang="ru">RU</button>
+    <button data-lang="en">EN</button>
+  </div>
+</div>
+
+<!-- РУССКАЯ ВЕРСИЯ -->
+<div class="lang-block" id="lang-ru">
+  <h1>join() — Объединение по ключу</h1>
+  <p>Соединяет две таблицы по общему столбцу (ключу). Например, у нас есть таблица с учениками и таблица с их оценками, и мы хотим их склеить по имени.</p>
+
+  <h3>Синтаксис</h3>
+  <pre><code>join(m1, m2, on "ID")
+join(m1, m2, on "ID", how "left")</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+
+  <div class="info-box">
+    <b>Параметры:</b><br>
+    • <code>on "Столбец"</code> — по какому столбцу соединяем.<br>
+    • <code>how</code> — тип соединения:<br>
+    &nbsp;&nbsp;◦ <code>"left"</code> (по умолчанию) — оставляет всех из первой таблицы, даже если нет пары во второй.<br>
+    &nbsp;&nbsp;◦ <code>"inner"</code> — оставляет только тех, кто есть в обеих таблицах.<br>
+    • <code>suffixes</code> — если названия столбцов совпадают, к ним добавятся суффиксы (например, <code>_1</code> и <code>_2</code>).
+  </div>
+
+  <h3>Пример</h3>
+  <pre><code>a = ["ID", "Отдел"; 1, "IT"; 2, "HR"]
+b = ["ID", "Имя"; 1, "Аня"; 2, "Боб"]
+
+r = join(a, b, on "ID")
+print(r)
+/*
+ID  Отдел  Имя
+1   IT     Аня
+2   HR     Боб
+*/</code><button class="copy-btn" data-copy>📋 Копировать</button></pre>
+
+  <div class="see-also">
+    См. также: <a href="joinarray.html?lang=ru">joinarray() — простое склеивание таблиц →</a>
+  </div>
+</div>
+
+<!-- АНГЛИЙСКАЯ ВЕРСИЯ -->
+<div class="lang-block" id="lang-en">
+  <h1>join() — Join by key</h1>
+  <p>Joins two tables by a common column (key).</p>
+
+  <h3>Syntax</h3>
+  <pre><code>join(m1, m2, on "ID")
+join(m1, m2, on "ID", how "left")</code><button class="copy-btn" data-copy>📋 Copy</button></pre>
+
+  <h3>Example</h3>
+  <pre><code>a = ["ID", "Dept"; 1, "IT"; 2, "HR"]
+b = ["ID", "Name"; 1, "Ann"; 2, "Bob"]
+
+r = join(a, b, on "ID")
+print(r)
+/*
+ID  Dept  Name
+1   IT    Ann
+2   HR    Bob
+*/</code><button class="copy-btn" data-copy>📋 Copy</button></pre>
+
+  <div class="see-also">
+    See also: <a href="joinarray.html?lang=en">joinarray() — simple concatenation →</a>
+  </div>
+</div>
+
+<script>
+function detectLang() {
+  const params = new URLSearchParams(location.search);
+  const q = (params.get("lang") || "").toLowerCase();
+  if (q === "ru" || q === "en") return q;
+  return "ru";
+}
+let LANG = detectLang();
+function applyLang(l) {
+  LANG = l;
+  document.querySelectorAll('.lang-block').forEach(el => el.classList.toggle('active', el.id === 'lang-'+l));
+  document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+}
+document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+applyLang(LANG);
+
+function closeOrBack() {
+  window.close();
+  setTimeout(() => { window.location.href = "index.html"; }, 100);
+}
+
+// Копирование кода из <pre>
+document.querySelectorAll('.copy-btn[data-copy]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const pre = btn.closest('pre');
+    const code = pre.querySelector('code');
+    const text = code ? code.textContent : pre.textContent;
+    let ok = false;
+    if (navigator.clipboard && window.isSecureContext) {
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+    }
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed'; ta.style.top = '-1000px';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+    }
+    const idle = btn.textContent;
+    btn.textContent = ok ? '✅ Скопировано!' : '❌ Не удалось';
+    setTimeout(() => { btn.textContent = idle; }, 1500);
+  });
+});
+</script>
+<script src="highlight.js"></script>
+</body>
+</html>
