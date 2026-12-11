@@ -96,6 +96,20 @@
     background: #2d2d2d;
     border-color: #b5e8b5;
   }
+
+  /* Статические ссылки на «Коды для ИИ» (видны людям, читаются краулерами) */
+  .manual-links {
+    font-size: 12px;
+    color: #888;
+    margin-right: 10px;
+    white-space: nowrap;
+  }
+  .manual-links a {
+    color: #0a84ff;
+    text-decoration: none;
+    margin: 0 4px;
+  }
+  .manual-links a:hover { text-decoration: underline; }
 </style>
 <style>
 
@@ -931,9 +945,21 @@ li.CodeMirror-hint-active { background: #0a84ff; color: white; }
 
   <button class="gray" onclick="openExamples()" data-i18n="btn_examples">📋 Examples</button>
   <button class="gray" onclick="openHelpPage()" data-i18n="btn_help">📖 Help</button>
+  <button class="gray" onclick="openManual()" data-i18n="btn_manual">📘 AI codes</button>
   <button class="gray" onclick="openSettings()" data-i18n="btn_settings">⚙ Settings</button>
   <button class="gray" onclick="openAbout()" data-i18n="btn_about">ℹ About</button>
   <button class="gray" onclick="openDownload()" data-i18n="btn_download">Download language</button>
+
+  <!--
+    Статические ссылки на «Коды для ИИ»:
+    видны людям и читаются поисковиками (hreflang подсказывает язык).
+    Относительный путь manual/... работает и на Pages, и в распакованном архиве.
+  -->
+  <span class="manual-links">
+    AI codes:
+    <a href="manual/manualrus.html" hreflang="ru" rel="noopener">RU</a> |
+    <a href="manual/manualen.html" hreflang="en" rel="noopener">EN</a>
+  </span>
 
   <input type="file" id="fileInput" accept=".wmdata,.txt" onchange="openFile(event)" style="display: none;">
 </header>
@@ -1038,6 +1064,11 @@ li.CodeMirror-hint-active { background: #0a84ff; color: white; }
           <li>
             <a href="#" onclick="document.getElementById('aboutDialog').close(); openExamples(); return false;" style="color: #0a84ff; text-decoration: none;" data-i18n="about_examples_link">
               📋 View code examples
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="document.getElementById('aboutDialog').close(); openManual(); return false;" style="color: #0a84ff; text-decoration: none;" data-i18n="about_manual_link">
+              📘 AI codes (for analysis and generation)
             </a>
           </li>
         </ul>
@@ -1164,8 +1195,8 @@ li.CodeMirror-hint-active { background: #0a84ff; color: white; }
   // кэш браузера бесполезен, и все ~55 файлов качаются заново.
   //
   // ⚠ Бампните эту строку вручную при релизе, когда менялись js/*:
-  //   "2026-12-10-1" → "2026-12-11-1" и т.д.
-  window.SCRIPTAR_BUILD = "2026-12-10-1";
+  //   "2026-12-10-1" → "2026-12-10-2" и т.д.
+  window.SCRIPTAR_BUILD = "2026-12-10-2";
 
   const V = window.SCRIPTAR_BUILD;
 
@@ -1185,6 +1216,7 @@ li.CodeMirror-hint-active { background: #0a84ff; color: white; }
     // funcs
     "js/funcs/registry.js",
     "js/funcs/_common.js",
+    "js/funcs/random.js",
     "js/funcs/size.js",
     "js/funcs/filterif.js",
     "js/funcs/sort.js",
@@ -1304,10 +1336,6 @@ li.CodeMirror-hint-active { background: #0a84ff; color: white; }
   setProgress(0);
 
   // ---------- ПАРАЛЛЕЛЬНАЯ ЗАГРУЗКА ПУЛОМ ----------
-  // Раньше был последовательный for...await: каждый файл ждал
-  // предыдущий → время = сумма всех round-trip'ов.
-  // Теперь — 8 воркеров тянут файлы одновременно.
-  // Порядок исполнения сохранён благодаря async = false.
   const CONCURRENCY = 8;
 
   async function loadAllPooled(list, limit) {
@@ -1381,6 +1409,17 @@ window.SCRIPTAR_HELP_INDEX = {
         { fn: "count",  file: "statistical/count.html",  short: { ru: "Количество непустых ячеек", en: "Count of non-empty cells" } },
         { fn: "median", file: "statistical/median.html", short: { ru: "Медиана числового столбца", en: "Median of a numeric column" } },
         { fn: "std",    file: "statistical/std.html",    short: { ru: "Стандартное отклонение", en: "Standard deviation" } }
+      ]
+    },
+    {
+      title: { ru: "Случайные числа", en: "Random numbers" },
+      items: [
+        { fn: "random", file: "random.html",
+          short: { ru: "Случайное число: целое в диапазоне или дробное с N цифрами после точки",
+                   en: "Random number: integer in a range or decimal with N digits after the point" } },
+        { fn: "случ", file: "random.html",
+          short: { ru: "Алиас random (русское название)",
+                   en: "Alias of random (Russian name)" } }
       ]
     },
     {
@@ -1599,7 +1638,8 @@ window.SCRIPTAR_HELP_INDEX = {
       ]
     }
   ]
-};</script>
+};
+</script>
 <script type="text/plain" id="src-help-highlight">// help/highlight.js — подсветка кода WebMiniData для страниц справки.
 
 (function () {
@@ -1952,6 +1992,58 @@ m[1, end+1] = "Age"
 m[2, end] = 25
 m[3, end] = 30
 print(m)`
+  },
+  {
+    id: "random",
+    category: { ru: "Базовые операции", en: "Basics" },
+    title: { ru: "Случайные числа (random)", en: "Random numbers (random)" },
+    desc: {
+      ru: "Генерирует случайные числа. Если оба конца диапазона целые и третий аргумент не указан — возвращает целое (включительно). Если указан третий аргумент — возвращает дробное с N цифрами после точки. Русский алиас: случ.",
+      en: "Generates random numbers. If both ends of the range are integers and the third argument is omitted — returns an integer (inclusive). If the third argument is given — returns a decimal with N digits after the point. Russian alias: случ."
+    },
+    code: `// Случайные числа: random и алиас случ
+// Random numbers: random and alias случ
+
+// 0..1 — дробное
+a = random()
+print("a =", a)
+
+// Целое 0..100
+b = random(100)
+print("b =", b)
+
+// Целое 1..100 (включительно)
+c = random(1, 100)
+print("c =", c)
+
+// Дробное 1..10 с 1 цифрой после точки
+d = random(1, 10, 1)
+print("d =", d)
+
+// Дробное 1.5..5.9 полной точности
+e = random(1.5, 5.9)
+print("e =", e)
+
+// Дробное 1.5..5.9 с 2 цифрами после точки
+f = random(1.5, 5.9, 2)
+print("f =", f)
+
+// Отрицательный диапазон, целое
+g = random(-5, 5)
+print("g =", g)
+
+// Алиас «случ» — то же самое
+h = случ(1, 100)
+print("h =", h)
+
+i = случ(1, 10, 2)
+print("i =", i)
+
+// В столбец: одно и то же число во все строки
+// (random — скалярная функция, вызывается один раз)
+m = ["X"; 1; 2; 3]
+m2 = addcolumn(m, "R", random(1, 100))
+print(m2)`
   },
 
   // ============================================================
@@ -3087,6 +3179,7 @@ const I18N = {
     btn_export: "⬇ Экспорт HTML",
     btn_examples: "📋 Примеры",
     btn_help: "📖 Справка",
+    btn_manual: "📘 Коды для ИИ",
     btn_settings: "⚙ Настройки",
     btn_about: "ℹ О программе",
     btn_download: "Скачать язык",
@@ -3141,6 +3234,7 @@ const I18N = {
     about_links_title: "Полезные ссылки:",
     about_help_link: "📖 Открыть справку",
     about_examples_link: "📋 Посмотреть примеры кода",
+    about_manual_link: "📘 Открыть мануал",
 
     about_close: "✕ Закрыть",
 
@@ -3177,6 +3271,7 @@ const I18N = {
     btn_export: "⬇ Export HTML",
     btn_examples: "📋 Examples",
     btn_help: "📖 Help",
+    btn_manual: "📘 AI codes",
     btn_settings: "⚙ Settings",
     btn_about: "ℹ About",
     btn_download: "Download language",
@@ -3231,6 +3326,7 @@ const I18N = {
     about_links_title: "Useful links:",
     about_help_link: "📖 Open help",
     about_examples_link: "📋 View code examples",
+    about_manual_link: "📘 Open manual",
 
     about_close: "✕ Close",
 
@@ -4228,6 +4324,50 @@ const SCRIPTAR_ERRORS = {
   },
 
   // ============================================================
+  // RANDOM
+  // ============================================================
+  RANDOM_RANGE: {
+    ru:
+      "random: неверные аргументы.\n" +
+      "\n" +
+      "  Допустимо:\n" +
+      "    random()                 — 0..1 (дробное)\n" +
+      "    random(n)                — целое 0..n\n" +
+      "    random(min, max)         — целое min..max (если оба целые)\n" +
+      "                               или дробное (если хоть один дробный)\n" +
+      "    random(min, max, digits) — дробное с N цифрами после точки\n" +
+      "\n" +
+      "  Примеры:\n" +
+      "    a = random(1, 100)        — целое 1..100\n" +
+      "    b = random(1, 10, 1)      — дробное 1..10, 1 цифра после точки\n" +
+      "    c = random(1.5, 5.9, 2)   — дробное 1.5..5.9, 2 цифры после точки\n" +
+      "\n" +
+      "  Алиас: случ(...) — то же самое.\n" +
+      "\n" +
+      "  ВАЖНО: синтаксис random(1:100) НЕ поддерживается парсером.\n" +
+      "  Диапазон передаётся ДВУМЯ аргументами: random(1, 100).",
+    en:
+      "random: bad arguments.\n" +
+      "\n" +
+      "  Allowed:\n" +
+      "    random()                 — 0..1 (decimal)\n" +
+      "    random(n)                — integer 0..n\n" +
+      "    random(min, max)         — integer min..max (if both are integers)\n" +
+      "                               or decimal (if at least one is fractional)\n" +
+      "    random(min, max, digits) — decimal with N digits after the point\n" +
+      "\n" +
+      "  Examples:\n" +
+      "    a = random(1, 100)        — integer 1..100\n" +
+      "    b = random(1, 10, 1)      — decimal 1..10, 1 digit after the point\n" +
+      "    c = random(1.5, 5.9, 2)   — decimal 1.5..5.9, 2 digits after the point\n" +
+      "\n" +
+      "  Alias: случ(...) — same thing.\n" +
+      "\n" +
+      "  IMPORTANT: the syntax random(1:100) is NOT supported by the parser.\n" +
+      "  The range is passed as TWO arguments: random(1, 100).",
+  },
+
+  // ============================================================
   // TYPES (frac)
   // ============================================================
   FRAC_BAD_SYNTAX: {
@@ -4304,7 +4444,8 @@ class ScriptArError extends Error {
       : (isEn ? `Error: ` : `Ошибка: `);
     return prefix + msg;
   }
-}</script>
+}
+</script>
 <script type="text/plain" id="src-js-fs-handles">// fs-handles.js — сохранение FileSystemDirectoryHandle в IndexedDB
 //
 // FileSystemDirectoryHandle нельзя положить в localStorage (он не сериализуется
@@ -5286,6 +5427,105 @@ async function _saPickFile(options) {
     }
   });
 }
+</script>
+<script type="text/plain" id="src-js-funcs-random">// ============================================================
+// funcs/random.js — генератор случайных чисел
+// ============================================================
+// Синтаксис (диапазон передаётся ДВУМЯ аргументами):
+//   random()                -> 0..1 (дробное)
+//   random(100)             -> ЦЕЛОЕ 0..100
+//   random(1, 100)          -> ЦЕЛОЕ 1..100 включительно
+//   random(1, 10, 1)        -> ДРОБНОЕ 1..10, 1 цифра после точки
+//   random(1, 100, 2)       -> ДРОБНОЕ 1..100, 2 цифры после точки
+//   random(1.5, 5.9)        -> ДРОБНОЕ полной точности
+//   random(1.5, 5.9, 2)     -> ДРОБНОЕ, 2 цифры после точки
+//
+// Алиас: случ  ->  random
+//
+// Правило:
+//   • decimals НЕ указан и оба конца целые  -> целое (включительно)
+//   • decimals указан                       -> дробное с N цифрами после точки
+//   • хотя бы один конец дробный            -> дробное
+//
+// ВАЖНО: синтаксис «1:100» в аргументах функции НЕ поддерживается
+// парсером ScriptAr. Диапазон передаётся ДВУМЯ аргументами.
+// ============================================================
+
+(function () {
+  "use strict";
+
+  // --- округление до N цифр после точки ---
+  function roundTo(value, decimals) {
+    const d = Math.max(0, Math.min(15, Math.trunc(Number(decimals))));
+    if (!Number.isFinite(d)) return value;
+    const p = Math.pow(10, d);
+    return Math.round(value * p) / p;
+  }
+
+  // --- генерация значения по готовым min/max/decimals ---
+  function makeResult(min, max, decimals) {
+    if (max < min) {
+      throw new ScriptArError("RANDOM_RANGE", {}, null);
+    }
+
+    const hasDecimals = decimals !== null && decimals !== undefined;
+    const bothInteger = Number.isInteger(min) && Number.isInteger(max);
+
+    // decimals указан -> всегда дробное с N цифрами после точки
+    if (hasDecimals) {
+      const value = min + Math.random() * (max - min);
+      return roundTo(value, decimals);
+    }
+
+    // оба конца целые, decimals нет -> ЦЕЛОЕ включительно
+    if (bothInteger) {
+      return min + Math.floor(Math.random() * (max - min + 1));
+    }
+
+    // хотя бы один конец дробный -> дробное полной точности
+    return min + Math.random() * (max - min);
+  }
+
+  // --- основной обработчик ---
+  function randomFn(args) {
+    // 0 аргументов -> 0..1
+    if (!args || args.length === 0) {
+      return Math.random();
+    }
+
+    const a0 = args[0];
+    const a1 = args[1];
+    const a2 = args[2];
+
+    // ВАРИАНТ 1: одно число -> 0..n
+    if (args.length === 1 && typeof a0 === "number" && Number.isFinite(a0)) {
+      return makeResult(0, a0, null);
+    }
+
+    // ВАРИАНТ 2: два числа -> min..max (целое или дробное — по концам)
+    if (args.length === 2 &&
+        typeof a0 === "number" && Number.isFinite(a0) &&
+        typeof a1 === "number" && Number.isFinite(a1)) {
+      return makeResult(a0, a1, null);
+    }
+
+    // ВАРИАНТ 3: три числа -> min..max с decimals
+    if (args.length === 3 &&
+        typeof a0 === "number" && Number.isFinite(a0) &&
+        typeof a1 === "number" && Number.isFinite(a1) &&
+        typeof a2 === "number" && Number.isFinite(a2)) {
+      return makeResult(a0, a1, a2);
+    }
+
+    throw new ScriptArError("RANDOM_RANGE", {}, null);
+  }
+
+  registry.register("random", randomFn, {
+    aliases: ["случ"],
+    minArgs: 0,
+    maxArgs: 3
+  });
+})();
 </script>
 <script type="text/plain" id="src-js-funcs-size">registry.register("lenrow", (args) => {
   const m = args[0];
@@ -15345,6 +15585,11 @@ class Interp {
 // ВАЖНО (версия 16):
 //   • Добавлен help/examples.js в RUNTIME_FILES, чтобы примеры
 //     работали в собранном daxytab-standalone.html и в экспорте.
+//
+// ВАЖНО (версия 17):
+//   • Добавлен js/funcs/random.js — генератор случайных чисел
+//     (random / случ). Регистрируется в реестре, доступен
+//     и в редакторе, и в экспортированном HTML.
 
 const RUNTIME_FILES = [
   // help (обязательно для работы справки и примеров)
@@ -15361,6 +15606,7 @@ const RUNTIME_FILES = [
   // funcs
   "js/funcs/registry.js",
   "js/funcs/_common.js",
+  "js/funcs/random.js",        // <--- ДОБАВЛЕНО (версия 17)
   "js/funcs/size.js",
   "js/funcs/filterif.js",
   "js/funcs/sort.js",
@@ -15425,7 +15671,8 @@ const STYLE_FILES = [
 ];
 
 // Удобный агрегат для сборки standalone-редактора.
-const ALL_EDITOR_BUNDLE = [...RUNTIME_FILES, ...EDITOR_FILES];</script>
+const ALL_EDITOR_BUNDLE = [...RUNTIME_FILES, ...EDITOR_FILES];
+</script>
 <script type="text/plain" id="src-js-export">// export.js — экспорт кода пользователя в один HTML («плеер»).
 //
 // Источники runtime-файлов (в порядке приоритета):
@@ -15710,6 +15957,18 @@ let _fallbackFiles = [];
 // Максимальный размер открываемого файла кода — 1 ГБ.
 // (Для .csv/.xlsx лимиты заданы отдельно в funcs/csv.js и funcs/excel.js.)
 const MAX_OPEN_FILE_BYTES = 1024 * 1024 * 1024; // 1 GB
+
+// ============================================================
+// МАНУАЛ (отдельные статические HTML-страницы в папке manual/)
+// ============================================================
+// Ссылка относительная: manual/manualrus.html или manual/manualen.html.
+// Работает и на GitHub Pages, и в распакованном архиве (file://),
+// при условии, что папка manual/ лежит рядом с редактором.
+function openManual() {
+  const lang = (typeof getLang === "function") ? getLang() : "en";
+  const file = (lang === "ru") ? "manualrus.html" : "manualen.html";
+  window.open("manual/" + file, "_blank", "noopener");
+}
 
 function _checkOpenFileSize(file) {
   if (!file || typeof file.size !== "number") return;
@@ -17541,6 +17800,17 @@ window.SCRIPTAR_HELP_INDEX = {
       ]
     },
     {
+      title: { ru: "Случайные числа", en: "Random numbers" },
+      items: [
+        { fn: "random", file: "random.html",
+          short: { ru: "Случайное число: целое в диапазоне или дробное с N цифрами после точки",
+                   en: "Random number: integer in a range or decimal with N digits after the point" } },
+        { fn: "случ", file: "random.html",
+          short: { ru: "Алиас random (русское название)",
+                   en: "Alias of random (Russian name)" } }
+      ]
+    },
+    {
       title: { ru: "Размеры", en: "Sizes" },
       items: [
         { fn: "lenrow", file: "size.html", anchor: "lenrow", short: { ru: "Количество строк в матрице", en: "Number of rows in a matrix" } },
@@ -17757,6 +18027,7 @@ window.SCRIPTAR_HELP_INDEX = {
     }
   ]
 };
+
 
 /* ==== help/highlight.js ==== */
 // help/highlight.js — подсветка кода WebMiniData для страниц справки.
@@ -18113,6 +18384,58 @@ m[1, end+1] = "Age"
 m[2, end] = 25
 m[3, end] = 30
 print(m)`
+  },
+  {
+    id: "random",
+    category: { ru: "Базовые операции", en: "Basics" },
+    title: { ru: "Случайные числа (random)", en: "Random numbers (random)" },
+    desc: {
+      ru: "Генерирует случайные числа. Если оба конца диапазона целые и третий аргумент не указан — возвращает целое (включительно). Если указан третий аргумент — возвращает дробное с N цифрами после точки. Русский алиас: случ.",
+      en: "Generates random numbers. If both ends of the range are integers and the third argument is omitted — returns an integer (inclusive). If the third argument is given — returns a decimal with N digits after the point. Russian alias: случ."
+    },
+    code: `// Случайные числа: random и алиас случ
+// Random numbers: random and alias случ
+
+// 0..1 — дробное
+a = random()
+print("a =", a)
+
+// Целое 0..100
+b = random(100)
+print("b =", b)
+
+// Целое 1..100 (включительно)
+c = random(1, 100)
+print("c =", c)
+
+// Дробное 1..10 с 1 цифрой после точки
+d = random(1, 10, 1)
+print("d =", d)
+
+// Дробное 1.5..5.9 полной точности
+e = random(1.5, 5.9)
+print("e =", e)
+
+// Дробное 1.5..5.9 с 2 цифрами после точки
+f = random(1.5, 5.9, 2)
+print("f =", f)
+
+// Отрицательный диапазон, целое
+g = random(-5, 5)
+print("g =", g)
+
+// Алиас «случ» — то же самое
+h = случ(1, 100)
+print("h =", h)
+
+i = случ(1, 10, 2)
+print("i =", i)
+
+// В столбец: одно и то же число во все строки
+// (random — скалярная функция, вызывается один раз)
+m = ["X"; 1; 2; 3]
+m2 = addcolumn(m, "R", random(1, 100))
+print(m2)`
   },
 
   // ============================================================
@@ -19250,6 +19573,7 @@ const I18N = {
     btn_export: "⬇ Экспорт HTML",
     btn_examples: "📋 Примеры",
     btn_help: "📖 Справка",
+    btn_manual: "📘 Коды для ИИ",
     btn_settings: "⚙ Настройки",
     btn_about: "ℹ О программе",
     btn_download: "Скачать язык",
@@ -19304,6 +19628,7 @@ const I18N = {
     about_links_title: "Полезные ссылки:",
     about_help_link: "📖 Открыть справку",
     about_examples_link: "📋 Посмотреть примеры кода",
+    about_manual_link: "📘 Открыть мануал",
 
     about_close: "✕ Закрыть",
 
@@ -19340,6 +19665,7 @@ const I18N = {
     btn_export: "⬇ Export HTML",
     btn_examples: "📋 Examples",
     btn_help: "📖 Help",
+    btn_manual: "📘 AI codes",
     btn_settings: "⚙ Settings",
     btn_about: "ℹ About",
     btn_download: "Download language",
@@ -19394,6 +19720,7 @@ const I18N = {
     about_links_title: "Useful links:",
     about_help_link: "📖 Open help",
     about_examples_link: "📋 View code examples",
+    about_manual_link: "📘 Open manual",
 
     about_close: "✕ Close",
 
@@ -20395,6 +20722,50 @@ const SCRIPTAR_ERRORS = {
   },
 
   // ============================================================
+  // RANDOM
+  // ============================================================
+  RANDOM_RANGE: {
+    ru:
+      "random: неверные аргументы.\n" +
+      "\n" +
+      "  Допустимо:\n" +
+      "    random()                 — 0..1 (дробное)\n" +
+      "    random(n)                — целое 0..n\n" +
+      "    random(min, max)         — целое min..max (если оба целые)\n" +
+      "                               или дробное (если хоть один дробный)\n" +
+      "    random(min, max, digits) — дробное с N цифрами после точки\n" +
+      "\n" +
+      "  Примеры:\n" +
+      "    a = random(1, 100)        — целое 1..100\n" +
+      "    b = random(1, 10, 1)      — дробное 1..10, 1 цифра после точки\n" +
+      "    c = random(1.5, 5.9, 2)   — дробное 1.5..5.9, 2 цифры после точки\n" +
+      "\n" +
+      "  Алиас: случ(...) — то же самое.\n" +
+      "\n" +
+      "  ВАЖНО: синтаксис random(1:100) НЕ поддерживается парсером.\n" +
+      "  Диапазон передаётся ДВУМЯ аргументами: random(1, 100).",
+    en:
+      "random: bad arguments.\n" +
+      "\n" +
+      "  Allowed:\n" +
+      "    random()                 — 0..1 (decimal)\n" +
+      "    random(n)                — integer 0..n\n" +
+      "    random(min, max)         — integer min..max (if both are integers)\n" +
+      "                               or decimal (if at least one is fractional)\n" +
+      "    random(min, max, digits) — decimal with N digits after the point\n" +
+      "\n" +
+      "  Examples:\n" +
+      "    a = random(1, 100)        — integer 1..100\n" +
+      "    b = random(1, 10, 1)      — decimal 1..10, 1 digit after the point\n" +
+      "    c = random(1.5, 5.9, 2)   — decimal 1.5..5.9, 2 digits after the point\n" +
+      "\n" +
+      "  Alias: случ(...) — same thing.\n" +
+      "\n" +
+      "  IMPORTANT: the syntax random(1:100) is NOT supported by the parser.\n" +
+      "  The range is passed as TWO arguments: random(1, 100).",
+  },
+
+  // ============================================================
   // TYPES (frac)
   // ============================================================
   FRAC_BAD_SYNTAX: {
@@ -20472,6 +20843,7 @@ class ScriptArError extends Error {
     return prefix + msg;
   }
 }
+
 
 /* ==== js/fs-handles.js ==== */
 // fs-handles.js — сохранение FileSystemDirectoryHandle в IndexedDB
@@ -21459,6 +21831,107 @@ async function _saPickFile(options) {
     }
   });
 }
+
+
+/* ==== js/funcs/random.js ==== */
+// ============================================================
+// funcs/random.js — генератор случайных чисел
+// ============================================================
+// Синтаксис (диапазон передаётся ДВУМЯ аргументами):
+//   random()                -> 0..1 (дробное)
+//   random(100)             -> ЦЕЛОЕ 0..100
+//   random(1, 100)          -> ЦЕЛОЕ 1..100 включительно
+//   random(1, 10, 1)        -> ДРОБНОЕ 1..10, 1 цифра после точки
+//   random(1, 100, 2)       -> ДРОБНОЕ 1..100, 2 цифры после точки
+//   random(1.5, 5.9)        -> ДРОБНОЕ полной точности
+//   random(1.5, 5.9, 2)     -> ДРОБНОЕ, 2 цифры после точки
+//
+// Алиас: случ  ->  random
+//
+// Правило:
+//   • decimals НЕ указан и оба конца целые  -> целое (включительно)
+//   • decimals указан                       -> дробное с N цифрами после точки
+//   • хотя бы один конец дробный            -> дробное
+//
+// ВАЖНО: синтаксис «1:100» в аргументах функции НЕ поддерживается
+// парсером ScriptAr. Диапазон передаётся ДВУМЯ аргументами.
+// ============================================================
+
+(function () {
+  "use strict";
+
+  // --- округление до N цифр после точки ---
+  function roundTo(value, decimals) {
+    const d = Math.max(0, Math.min(15, Math.trunc(Number(decimals))));
+    if (!Number.isFinite(d)) return value;
+    const p = Math.pow(10, d);
+    return Math.round(value * p) / p;
+  }
+
+  // --- генерация значения по готовым min/max/decimals ---
+  function makeResult(min, max, decimals) {
+    if (max < min) {
+      throw new ScriptArError("RANDOM_RANGE", {}, null);
+    }
+
+    const hasDecimals = decimals !== null && decimals !== undefined;
+    const bothInteger = Number.isInteger(min) && Number.isInteger(max);
+
+    // decimals указан -> всегда дробное с N цифрами после точки
+    if (hasDecimals) {
+      const value = min + Math.random() * (max - min);
+      return roundTo(value, decimals);
+    }
+
+    // оба конца целые, decimals нет -> ЦЕЛОЕ включительно
+    if (bothInteger) {
+      return min + Math.floor(Math.random() * (max - min + 1));
+    }
+
+    // хотя бы один конец дробный -> дробное полной точности
+    return min + Math.random() * (max - min);
+  }
+
+  // --- основной обработчик ---
+  function randomFn(args) {
+    // 0 аргументов -> 0..1
+    if (!args || args.length === 0) {
+      return Math.random();
+    }
+
+    const a0 = args[0];
+    const a1 = args[1];
+    const a2 = args[2];
+
+    // ВАРИАНТ 1: одно число -> 0..n
+    if (args.length === 1 && typeof a0 === "number" && Number.isFinite(a0)) {
+      return makeResult(0, a0, null);
+    }
+
+    // ВАРИАНТ 2: два числа -> min..max (целое или дробное — по концам)
+    if (args.length === 2 &&
+        typeof a0 === "number" && Number.isFinite(a0) &&
+        typeof a1 === "number" && Number.isFinite(a1)) {
+      return makeResult(a0, a1, null);
+    }
+
+    // ВАРИАНТ 3: три числа -> min..max с decimals
+    if (args.length === 3 &&
+        typeof a0 === "number" && Number.isFinite(a0) &&
+        typeof a1 === "number" && Number.isFinite(a1) &&
+        typeof a2 === "number" && Number.isFinite(a2)) {
+      return makeResult(a0, a1, a2);
+    }
+
+    throw new ScriptArError("RANDOM_RANGE", {}, null);
+  }
+
+  registry.register("random", randomFn, {
+    aliases: ["случ"],
+    minArgs: 0,
+    maxArgs: 3
+  });
+})();
 
 
 /* ==== js/funcs/size.js ==== */
@@ -31608,6 +32081,11 @@ class Interp {
 // ВАЖНО (версия 16):
 //   • Добавлен help/examples.js в RUNTIME_FILES, чтобы примеры
 //     работали в собранном daxytab-standalone.html и в экспорте.
+//
+// ВАЖНО (версия 17):
+//   • Добавлен js/funcs/random.js — генератор случайных чисел
+//     (random / случ). Регистрируется в реестре, доступен
+//     и в редакторе, и в экспортированном HTML.
 
 const RUNTIME_FILES = [
   // help (обязательно для работы справки и примеров)
@@ -31624,6 +32102,7 @@ const RUNTIME_FILES = [
   // funcs
   "js/funcs/registry.js",
   "js/funcs/_common.js",
+  "js/funcs/random.js",        // <--- ДОБАВЛЕНО (версия 17)
   "js/funcs/size.js",
   "js/funcs/filterif.js",
   "js/funcs/sort.js",
@@ -31689,6 +32168,7 @@ const STYLE_FILES = [
 
 // Удобный агрегат для сборки standalone-редактора.
 const ALL_EDITOR_BUNDLE = [...RUNTIME_FILES, ...EDITOR_FILES];
+
 
 /* ==== js/export.js ==== */
 // export.js — экспорт кода пользователя в один HTML («плеер»).
@@ -31977,6 +32457,18 @@ let _fallbackFiles = [];
 // Максимальный размер открываемого файла кода — 1 ГБ.
 // (Для .csv/.xlsx лимиты заданы отдельно в funcs/csv.js и funcs/excel.js.)
 const MAX_OPEN_FILE_BYTES = 1024 * 1024 * 1024; // 1 GB
+
+// ============================================================
+// МАНУАЛ (отдельные статические HTML-страницы в папке manual/)
+// ============================================================
+// Ссылка относительная: manual/manualrus.html или manual/manualen.html.
+// Работает и на GitHub Pages, и в распакованном архиве (file://),
+// при условии, что папка manual/ лежит рядом с редактором.
+function openManual() {
+  const lang = (typeof getLang === "function") ? getLang() : "en";
+  const file = (lang === "ru") ? "manualrus.html" : "manualen.html";
+  window.open("manual/" + file, "_blank", "noopener");
+}
 
 function _checkOpenFileSize(file) {
   if (!file || typeof file.size !== "number") return;
