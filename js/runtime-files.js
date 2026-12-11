@@ -8,6 +8,11 @@
 // ВАЖНО (версия 16):
 //   • Добавлен help/examples.js в RUNTIME_FILES, чтобы примеры
 //     работали в собранном daxytab-standalone.html и в экспорте.
+//
+// ВАЖНО (версия 17):
+//   • Добавлен js/funcs/random.js — генератор случайных чисел
+//     (random / случ). Регистрируется в реестре, доступен
+//     и в редакторе, и в экспортированном HTML.
 
 const RUNTIME_FILES = [
   // help (обязательно для работы справки и примеров)
@@ -24,6 +29,7 @@ const RUNTIME_FILES = [
   // funcs
   "js/funcs/registry.js",
   "js/funcs/_common.js",
+  "js/funcs/random.js",        // <--- ДОБАВЛЕНО (версия 17)
   "js/funcs/size.js",
   "js/funcs/filterif.js",
   "js/funcs/sort.js",

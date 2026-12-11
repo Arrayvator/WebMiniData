@@ -906,6 +906,50 @@ const SCRIPTAR_ERRORS = {
   },
 
   // ============================================================
+  // RANDOM
+  // ============================================================
+  RANDOM_RANGE: {
+    ru:
+      "random: неверные аргументы.\n" +
+      "\n" +
+      "  Допустимо:\n" +
+      "    random()                 — 0..1 (дробное)\n" +
+      "    random(n)                — целое 0..n\n" +
+      "    random(min, max)         — целое min..max (если оба целые)\n" +
+      "                               или дробное (если хоть один дробный)\n" +
+      "    random(min, max, digits) — дробное с N цифрами после точки\n" +
+      "\n" +
+      "  Примеры:\n" +
+      "    a = random(1, 100)        — целое 1..100\n" +
+      "    b = random(1, 10, 1)      — дробное 1..10, 1 цифра после точки\n" +
+      "    c = random(1.5, 5.9, 2)   — дробное 1.5..5.9, 2 цифры после точки\n" +
+      "\n" +
+      "  Алиас: случ(...) — то же самое.\n" +
+      "\n" +
+      "  ВАЖНО: синтаксис random(1:100) НЕ поддерживается парсером.\n" +
+      "  Диапазон передаётся ДВУМЯ аргументами: random(1, 100).",
+    en:
+      "random: bad arguments.\n" +
+      "\n" +
+      "  Allowed:\n" +
+      "    random()                 — 0..1 (decimal)\n" +
+      "    random(n)                — integer 0..n\n" +
+      "    random(min, max)         — integer min..max (if both are integers)\n" +
+      "                               or decimal (if at least one is fractional)\n" +
+      "    random(min, max, digits) — decimal with N digits after the point\n" +
+      "\n" +
+      "  Examples:\n" +
+      "    a = random(1, 100)        — integer 1..100\n" +
+      "    b = random(1, 10, 1)      — decimal 1..10, 1 digit after the point\n" +
+      "    c = random(1.5, 5.9, 2)   — decimal 1.5..5.9, 2 digits after the point\n" +
+      "\n" +
+      "  Alias: случ(...) — same thing.\n" +
+      "\n" +
+      "  IMPORTANT: the syntax random(1:100) is NOT supported by the parser.\n" +
+      "  The range is passed as TWO arguments: random(1, 100).",
+  },
+
+  // ============================================================
   // TYPES (frac)
   // ============================================================
   FRAC_BAD_SYNTAX: {

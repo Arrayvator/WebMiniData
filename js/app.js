@@ -11,6 +11,18 @@ let _fallbackFiles = [];
 // (Для .csv/.xlsx лимиты заданы отдельно в funcs/csv.js и funcs/excel.js.)
 const MAX_OPEN_FILE_BYTES = 1024 * 1024 * 1024; // 1 GB
 
+// ============================================================
+// МАНУАЛ (отдельные статические HTML-страницы в папке manual/)
+// ============================================================
+// Ссылка относительная: manual/manualrus.html или manual/manualen.html.
+// Работает и на GitHub Pages, и в распакованном архиве (file://),
+// при условии, что папка manual/ лежит рядом с редактором.
+function openManual() {
+  const lang = (typeof getLang === "function") ? getLang() : "en";
+  const file = (lang === "ru") ? "manualrus.html" : "manualen.html";
+  window.open("manual/" + file, "_blank", "noopener");
+}
+
 function _checkOpenFileSize(file) {
   if (!file || typeof file.size !== "number") return;
   if (file.size > MAX_OPEN_FILE_BYTES) {

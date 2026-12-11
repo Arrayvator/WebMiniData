@@ -11,6 +11,7 @@ const I18N = {
     btn_export: "⬇ Экспорт HTML",
     btn_examples: "📋 Примеры",
     btn_help: "📖 Справка",
+    btn_manual: "📘 Коды для ИИ",
     btn_settings: "⚙ Настройки",
     btn_about: "ℹ О программе",
     btn_download: "Скачать язык",
@@ -65,6 +66,7 @@ const I18N = {
     about_links_title: "Полезные ссылки:",
     about_help_link: "📖 Открыть справку",
     about_examples_link: "📋 Посмотреть примеры кода",
+    about_manual_link: "📘 Открыть мануал",
 
     about_close: "✕ Закрыть",
 
@@ -101,6 +103,7 @@ const I18N = {
     btn_export: "⬇ Export HTML",
     btn_examples: "📋 Examples",
     btn_help: "📖 Help",
+    btn_manual: "📘 AI codes",
     btn_settings: "⚙ Settings",
     btn_about: "ℹ About",
     btn_download: "Download language",
@@ -155,6 +158,7 @@ const I18N = {
     about_links_title: "Useful links:",
     about_help_link: "📖 Open help",
     about_examples_link: "📋 View code examples",
+    about_manual_link: "📘 Open manual",
 
     about_close: "✕ Close",
 
