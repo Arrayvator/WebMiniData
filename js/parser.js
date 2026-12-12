@@ -1,32 +1,15 @@
 // parser.js — рекурсивный спуск
 //
-// CHANGED:
-//   • оператор '^' и '**' → BinOp("**")
-//   • BARE_STRING_WORDS без "none"
-//   • true/false → { type: "Bool", v }
-//   • funcArg(): order, %, coef, only, approx, percent, skip
-//   • primary(): case(...) и join(...) — через parseCase() / parseJoin()
-//   • parseJoin(): on, how, suffixes
-//   • parseGroupby(): by, agg, having, names
-//   • m[column "X"] / m[column 2] / m[column all] — синтаксический сахар.
-//   • NEW: column "X" / column N / column all теперь полноценное выражение
-//     (ColRef) в primary(). column и :, — полные аналоги.
-//   • NEW: print() и println() допускают пустой список аргументов.
-//     Print(args, isLn) — isLn=true для println.
-//   • chart/report: типы графиков (bar, line, pie, hist, scatter, box)
-//     добавлены в BARE_STRING_WORDS.
-//   • chart/report: FLAG_OPTIONS и VALUE_OPTIONS.
-//   • colors [...] — особый случай.
-//   • funcArg() для VALUE_OPTIONS возвращает OptPair{key, value}.
-//   • NEW: vertical / horizontal — как bare-атомы в аргументах функций
-//     (joinarray(a, b, vertical) без кавычек).
+// CHANGED (эта версия):
+//   • all / last теперь принимаются и как IDENT, и как KEYWORD
+//     (в indexBoundary, parseColumnRef, primary, funcArg).
+//   • Остальное без изменений.
 
 const BARE_STRING_WORDS = new Set([
   "before", "after", "inside", "ignore", "rows", "cols", "az", "za", "all",
   "bar", "line", "pie", "hist", "scatter", "box",
 ]);
 
-// Направления склейки: пишутся без кавычек и превращаются в Str.
 const DIRECTION_WORDS = new Set([
   "vertical", "horizontal",
 ]);
@@ -82,7 +65,10 @@ class Parser {
     const t = this.peek();
     if (t.kind === "NUMBER") { this.i++; return { type: "ColRef", spec: Num(t.value) }; }
     if (t.kind === "STRING") { this.i++; return { type: "ColRef", spec: Str(t.value) }; }
-    if (t.kind === "KEYWORD" && t.value === "all") { this.i++; return { type: "ColRef", spec: { type: "All" } }; }
+    if ((t.kind === "KEYWORD" || t.kind === "IDENT") && t.value === "all") {
+      this.i++;
+      return { type: "ColRef", spec: { type: "All" } };
+    }
     throw new ScriptArError("UNEXPECTED_TOKEN", { got: `${t.kind}(${t.value})` }, t.line);
   }
 
@@ -285,7 +271,7 @@ class Parser {
         String(tok.value).toLowerCase() === "column") {
       const nxt = this.peekAt(1);
       if (nxt.kind === "NUMBER" || nxt.kind === "STRING" ||
-          (nxt.kind === "KEYWORD" && nxt.value === "all")) {
+          ((nxt.kind === "KEYWORD" || nxt.kind === "IDENT") && nxt.value === "all")) {
         return this.parseColumnRef();
       }
     }
@@ -300,7 +286,6 @@ class Parser {
       return { type: "Bool", v: tok.value === "true" };
     }
 
-    // vertical / horizontal как bare-атом → Str
     if ((tok.kind === "IDENT" || tok.kind === "KEYWORD") &&
         DIRECTION_WORDS.has(String(tok.value).toLowerCase())) {
       this.i++;
@@ -475,7 +460,7 @@ class Parser {
       if (BARE_STRING_WORDS.has(lower)) { this.i++; return Str(lower); }
       if (DIRECTION_WORDS.has(lower)) { this.i++; return Str(lower); }
     }
-    if (tok.kind === "KEYWORD") {
+    if (tok.kind === "KEYWORD" || tok.kind === "IDENT") {
       const lower = String(tok.value).toLowerCase();
       if (lower === "last") {
         this.i++;
@@ -647,7 +632,7 @@ class Parser {
         String(this.peek().value).toLowerCase() === "column") {
       const nxt = this.peekAt(1);
       if (nxt.kind === "NUMBER" || nxt.kind === "STRING" ||
-          (nxt.kind === "KEYWORD" && nxt.value === "all")) {
+          ((nxt.kind === "KEYWORD" || nxt.kind === "IDENT") && nxt.value === "all")) {
         return this.parseColumnRef();
       }
     }
@@ -658,8 +643,8 @@ class Parser {
       const end = this.expr();
       return Range(null, end);
     }
-    if (this.isKeyword("all")) { this.eat(); return Str("all"); }
-    if (this.isKeyword("last")) { this.eat(); const n = this.eat("NUMBER").value; return LastN(n); }
+    if (this.isIdentOrKeyword("all")) { this.eat(); return Str("all"); }
+    if (this.isIdentOrKeyword("last")) { this.eat(); const n = this.eat("NUMBER").value; return LastN(n); }
     const left = this.expr();
     if (this.peek().kind === "OP" && this.peek().value === ":") {
       this.eat();

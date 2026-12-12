@@ -1,15 +1,10 @@
 // matrix.js — класс матрицы
 //
-// CHANGED:
-//   1) Конструктор Matr защищён от одномерного массива.
-//   2) В throw-сообщениях — _specToString(spec).
-//   3) colIsByName / rowsForSlice / colRangeForSlice —
-//      единое место правила заголовка ArrayVator:
-//        • срез по имени столбца ("Отдел")  → skipHeader = true, start >= 2
-//        • срез по номеру / end / last / Range → skipHeader = false, start = 1
-//        • null / ":" / "all"                → skipHeader = false, start = 1
-//   4) growTo(targetRows, targetCols) — расширение с заполнением null.
-//   5) static binOp(op, a, b) — поэлементная арифметика по "объединению" размеров.
+// ОБНОВЛЕНО:
+//   • _binScalar: арифметика с несовместимыми типами (число + строка,
+//     число * bool и т.п.) возвращает None, а не конкатенирует строки.
+//     Исключение: строка + строка → конкатенация (это осознанное сложение строк).
+//   • Остальное без изменений.
 
 function _specToString(spec) {
   if (spec === undefined) return "undefined";
@@ -28,7 +23,26 @@ function _specToString(spec) {
 // None:
 //   + / -   → как 0  (None + 5 = 5,  None - 5 = -5,  5 - None = 5)
 //   * / % ** → None  (None * 5 = None, 5 * None = None)
+//
+// Несовместимые типы (число + строка, число * bool и т.п.) → None.
+// Исключение: строка + строка → конкатенация.
 // ============================================================
+function _isNumScalar(v) { return typeof v === "number" && !Number.isNaN(v); }
+function _isStrScalar(v) { return typeof v === "string"; }
+function _isBoolScalar(v) { return typeof v === "boolean"; }
+
+// true, если хотя бы один аргумент — число, а другой — не число и не None.
+function _arithMismatch(x, y) {
+  const xNum = _isNumScalar(x);
+  const yNum = _isNumScalar(y);
+  if (xNum && yNum) return false;
+  if (!xNum && !yNum) return true;   // оба не числа (например, bool и строка)
+  // один число, другой — не число
+  if (xNum && (_isStrScalar(y) || _isBoolScalar(y))) return true;
+  if (yNum && (_isStrScalar(x) || _isBoolScalar(x))) return true;
+  return false;
+}
+
 function _binScalar(op, x, y) {
   const isNone = (v) => v === null || v === undefined;
 
@@ -37,30 +51,38 @@ function _binScalar(op, x, y) {
       if (isNone(x) && isNone(y)) return null;
       if (isNone(x)) return y;
       if (isNone(y)) return x;
+      // строка + строка → конкатенация (осознанно)
+      if (_isStrScalar(x) && _isStrScalar(y)) return x + y;
+      if (_arithMismatch(x, y)) return null;
       return x + y;
 
     case "-":
       if (isNone(x) && isNone(y)) return null;
       if (isNone(x)) return -y;
       if (isNone(y)) return x;
+      if (_arithMismatch(x, y)) return null;
       return x - y;
 
     case "*":
       if (isNone(x) || isNone(y)) return null;
+      if (_arithMismatch(x, y)) return null;
       return x * y;
 
     case "/":
       if (isNone(x) || isNone(y)) return null;
+      if (_arithMismatch(x, y)) return null;
       if (y === 0) return null;
       return x / y;
 
     case "%":
       if (isNone(x) || isNone(y)) return null;
+      if (_arithMismatch(x, y)) return null;
       if (y === 0) return null;
       return x % y;
 
     case "**":
       if (isNone(x) || isNone(y)) return null;
+      if (_arithMismatch(x, y)) return null;
       return x ** y;
 
     case "==":

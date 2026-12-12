@@ -2,13 +2,12 @@
 //
 // CHANGED (эта версия):
 //   • Index с ОДНИМ индексом → умная ошибка AMBIGUOUS_SLICE
-//     с полным списком правильных форм срезов (см. errors.js).
-//   • ExprStmt с вызовом «чистой» функции (filterif/sort/groupby/…)
-//     → умная ошибка RESULT_NOT_ASSIGNED с примером присваивания.
-//   • print() без аргументов теперь печатает "\n" (разделитель блоков).
-//     println() без аргументов — тоже "\n" (как раньше).
-//   • Все ScriptArError получают line (для подсветки в редакторе).
-//   • _indexText() реконструирует текст индекса для сообщения.
+//   • ExprStmt с вызовом «чистой» функции → ошибка RESULT_NOT_ASSIGNED
+//   • print() без аргументов печатает "\n"
+//   • Все ScriptArError получают line
+//   • НОВОЕ: ctx.warn + ctx.currentLine — для statistical.js
+//   • НОВОЕ: скалярный BinOp — несовместимые типы (число + строка и т.п.)
+//     возвращают None, а не конкатенируют. Исключение: строка + строка.
 
 class BreakSignal { constructor() {} }
 const _PRINT_MAX_ROWS = 50;
@@ -18,22 +17,16 @@ const _PRINT_MAX_ROWS = 50;
 // Их вызов без присваивания = ошибка RESULT_NOT_ASSIGNED.
 // ============================================================
 const _PURE_FUNCS = new Set([
-  // фильтрация / сортировка / группировка
   "filterif", "sort", "groupby", "groupagg", "deduplicate",
   "pivot", "unpivot",
-  // соединения / добавления
   "vlookup", "впр", "join", "append", "insert", "copy",
   "addcolumn", "addrows",
-  // оконные (возвращают матрицу с +1 столбцом)
   "rownumber", "rank", "denserank", "percentrank", "cumedist",
   "ntile", "lag", "lead", "firstvalue", "lastvalue", "nthvalue",
   "winsum", "winavg", "wincount", "winmin", "winmax",
   "winmedian", "winstdev", "qualify",
-  // матричные операции
   "transpose", "filldown",
-  // условные агрегаты
   "sumif", "avgif", "countif", "minif", "maxif",
-  // аналитика
   "describe", "corr", "covar",
 ]);
 
@@ -108,7 +101,6 @@ class Interp {
         await this.assignIndex(s);
         break;
       case "ExprStmt": {
-        // ---- УМНАЯ ПРОВЕРКА: результат чистой функции не присвоен ----
         const e = s.e;
         if (e && e.type === "Call") {
           const fnName = String(e.fn || "").toLowerCase();
@@ -125,14 +117,10 @@ class Interp {
         const isLn = !!s.isLn;
         const args = s.args || [];
 
-        // print() — пустая строка-разделитель (с переводом строки)
         if (!isLn && args.length === 0) { this.out("\n"); break; }
-
-        // println() — пустая строка
         if (isLn && args.length === 0) { this.out("\n"); break; }
 
         if (!isLn) {
-          // ---- print(...) — склейка через пробел ----
           const parts = [];
           for (const a of args) {
             const v = await this.eval(a);
@@ -147,7 +135,6 @@ class Interp {
           break;
         }
 
-        // ---- println(...) — поэлементно, каждый элемент с новой строки ----
         let first = true;
         for (const a of args) {
           const v = await this.eval(a);
@@ -184,7 +171,6 @@ class Interp {
     }
   }
 
-  // Скалярное значение без перевода строки (для print/println).
   _printScalar(v) {
     if (v instanceof Matr) {
       return this.format(v);
@@ -458,9 +444,6 @@ class Interp {
     return lines.join("\n");
   }
 
-  // ============================================================
-  // ТЕКСТ ИНДЕКСА (для умной ошибки AMBIGUOUS_SLICE)
-  // ============================================================
   _indexText(indices, name) {
     if (!indices || !indices.length) return "?";
     const one = indices[0];
@@ -509,7 +492,6 @@ class Interp {
         const m = this.env[e.name];
         if (!(m instanceof Matr)) throw new ScriptArError("NOT_A_MATRIX", { name: e.name }, this._lineOf(e));
         if (e.indices.length !== 2) {
-          // ---- УМНАЯ ОШИБКА: неоднозначный срез ----
           const idxText = this._indexText(e.indices, e.name);
           throw new ScriptArError("AMBIGUOUS_SLICE", {
             name: e.name,
@@ -596,14 +578,43 @@ class Interp {
         const l = await this.eval(e.l, endValue);
         const r = await this.eval(e.r, endValue);
         if (l instanceof Matr || r instanceof Matr) return Matr.binOp(e.op, l, r);
+
         const isNone = (v) => v === null || v === undefined;
+        const isNum = (v) => typeof v === "number" && !Number.isNaN(v);
+        const isStr = (v) => typeof v === "string";
+        const isBool = (v) => typeof v === "boolean";
+
+        const arithMismatch = (a, b) => {
+          if (isNone(a) || isNone(b)) return false;
+          const aN = isNum(a), bN = isNum(b);
+          if (aN && bN) return false;
+          if (!aN && !bN) return true;
+          if (aN && (isStr(b) || isBool(b))) return true;
+          if (bN && (isStr(a) || isBool(a))) return true;
+          return false;
+        };
+
+        const arith = (op) => {
+          if (op === "+" && isStr(l) && isStr(r)) return l + r;
+          if (arithMismatch(l, r)) return null;
+          switch (op) {
+            case "+": return l + r;
+            case "-": return l - r;
+            case "*": return l * r;
+            case "/": return r === 0 ? null : l / r;
+            case "%": return r === 0 ? null : l % r;
+            case "**": return l ** r;
+          }
+          return null;
+        };
+
         switch (e.op) {
-          case "+": if (isNone(l) && isNone(r)) return null; if (isNone(l)) return r; if (isNone(r)) return l; return l + r;
-          case "-": if (isNone(l) && isNone(r)) return null; if (isNone(l)) return -r; if (isNone(r)) return l; return l - r;
-          case "*": if (isNone(l) || isNone(r)) return null; return l * r;
-          case "/": if (isNone(l) || isNone(r)) return null; if (r === 0) return null; return l / r;
-          case "%": if (isNone(l) || isNone(r)) return null; if (r === 0) return null; return l % r;
-          case "**": if (isNone(l) || isNone(r)) return null; return l ** r;
+          case "+": if (isNone(l) && isNone(r)) return null; if (isNone(l)) return r; if (isNone(r)) return l; return arith("+");
+          case "-": if (isNone(l) && isNone(r)) return null; if (isNone(l)) return -r; if (isNone(r)) return l; return arith("-");
+          case "*": if (isNone(l) || isNone(r)) return null; return arith("*");
+          case "/": if (isNone(l) || isNone(r)) return null; return arith("/");
+          case "%": if (isNone(l) || isNone(r)) return null; return arith("%");
+          case "**": if (isNone(l) || isNone(r)) return null; return arith("**");
           case "==": return l === r;
           case "!=": return l !== r;
           case "<": return l < r;
@@ -689,9 +700,10 @@ class Interp {
       evalNode: (node) => this.eval(node),
       evalIndexSpec: (node, endVal, m, which) => this.evalIndexSpec(node, endVal, m, which),
       out: this.out,
-      // для диагностики внутри функций
       astNode: e,
       line: this._lineOf(e),
+      currentLine: this._lineOf(e),
+      warn: (msg) => { this.out(msg + "\n"); },
     };
     let args;
     if (entry.opts && entry.opts.rawArgs) args = e.args;
