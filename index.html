@@ -3381,7 +3381,7 @@ const DEFAULT_SETTINGS = {
   fontSize: 14,
   fontFamily: "Consolas",
   language: "en",
-  loadExample: true,
+  loadExample: false,
 };
 
 function loadSettings() {
@@ -4610,28 +4610,16 @@ const registry = (() => {
 })();</script>
 <script type="text/plain" id="src-js-funcs-_common">// funcs/_common.js — общие хелперы
 //
-// CHANGED:
-//   1) _resolveColSpec — разворачивает ColRef (m[column "X"] → Str/Num/Range).
-//   2) _analyzeIndexNode / _analyzeIndexNodeAsync используют m.rowsForSlice.
-//   3) _shortValue — короткое представление значения для сообщений.
-//   4) _diagnoseSaveArgs — диагностика ошибок в save*(m, path).
-//   5) _diagnoseSaveShowArgs — диагностика ошибок в save*show(m).
-//   6) _saPickFile — явная проверка navigator.userActivation.
-//   7) _evalSpecNode теперь понимает Var("end") и Var("start") как маркеры
-//      границ диапазона (раньше падал с VAR_NOT_DEFINED). Это чинит
-//      deleteif, sort, groupby, pivot, filterif и все остальные функции,
-//      которые используют _analyzeIndexNode.
-//   8) _rangeBound и _resolveRowIndices — единый разбор срезов для
-//      statistical.js и других модулей, кому нужны 0-based индексы.
+// ОБНОВЛЕНО:
+//   • _applyArith: арифметика с несовместимыми типами (число + строка и т.п.)
+//     возвращает None, а не конкатенирует строки.
+//     Исключение: строка + строка → конкатенация.
+//   • Остальное без изменений.
 
 // ============================================================
 // РАЗБОР СПЕЦИФИКАЦИЙ (Num, Str, Var, Range, LastN)
 // ============================================================
 
-// rowCount — опциональный параметр: если передан, Var("end")
-// превращается в rowCount, а Var("start") — в 1. Это позволяет
-// _evalSpecNode работать с диапазонами вида m[2:end, ...]
-// внутри _analyzeIndexNode, не падая на VAR_NOT_DEFINED.
 function _evalSpecNode(node, env, rowCount) {
   if (node == null) return null;
   switch (node.type) {
@@ -4657,10 +4645,6 @@ function _evalSpecNode(node, env, rowCount) {
 function _resolveColSpec(specNode, env, m) {
   if (!specNode) return null;
 
-  // ============================================================
-  // ColRef — синтаксический сахар m[column "X"] / m[column N] / m[column all]
-  // Разворачиваем в обычный Str / Num / null
-  // ============================================================
   if (specNode.type === "ColRef") {
     const inner = specNode.spec;
     if (!inner) return null;
@@ -4672,7 +4656,7 @@ function _resolveColSpec(specNode, env, m) {
       return inner.v !== undefined ? inner.v : inner.value;
     }
     if (inner.type === "All") {
-      return null;   // весь столбец → как ":"
+      return null;
     }
     return null;
   }
@@ -4701,7 +4685,6 @@ function _resolveColSpec(specNode, env, m) {
     return m.colCount - (specNode.r.v ?? specNode.r.value);
   }
 
-  // Для столбцов тоже передаём m.colCount — на случай Range с end
   return _evalSpecNode(specNode, env, m.colCount);
 }
 
@@ -4709,16 +4692,13 @@ function _resolveColSpec(specNode, env, m) {
 // ЕДИНЫЙ РАЗБОР СРЕЗОВ (0-based индексы, для statistical и др.)
 // ============================================================
 
-// Достаёт число из «границы диапазона».
-// Принимает: число, null/undefined, узел Num, узел Var("end"/"start"),
-// узел LastN. Возвращает число, строку-маркер ("start"/"end") или null.
 function _rangeBound(b, rowCount) {
   if (b === null || b === undefined) return null;
   if (typeof b === "number") return b;
   if (typeof b === "string") return b.toLowerCase();
   if (typeof b === "object") {
     if (b.type === "Num") return Number(b.v);
-    if (b.type === "Var") return String(b.name).toLowerCase(); // "end", "start"
+    if (b.type === "Var") return String(b.name).toLowerCase();
     if (b.type === "LastN") {
       const n = Math.max(0, Number(b.n) || 0);
       return Math.max(1, rowCount - n + 1);
@@ -4729,28 +4709,22 @@ function _rangeBound(b, rowCount) {
   return null;
 }
 
-// Возвращает массив 0-based индексов строк по спецификации.
-// Поддерживает: null/all, Num (1-based), Range (1-based, включительно),
-// LastN (последние N строк).
 function _resolveRowIndices(spec, rowCount) {
   const all = [];
   for (let i = 0; i < rowCount; i++) all.push(i);
 
   if (!spec) return all;
 
-  // --- all ---
   if (spec.type === "All") return all;
   if (spec.type === "Var" && String(spec.name).toLowerCase() === "all") {
     return all;
   }
 
-  // --- одиночное число (1-based) ---
   if (spec.type === "Num") {
     const i = Number(spec.v) - 1;
     return (i >= 0 && i < rowCount) ? [i] : [];
   }
 
-  // --- LastN ---
   if (spec.type === "LastN") {
     const n = Math.max(0, Number(spec.n) || 0);
     const start = Math.max(0, rowCount - n);
@@ -4759,7 +4733,6 @@ function _resolveRowIndices(spec, rowCount) {
     return out;
   }
 
-  // --- Range ---
   if (spec.type === "Range") {
     const startRaw = _rangeBound(spec.start, rowCount);
     const endRaw   = _rangeBound(spec.end,   rowCount);
@@ -4788,11 +4761,9 @@ function _resolveRowIndices(spec, rowCount) {
     return out;
   }
 
-  // Неизвестная спецификация — безопасный fallback
   return all;
 }
 
-// Обёртка: по Index-узлу возвращает 0-based индексы строк.
 function _resolveIndexRowIndices(indexNode, env) {
   if (!indexNode || indexNode.type !== "Index") return null;
   if (!Array.isArray(indexNode.indices) || indexNode.indices.length !== 2) {
@@ -4820,8 +4791,6 @@ function _analyzeIndexNode(indexNode, env) {
     throw new ScriptArError("INDEX_TWO_REQUIRED", { name: indexNode.name }, null);
   }
 
-  // ВАЖНО: передаём m.rowCount, чтобы Var("end") развернулся в число,
-  // а не упал с VAR_NOT_DEFINED.
   const rowSpec = _evalSpecNode(inds[0], env, m.rowCount);
   const colSpec = _resolveColSpec(inds[1], env, m);
 
@@ -5136,34 +5105,50 @@ function _evalValueMatrix(node, env, m, rowStart, rowEnd,
   return null;
 }
 
+// ============================================================
+// АРИФМЕТИКА (скаляр или поэлементно по массиву)
+// Несовместимые типы (число + строка и т.п.) → None.
+// Исключение: строка + строка → конкатенация.
+// ============================================================
 function _applyArith(op, l, r) {
   const arr = Array.isArray(l) ? l : (Array.isArray(r) ? r : null);
 
-  if (!arr) {
-    if (l === null || l === undefined || r === null || r === undefined) return null;
+  const _isNum = (v) => typeof v === "number" && !Number.isNaN(v);
+  const _isStr = (v) => typeof v === "string";
+  const _isBool = (v) => typeof v === "boolean";
+
+  // true, если один — число, другой — не число и не None.
+  const mismatch = (a, b) => {
+    const aN = _isNum(a), bN = _isNum(b);
+    if (aN && bN) return false;
+    if (!aN && !bN) return true;
+    if (aN && (_isStr(b) || _isBool(b))) return true;
+    if (bN && (_isStr(a) || _isBool(a))) return true;
+    return false;
+  };
+
+  const calc = (a, b) => {
+    if (a === null || a === undefined || b === null || b === undefined) return null;
+    if (op === "+" && _isStr(a) && _isStr(b)) return a + b;   // осознанная конкатенация
+    if (mismatch(a, b)) return null;
     switch (op) {
-      case "+": return l + r;
-      case "-": return l - r;
-      case "*": return l * r;
-      case "/": return r === 0 ? null : l / r;
+      case "+": return a + b;
+      case "-": return a - b;
+      case "*": return a * b;
+      case "/": return b === 0 ? null : a / b;
     }
     return null;
+  };
+
+  if (!arr) {
+    return calc(l, r);
   }
 
   const out = [];
   for (let i = 0; i < arr.length; i++) {
     const a = Array.isArray(l) ? l[i] : l;
     const b = Array.isArray(r) ? r[i] : r;
-    if (a === null || a === undefined || b === null || b === undefined) {
-      out.push(null);
-    } else {
-      switch (op) {
-        case "+": out.push(a + b); break;
-        case "-": out.push(a - b); break;
-        case "*": out.push(a * b); break;
-        case "/": out.push(b === 0 ? null : a / b); break;
-      }
-    }
+    out.push(calc(a, b));
   }
   return out;
 }
@@ -5196,9 +5181,6 @@ function _extract_target_deleteif(node, env) {
   return [a.matrix, a.rowStart, a.rowEnd];
 }
 
-// ============================================================
-// Короткое представление значения для сообщений об ошибке
-// ============================================================
 function _shortValue(v) {
   if (v === undefined) return "undefined";
   if (v === null) return "None";
@@ -5220,9 +5202,6 @@ function _shortValue(v) {
   return String(v);
 }
 
-// ============================================================
-// Диагностика ошибок в save*(m, path) — путь ОБЯЗАТЕЛЕН
-// ============================================================
 function _diagnoseSaveArgs(fnName, args, extRe) {
   const a0 = args[0];
   const a1 = args[1];
@@ -5279,9 +5258,6 @@ function _diagnoseSaveArgs(fnName, args, extRe) {
   return null;
 }
 
-// ============================================================
-// Диагностика ошибок в save*show(m) — путь НЕ нужен
-// ============================================================
 function _diagnoseSaveShowArgs(fnName, args) {
   const a0 = args[0];
 
@@ -5302,9 +5278,6 @@ function _diagnoseSaveShowArgs(fnName, args) {
   return null;
 }
 
-// ============================================================
-// Диагностика ошибок в open*(path) — путь ОБЯЗАТЕЛЕН
-// ============================================================
 function _diagnoseOpenArgs(fnName, args, extRe) {
   const a0 = args[0];
 
@@ -5345,9 +5318,6 @@ function _extGuess(extRe) {
   return ".dat";
 }
 
-// ============================================================
-// Универсальный пикер файла
-// ============================================================
 async function _saPickFile(options) {
   const {
     acceptExts = [],
@@ -5356,7 +5326,6 @@ async function _saPickFile(options) {
     cancelCode = "OPEN_CANCELLED",
   } = options || {};
 
-  // --- 1) showOpenFilePicker ---
   if (typeof window.showOpenFilePicker === "function" && window.isSecureContext) {
     try {
       const types = acceptExts.length
@@ -5377,7 +5346,6 @@ async function _saPickFile(options) {
     }
   }
 
-  // --- 2) <input type=file> ---
   if (typeof navigator !== "undefined"
       && navigator.userActivation
       && typeof navigator.userActivation.isActive === "boolean"
@@ -5775,8 +5743,23 @@ registry.register("filterif", async (args, ctx) => {
 //
 // CHANGED:
 //   Использует m.rowsForSlice — единое правило заголовка ArrayVator.
-//     m[:, "Age"] → start = 2 (без заголовка)
-//     m[:, 2]     → start = 1 (заголовок в block, но вынесен в header)
+//     m[:, "Age"] → skipHeader = true  → заголовок выносится в header,
+//                                        сортируются только данные (строки 2..end)
+//     m[:, 2]     → skipHeader = false → заголовок НЕ выносится,
+//                                        сортируются ВСЕ строки (включая первую)
+//
+//   Это соответствует правилу:
+//     • по имени столбца  → заголовок ИСКЛЮЧАЕТСЯ из операций
+//     • по номеру столбца → заголовок ВКЛЮЧАЕТСЯ в операции
+//
+//   Для таблицы БЕЗ заголовка:
+//     • sort(m[:, 2], AZ) — сортирует все строки (включая первую) ✅
+//     • sort(m[:, "Age"]) — не сработает: имени "Age" нет в первой строке
+//
+//   Для таблицы С заголовком:
+//     • sort(m[:, "Age"]) — заголовок сверху, данные отсортированы ✅
+//     • sort(m[:, 2])     — заголовок участвует в сортировке (может встать
+//                           в середину, если по типу не число/строка) ⚠️
 
 async function _resolveSortColumn(indexNode, ctx, m) {
   const ind = indexNode.indices;
@@ -5828,47 +5811,67 @@ registry.register("sort", async (args, ctx) => {
   if (direction !== "az" && direction !== "za")
     throw new ScriptArError("SORT_BAD_DIRECTION", { dir: direction }, null);
 
-  // CHANGED: единое правило заголовка
+  // Единое правило заголовка:
+  //   по имени  → skipHeader = true  → start = 2, заголовок выносится
+  //   по номеру → skipHeader = false → start = 1, заголовок участвует
   const r = m.rowsForSlice(rowSpec, colSpec);
   const start = r.start;
   const end = r.end;
+  const skipHeader = r.skipHeader;
 
-  const header = m.rows[0].slice();
-  const before = [];
-  const block = [];
-  const after = [];
+  let result;
 
-  for (let i = 1; i < m.rowCount; i++) {
-    const rowNum = i + 1;
-    const copy = m.rows[i].slice();
-    if (rowNum < start) before.push(copy);
-    else if (rowNum > end) after.push(copy);
-    else block.push(copy);
+  if (skipHeader) {
+    // ---- ПО ИМЕНИ: заголовок выносится, сортируются данные (строки 2..end) ----
+    const header = m.rows[0].slice();
+
+    // Строки до start (если явный диапазон начинается не с 1) — как есть
+    const before = [];
+    for (let i = 1; i < start - 1; i++) before.push(m.rows[i].slice());
+
+    // Данные для сортировки: строки start..end (1-based) → индексы start-1..end-1
+    const block = [];
+    for (let i = start - 1; i < end; i++) block.push(m.rows[i].slice());
+
+    // Строки после end — как есть
+    const after = [];
+    for (let i = end; i < m.rowCount; i++) after.push(m.rows[i].slice());
+
+    // Сортировка блока данных
+    const keyed = block.map(row => {
+      const v = colIdx < row.length ? row[colIdx] : null;
+      return { key: _sortKey(v), row };
+    });
+    const reverse = (direction === "za");
+    keyed.sort((a, b) => {
+      const cmp = _compareSortKeys(a.key, b.key);
+      return reverse ? -cmp : cmp;
+    });
+
+    result = [header].concat(before);
+    for (const k of keyed) result.push(k.row);
+    for (const row of after) result.push(row);
+  } else {
+    // ---- ПО НОМЕРУ: заголовок участвует, сортируются ВСЕ строки ----
+    // (первая строка — обычная строка данных, сортируется вместе со всеми)
+    const block = m.rows.map(row => row.slice());
+
+    const keyed = block.map(row => {
+      const v = colIdx < row.length ? row[colIdx] : null;
+      return { key: _sortKey(v), row };
+    });
+    const reverse = (direction === "za");
+    keyed.sort((a, b) => {
+      const cmp = _compareSortKeys(a.key, b.key);
+      return reverse ? -cmp : cmp;
+    });
+
+    result = keyed.map(k => k.row);
   }
-
-  // Если start === 1 — в block попал заголовок, выкидываем из сортировки
-  let sortable = block;
-  if (start === 1 && block.length > 0) sortable = block.slice(1);
-
-  const keyed = new Array(sortable.length);
-  for (let i = 0; i < sortable.length; i++) {
-    const row = sortable[i];
-    const v = colIdx < row.length ? row[colIdx] : null;
-    keyed[i] = { key: _sortKey(v), row };
-  }
-
-  const reverse = (direction === "za");
-  keyed.sort((a, b) => {
-    const cmp = _compareSortKeys(a.key, b.key);
-    return reverse ? -cmp : cmp;
-  });
-
-  const result = [header].concat(before);
-  for (let i = 0; i < keyed.length; i++) result.push(keyed[i].row);
-  for (let i = 0; i < after.length; i++) result.push(after[i]);
 
   return new Matr(result);
-}, { rawArgs: true, aliases: ["сорт"] });</script>
+}, { rawArgs: true, aliases: ["сорт"] });
+</script>
 <script type="text/plain" id="src-js-funcs-append">// funcs/append.js — append(m, row) — добавить строку (или несколько строк) в конец матрицы
 //
 // row может быть:
@@ -7337,14 +7340,58 @@ registry.register("sumproduct", async (args, ctx) => {
 }, { rawArgs: true, aliases: ["суммапроизведений"] });</script>
 <script type="text/plain" id="src-js-funcs-statistical">// funcs/statistical.js — sum, avg, min, max, median, std
 //
-// ВАЖНО: _rangeBound и _resolveRowIndices живут в _common.js.
-// Здесь только агрегаты и их парсер.
+// ОБНОВЛЕНО:
+//   • Агрегаты больше не игнорируют нечисловые значения.
+//     Если в данных встретился текст (или bool/объект) — результат None,
+//     а в консоль выводится предупреждение "попытка вычислить текст с числом".
+//   • null / undefined / "" считаются пустыми ячейками и ИГНОРИРУЮТСЯ.
+//   • _statResolveSlice использует m.rowsForSlice — единое место правила
+//     заголовка: по имени → без заголовка, по номеру → с заголовком.
+//   • "all" в rowSpec / colSpec разворачивается в null (как в interp.js).
+//   • ctx передаётся в агрегаты для доступа к log/currentLine.
 
-// ============================================================
-// ХЕЛПЕРЫ
-// ============================================================
 function _statIsNumber(v) {
   return typeof v === "number" && !Number.isNaN(v);
+}
+
+function _statIsEmpty(v) {
+  return v === null || v === undefined || v === "";
+}
+
+function _statIsGarbage(v) {
+  if (_statIsEmpty(v)) return false;
+  if (typeof v === "number") return Number.isNaN(v);
+  return true;
+}
+
+function _statCollectOrFail(values) {
+  const nums = [];
+  for (const v of values) {
+    if (_statIsEmpty(v)) continue;
+    if (_statIsNumber(v)) { nums.push(v); continue; }
+    return { ok: false, bad: v };
+  }
+  return { ok: true, nums };
+}
+
+function _statWarnTypeMismatch(fnName, badValue, ctx) {
+  const preview = (typeof _shortValue === "function")
+    ? _shortValue(badValue)
+    : String(badValue);
+
+  const line = (ctx && (ctx.currentLine ?? ctx.line)) || null;
+  const msg =
+    `[WebMiniData] ${fnName}: попытка вычислить текст с числом. ` +
+    `В данных встретилось нечисловое значение: ${preview}. ` +
+    `Результат = None.` +
+    (line ? ` (строка ${line})` : "");
+
+  if (typeof console !== "undefined" && console.warn) {
+    console.warn(msg);
+  }
+  if (ctx && typeof ctx.warn === "function") {
+    try { ctx.warn(msg); } catch (e) {}
+  }
 }
 
 function _statResolveSlice(indexNode, env, errorCode) {
@@ -7360,22 +7407,27 @@ function _statResolveSlice(indexNode, env, errorCode) {
     throw new ScriptArError("NOT_A_MATRIX", { name: indexNode.name }, null);
   }
 
-  const colSpec = _resolveColSpec(indexNode.indices[1], env, m);
+  let colSpec = _resolveColSpec(indexNode.indices[1], env, m);
+  if (typeof colSpec === "string" && colSpec.toLowerCase() === "all") colSpec = null;
 
   let colIdx;
   try { colIdx = m.colIndex(colSpec); }
   catch (e) { throw new ScriptArError(errorCode, { got: String(colSpec) }, null); }
 
-  const rowSpec = indexNode.indices[0];
-  const rowIndices = _resolveRowIndices(rowSpec, m.rowCount);
+  // ВАЖНО: используем m.rowsForSlice — единое место правила заголовка.
+  // "all" разворачиваем в null, как это делает interp.js.
+  let rowSpec = _evalSpecNode(indexNode.indices[0], env, m.rowCount);
+  if (typeof rowSpec === "string" && rowSpec.toLowerCase() === "all") rowSpec = null;
+
+  const r = m.rowsForSlice(rowSpec, colSpec);
 
   const values = [];
-  for (const i of rowIndices) {
-    const row = m.rows[i];
+  for (let i = r.start; i <= r.end; i++) {
+    const row = m.rows[i - 1];
     values.push(row && colIdx < row.length ? row[colIdx] : null);
   }
 
-  return { values, colIdx, matrix: m };
+  return { values, colIdx, matrix: m, skipHeader: r.skipHeader };
 }
 
 function _statCollectNumbers(value) {
@@ -7413,49 +7465,55 @@ function _statCollectNumbers(value) {
 // ============================================================
 // АГРЕГАТЫ
 // ============================================================
-function _statSum(values) {
+function _statSum(values, ctx) {
+  const r = _statCollectOrFail(values);
+  if (!r.ok) { _statWarnTypeMismatch("sum", r.bad, ctx); return null; }
   let s = 0;
-  for (const v of values) if (_statIsNumber(v)) s += v;
+  for (const v of r.nums) s += v;
   return s;
 }
 
-function _statAvg(values) {
-  let s = 0, n = 0;
-  for (const v of values) if (_statIsNumber(v)) { s += v; n++; }
-  return n > 0 ? s / n : null;
+function _statAvg(values, ctx) {
+  const r = _statCollectOrFail(values);
+  if (!r.ok) { _statWarnTypeMismatch("avg", r.bad, ctx); return null; }
+  if (r.nums.length === 0) return null;
+  let s = 0;
+  for (const v of r.nums) s += v;
+  return s / r.nums.length;
 }
 
-function _statMin(values) {
-  let m = null;
-  for (const v of values) {
-    if (!_statIsNumber(v)) continue;
-    if (m === null || v < m) m = v;
-  }
+function _statMin(values, ctx) {
+  const r = _statCollectOrFail(values);
+  if (!r.ok) { _statWarnTypeMismatch("min", r.bad, ctx); return null; }
+  if (r.nums.length === 0) return null;
+  let m = r.nums[0];
+  for (const v of r.nums) if (v < m) m = v;
   return m;
 }
 
-function _statMax(values) {
-  let m = null;
-  for (const v of values) {
-    if (!_statIsNumber(v)) continue;
-    if (m === null || v > m) m = v;
-  }
+function _statMax(values, ctx) {
+  const r = _statCollectOrFail(values);
+  if (!r.ok) { _statWarnTypeMismatch("max", r.bad, ctx); return null; }
+  if (r.nums.length === 0) return null;
+  let m = r.nums[0];
+  for (const v of r.nums) if (v > m) m = v;
   return m;
 }
 
-function _statMedian(values) {
-  const nums = [];
-  for (const v of values) if (_statIsNumber(v)) nums.push(v);
-  if (nums.length === 0) return null;
-  nums.sort((a, b) => a - b);
+function _statMedian(values, ctx) {
+  const r = _statCollectOrFail(values);
+  if (!r.ok) { _statWarnTypeMismatch("median", r.bad, ctx); return null; }
+  const nums = r.nums.slice().sort((a, b) => a - b);
   const n = nums.length;
+  if (n === 0) return null;
   if (n % 2 === 1) return nums[(n - 1) / 2];
   return (nums[n / 2 - 1] + nums[n / 2]) / 2;
 }
 
-function _statStd(values) {
-  const nums = [];
-  for (const v of values) if (_statIsNumber(v)) nums.push(v);
+function _statStd(values, ctx) {
+  const r = _statCollectOrFail(values);
+  if (!r.ok) { _statWarnTypeMismatch("std", r.bad, ctx); return null; }
+  const nums = r.nums;
   if (nums.length === 0) return null;
   let s = 0;
   for (const v of nums) s += v;
@@ -7490,13 +7548,13 @@ async function _parseStat(args, ctx, aggName, funcName) {
     }
     const val = await ctx.evalNode(firstArg);
     const nums = _statCollectNumbers(val);
-    return _STAT_FUNCS[aggName](nums);
+    return _STAT_FUNCS[aggName](nums, ctx);
   }
 
   const info = _statResolveSlice(firstArg, ctx.env, "STAT_BAD_DATA");
 
   if (args.length === 1) {
-    return _STAT_FUNCS[aggName](info.values);
+    return _STAT_FUNCS[aggName](info.values, ctx);
   }
 
   const byNode = args[1];
@@ -7531,7 +7589,7 @@ async function _parseStat(args, ctx, aggName, funcName) {
   const aggFn = _STAT_FUNCS[aggName];
   const groupResult = new Map();
   for (const [key, vals] of groups) {
-    groupResult.set(key, aggFn(vals));
+    groupResult.set(key, aggFn(vals, ctx));
   }
 
   const out = rowKeys.map(k => groupResult.get(k));
@@ -13614,33 +13672,16 @@ const For   = (varName, from, to, step, body) =>
 const Break = () => ({ type: "Break" });</script>
 <script type="text/plain" id="src-js-parser">// parser.js — рекурсивный спуск
 //
-// CHANGED:
-//   • оператор '^' и '**' → BinOp("**")
-//   • BARE_STRING_WORDS без "none"
-//   • true/false → { type: "Bool", v }
-//   • funcArg(): order, %, coef, only, approx, percent, skip
-//   • primary(): case(...) и join(...) — через parseCase() / parseJoin()
-//   • parseJoin(): on, how, suffixes
-//   • parseGroupby(): by, agg, having, names
-//   • m[column "X"] / m[column 2] / m[column all] — синтаксический сахар.
-//   • NEW: column "X" / column N / column all теперь полноценное выражение
-//     (ColRef) в primary(). column и :, — полные аналоги.
-//   • NEW: print() и println() допускают пустой список аргументов.
-//     Print(args, isLn) — isLn=true для println.
-//   • chart/report: типы графиков (bar, line, pie, hist, scatter, box)
-//     добавлены в BARE_STRING_WORDS.
-//   • chart/report: FLAG_OPTIONS и VALUE_OPTIONS.
-//   • colors [...] — особый случай.
-//   • funcArg() для VALUE_OPTIONS возвращает OptPair{key, value}.
-//   • NEW: vertical / horizontal — как bare-атомы в аргументах функций
-//     (joinarray(a, b, vertical) без кавычек).
+// CHANGED (эта версия):
+//   • all / last теперь принимаются и как IDENT, и как KEYWORD
+//     (в indexBoundary, parseColumnRef, primary, funcArg).
+//   • Остальное без изменений.
 
 const BARE_STRING_WORDS = new Set([
   "before", "after", "inside", "ignore", "rows", "cols", "az", "za", "all",
   "bar", "line", "pie", "hist", "scatter", "box",
 ]);
 
-// Направления склейки: пишутся без кавычек и превращаются в Str.
 const DIRECTION_WORDS = new Set([
   "vertical", "horizontal",
 ]);
@@ -13696,7 +13737,10 @@ class Parser {
     const t = this.peek();
     if (t.kind === "NUMBER") { this.i++; return { type: "ColRef", spec: Num(t.value) }; }
     if (t.kind === "STRING") { this.i++; return { type: "ColRef", spec: Str(t.value) }; }
-    if (t.kind === "KEYWORD" && t.value === "all") { this.i++; return { type: "ColRef", spec: { type: "All" } }; }
+    if ((t.kind === "KEYWORD" || t.kind === "IDENT") && t.value === "all") {
+      this.i++;
+      return { type: "ColRef", spec: { type: "All" } };
+    }
     throw new ScriptArError("UNEXPECTED_TOKEN", { got: `${t.kind}(${t.value})` }, t.line);
   }
 
@@ -13899,7 +13943,7 @@ class Parser {
         String(tok.value).toLowerCase() === "column") {
       const nxt = this.peekAt(1);
       if (nxt.kind === "NUMBER" || nxt.kind === "STRING" ||
-          (nxt.kind === "KEYWORD" && nxt.value === "all")) {
+          ((nxt.kind === "KEYWORD" || nxt.kind === "IDENT") && nxt.value === "all")) {
         return this.parseColumnRef();
       }
     }
@@ -13914,7 +13958,6 @@ class Parser {
       return { type: "Bool", v: tok.value === "true" };
     }
 
-    // vertical / horizontal как bare-атом → Str
     if ((tok.kind === "IDENT" || tok.kind === "KEYWORD") &&
         DIRECTION_WORDS.has(String(tok.value).toLowerCase())) {
       this.i++;
@@ -14089,7 +14132,7 @@ class Parser {
       if (BARE_STRING_WORDS.has(lower)) { this.i++; return Str(lower); }
       if (DIRECTION_WORDS.has(lower)) { this.i++; return Str(lower); }
     }
-    if (tok.kind === "KEYWORD") {
+    if (tok.kind === "KEYWORD" || tok.kind === "IDENT") {
       const lower = String(tok.value).toLowerCase();
       if (lower === "last") {
         this.i++;
@@ -14261,7 +14304,7 @@ class Parser {
         String(this.peek().value).toLowerCase() === "column") {
       const nxt = this.peekAt(1);
       if (nxt.kind === "NUMBER" || nxt.kind === "STRING" ||
-          (nxt.kind === "KEYWORD" && nxt.value === "all")) {
+          ((nxt.kind === "KEYWORD" || nxt.kind === "IDENT") && nxt.value === "all")) {
         return this.parseColumnRef();
       }
     }
@@ -14272,8 +14315,8 @@ class Parser {
       const end = this.expr();
       return Range(null, end);
     }
-    if (this.isKeyword("all")) { this.eat(); return Str("all"); }
-    if (this.isKeyword("last")) { this.eat(); const n = this.eat("NUMBER").value; return LastN(n); }
+    if (this.isIdentOrKeyword("all")) { this.eat(); return Str("all"); }
+    if (this.isIdentOrKeyword("last")) { this.eat(); const n = this.eat("NUMBER").value; return LastN(n); }
     const left = this.expr();
     if (this.peek().kind === "OP" && this.peek().value === ":") {
       this.eat();
@@ -14302,19 +14345,15 @@ class Parser {
       else { const tok = this.peek(); throw new ScriptArError("MATRIX_EXPECTED_SEP", {}, tok.line); }
     }
   }
-}</script>
+}
+</script>
 <script type="text/plain" id="src-js-matrix">// matrix.js — класс матрицы
 //
-// CHANGED:
-//   1) Конструктор Matr защищён от одномерного массива.
-//   2) В throw-сообщениях — _specToString(spec).
-//   3) colIsByName / rowsForSlice / colRangeForSlice —
-//      единое место правила заголовка ArrayVator:
-//        • срез по имени столбца ("Отдел")  → skipHeader = true, start >= 2
-//        • срез по номеру / end / last / Range → skipHeader = false, start = 1
-//        • null / ":" / "all"                → skipHeader = false, start = 1
-//   4) growTo(targetRows, targetCols) — расширение с заполнением null.
-//   5) static binOp(op, a, b) — поэлементная арифметика по "объединению" размеров.
+// ОБНОВЛЕНО:
+//   • _binScalar: арифметика с несовместимыми типами (число + строка,
+//     число * bool и т.п.) возвращает None, а не конкатенирует строки.
+//     Исключение: строка + строка → конкатенация (это осознанное сложение строк).
+//   • Остальное без изменений.
 
 function _specToString(spec) {
   if (spec === undefined) return "undefined";
@@ -14333,7 +14372,26 @@ function _specToString(spec) {
 // None:
 //   + / -   → как 0  (None + 5 = 5,  None - 5 = -5,  5 - None = 5)
 //   * / % ** → None  (None * 5 = None, 5 * None = None)
+//
+// Несовместимые типы (число + строка, число * bool и т.п.) → None.
+// Исключение: строка + строка → конкатенация.
 // ============================================================
+function _isNumScalar(v) { return typeof v === "number" && !Number.isNaN(v); }
+function _isStrScalar(v) { return typeof v === "string"; }
+function _isBoolScalar(v) { return typeof v === "boolean"; }
+
+// true, если хотя бы один аргумент — число, а другой — не число и не None.
+function _arithMismatch(x, y) {
+  const xNum = _isNumScalar(x);
+  const yNum = _isNumScalar(y);
+  if (xNum && yNum) return false;
+  if (!xNum && !yNum) return true;   // оба не числа (например, bool и строка)
+  // один число, другой — не число
+  if (xNum && (_isStrScalar(y) || _isBoolScalar(y))) return true;
+  if (yNum && (_isStrScalar(x) || _isBoolScalar(x))) return true;
+  return false;
+}
+
 function _binScalar(op, x, y) {
   const isNone = (v) => v === null || v === undefined;
 
@@ -14342,30 +14400,38 @@ function _binScalar(op, x, y) {
       if (isNone(x) && isNone(y)) return null;
       if (isNone(x)) return y;
       if (isNone(y)) return x;
+      // строка + строка → конкатенация (осознанно)
+      if (_isStrScalar(x) && _isStrScalar(y)) return x + y;
+      if (_arithMismatch(x, y)) return null;
       return x + y;
 
     case "-":
       if (isNone(x) && isNone(y)) return null;
       if (isNone(x)) return -y;
       if (isNone(y)) return x;
+      if (_arithMismatch(x, y)) return null;
       return x - y;
 
     case "*":
       if (isNone(x) || isNone(y)) return null;
+      if (_arithMismatch(x, y)) return null;
       return x * y;
 
     case "/":
       if (isNone(x) || isNone(y)) return null;
+      if (_arithMismatch(x, y)) return null;
       if (y === 0) return null;
       return x / y;
 
     case "%":
       if (isNone(x) || isNone(y)) return null;
+      if (_arithMismatch(x, y)) return null;
       if (y === 0) return null;
       return x % y;
 
     case "**":
       if (isNone(x) || isNone(y)) return null;
+      if (_arithMismatch(x, y)) return null;
       return x ** y;
 
     case "==":
@@ -14612,7 +14678,8 @@ class Matr {
 
     return null;
   }
-}</script>
+}
+</script>
 <script type="text/plain" id="src-js-cm-mode-scriptar">// cm-mode-scriptar.js — режим подсветки ScriptAr для CodeMirror 5
 //
 // ВАЖНО: файл попадает в export-плеер (scriptar-result.html), где
@@ -14875,13 +14942,12 @@ if (typeof CodeMirror !== "undefined") {
 //
 // CHANGED (эта версия):
 //   • Index с ОДНИМ индексом → умная ошибка AMBIGUOUS_SLICE
-//     с полным списком правильных форм срезов (см. errors.js).
-//   • ExprStmt с вызовом «чистой» функции (filterif/sort/groupby/…)
-//     → умная ошибка RESULT_NOT_ASSIGNED с примером присваивания.
-//   • print() без аргументов теперь печатает "\n" (разделитель блоков).
-//     println() без аргументов — тоже "\n" (как раньше).
-//   • Все ScriptArError получают line (для подсветки в редакторе).
-//   • _indexText() реконструирует текст индекса для сообщения.
+//   • ExprStmt с вызовом «чистой» функции → ошибка RESULT_NOT_ASSIGNED
+//   • print() без аргументов печатает "\n"
+//   • Все ScriptArError получают line
+//   • НОВОЕ: ctx.warn + ctx.currentLine — для statistical.js
+//   • НОВОЕ: скалярный BinOp — несовместимые типы (число + строка и т.п.)
+//     возвращают None, а не конкатенируют. Исключение: строка + строка.
 
 class BreakSignal { constructor() {} }
 const _PRINT_MAX_ROWS = 50;
@@ -14891,22 +14957,16 @@ const _PRINT_MAX_ROWS = 50;
 // Их вызов без присваивания = ошибка RESULT_NOT_ASSIGNED.
 // ============================================================
 const _PURE_FUNCS = new Set([
-  // фильтрация / сортировка / группировка
   "filterif", "sort", "groupby", "groupagg", "deduplicate",
   "pivot", "unpivot",
-  // соединения / добавления
   "vlookup", "впр", "join", "append", "insert", "copy",
   "addcolumn", "addrows",
-  // оконные (возвращают матрицу с +1 столбцом)
   "rownumber", "rank", "denserank", "percentrank", "cumedist",
   "ntile", "lag", "lead", "firstvalue", "lastvalue", "nthvalue",
   "winsum", "winavg", "wincount", "winmin", "winmax",
   "winmedian", "winstdev", "qualify",
-  // матричные операции
   "transpose", "filldown",
-  // условные агрегаты
   "sumif", "avgif", "countif", "minif", "maxif",
-  // аналитика
   "describe", "corr", "covar",
 ]);
 
@@ -14981,7 +15041,6 @@ class Interp {
         await this.assignIndex(s);
         break;
       case "ExprStmt": {
-        // ---- УМНАЯ ПРОВЕРКА: результат чистой функции не присвоен ----
         const e = s.e;
         if (e && e.type === "Call") {
           const fnName = String(e.fn || "").toLowerCase();
@@ -14998,14 +15057,10 @@ class Interp {
         const isLn = !!s.isLn;
         const args = s.args || [];
 
-        // print() — пустая строка-разделитель (с переводом строки)
         if (!isLn && args.length === 0) { this.out("\n"); break; }
-
-        // println() — пустая строка
         if (isLn && args.length === 0) { this.out("\n"); break; }
 
         if (!isLn) {
-          // ---- print(...) — склейка через пробел ----
           const parts = [];
           for (const a of args) {
             const v = await this.eval(a);
@@ -15020,7 +15075,6 @@ class Interp {
           break;
         }
 
-        // ---- println(...) — поэлементно, каждый элемент с новой строки ----
         let first = true;
         for (const a of args) {
           const v = await this.eval(a);
@@ -15057,7 +15111,6 @@ class Interp {
     }
   }
 
-  // Скалярное значение без перевода строки (для print/println).
   _printScalar(v) {
     if (v instanceof Matr) {
       return this.format(v);
@@ -15331,9 +15384,6 @@ class Interp {
     return lines.join("\n");
   }
 
-  // ============================================================
-  // ТЕКСТ ИНДЕКСА (для умной ошибки AMBIGUOUS_SLICE)
-  // ============================================================
   _indexText(indices, name) {
     if (!indices || !indices.length) return "?";
     const one = indices[0];
@@ -15382,7 +15432,6 @@ class Interp {
         const m = this.env[e.name];
         if (!(m instanceof Matr)) throw new ScriptArError("NOT_A_MATRIX", { name: e.name }, this._lineOf(e));
         if (e.indices.length !== 2) {
-          // ---- УМНАЯ ОШИБКА: неоднозначный срез ----
           const idxText = this._indexText(e.indices, e.name);
           throw new ScriptArError("AMBIGUOUS_SLICE", {
             name: e.name,
@@ -15469,14 +15518,43 @@ class Interp {
         const l = await this.eval(e.l, endValue);
         const r = await this.eval(e.r, endValue);
         if (l instanceof Matr || r instanceof Matr) return Matr.binOp(e.op, l, r);
+
         const isNone = (v) => v === null || v === undefined;
+        const isNum = (v) => typeof v === "number" && !Number.isNaN(v);
+        const isStr = (v) => typeof v === "string";
+        const isBool = (v) => typeof v === "boolean";
+
+        const arithMismatch = (a, b) => {
+          if (isNone(a) || isNone(b)) return false;
+          const aN = isNum(a), bN = isNum(b);
+          if (aN && bN) return false;
+          if (!aN && !bN) return true;
+          if (aN && (isStr(b) || isBool(b))) return true;
+          if (bN && (isStr(a) || isBool(a))) return true;
+          return false;
+        };
+
+        const arith = (op) => {
+          if (op === "+" && isStr(l) && isStr(r)) return l + r;
+          if (arithMismatch(l, r)) return null;
+          switch (op) {
+            case "+": return l + r;
+            case "-": return l - r;
+            case "*": return l * r;
+            case "/": return r === 0 ? null : l / r;
+            case "%": return r === 0 ? null : l % r;
+            case "**": return l ** r;
+          }
+          return null;
+        };
+
         switch (e.op) {
-          case "+": if (isNone(l) && isNone(r)) return null; if (isNone(l)) return r; if (isNone(r)) return l; return l + r;
-          case "-": if (isNone(l) && isNone(r)) return null; if (isNone(l)) return -r; if (isNone(r)) return l; return l - r;
-          case "*": if (isNone(l) || isNone(r)) return null; return l * r;
-          case "/": if (isNone(l) || isNone(r)) return null; if (r === 0) return null; return l / r;
-          case "%": if (isNone(l) || isNone(r)) return null; if (r === 0) return null; return l % r;
-          case "**": if (isNone(l) || isNone(r)) return null; return l ** r;
+          case "+": if (isNone(l) && isNone(r)) return null; if (isNone(l)) return r; if (isNone(r)) return l; return arith("+");
+          case "-": if (isNone(l) && isNone(r)) return null; if (isNone(l)) return -r; if (isNone(r)) return l; return arith("-");
+          case "*": if (isNone(l) || isNone(r)) return null; return arith("*");
+          case "/": if (isNone(l) || isNone(r)) return null; return arith("/");
+          case "%": if (isNone(l) || isNone(r)) return null; return arith("%");
+          case "**": if (isNone(l) || isNone(r)) return null; return arith("**");
           case "==": return l === r;
           case "!=": return l !== r;
           case "<": return l < r;
@@ -15562,9 +15640,10 @@ class Interp {
       evalNode: (node) => this.eval(node),
       evalIndexSpec: (node, endVal, m, which) => this.evalIndexSpec(node, endVal, m, which),
       out: this.out,
-      // для диагностики внутри функций
       astNode: e,
       line: this._lineOf(e),
+      currentLine: this._lineOf(e),
+      warn: (msg) => { this.out(msg + "\n"); },
     };
     let args;
     if (entry.opts && entry.opts.rawArgs) args = e.args;
@@ -15574,7 +15653,8 @@ class Interp {
     }
     return await entry.fn(args, ctx);
   }
-}</script>
+}
+</script>
 <script type="text/plain" id="src-js-runtime-files">// js/runtime-files.js — единый список файлов для сборки и экспорта.
 //
 // RUNTIME_FILES  — ядро: нужно И для daxytab-standalone.html (редактор),
@@ -15986,32 +16066,10 @@ function _checkOpenFileSize(file) {
 // ============================================================
 // ПРИМЕР КОДА ПО УМОЛЧАНИЮ (на английском)
 // ============================================================
-const EXAMPLE_CODE = `// WebMiniData is a language for data analytics and table programming, a simple alternative to VBA macros.
-// Write simple code, create an executable file via Export, and your code will work without the language.
-// Example below:
+const EXAMPLE_CODE = ``;
 
-m = ["Name", "Department", "Age";
-     "Anna", "IT", 25;
-     "Bob", "HR", 30;
-     "Sveta", "IT", 35;
-     "Gosha", "HR", 40;
-     "Dasha", "IT", 22]
-
-print(m)
-print("---")
-
-// Keep only those who are in IT
-r = filterif(m[:,2] == "IT") 
-print(r)
-
-print("---")
-
-// Keep only those who are NOT in IT
-r = filterif(m[:,"Department"] != "IT")  
-print(r)`;
-
-const SHEETS_KEY = "scriptar.sheets";
-const ACTIVE_SHEET_KEY = "scriptar.activeSheet";
+const SHEETS_KEY = "scriptar.build.sheets";
+const ACTIVE_SHEET_KEY = "scriptar.build.activeSheet";
 
 let _sheets = [];        // [{ id, title, code }]
 let _activeSheetId = null;
@@ -16151,6 +16209,7 @@ function _defaultSheets(loadExample) {
 }
 
 function _loadSheetsFromStorage(loadExample) {
+  return _defaultSheets(false);
   try {
     const raw = localStorage.getItem(SHEETS_KEY);
     if (!raw) return _defaultSheets(loadExample);
@@ -19777,7 +19836,7 @@ const DEFAULT_SETTINGS = {
   fontSize: 14,
   fontFamily: "Consolas",
   language: "en",
-  loadExample: true,
+  loadExample: false,
 };
 
 function loadSettings() {
@@ -21014,28 +21073,16 @@ const registry = (() => {
 /* ==== js/funcs/_common.js ==== */
 // funcs/_common.js — общие хелперы
 //
-// CHANGED:
-//   1) _resolveColSpec — разворачивает ColRef (m[column "X"] → Str/Num/Range).
-//   2) _analyzeIndexNode / _analyzeIndexNodeAsync используют m.rowsForSlice.
-//   3) _shortValue — короткое представление значения для сообщений.
-//   4) _diagnoseSaveArgs — диагностика ошибок в save*(m, path).
-//   5) _diagnoseSaveShowArgs — диагностика ошибок в save*show(m).
-//   6) _saPickFile — явная проверка navigator.userActivation.
-//   7) _evalSpecNode теперь понимает Var("end") и Var("start") как маркеры
-//      границ диапазона (раньше падал с VAR_NOT_DEFINED). Это чинит
-//      deleteif, sort, groupby, pivot, filterif и все остальные функции,
-//      которые используют _analyzeIndexNode.
-//   8) _rangeBound и _resolveRowIndices — единый разбор срезов для
-//      statistical.js и других модулей, кому нужны 0-based индексы.
+// ОБНОВЛЕНО:
+//   • _applyArith: арифметика с несовместимыми типами (число + строка и т.п.)
+//     возвращает None, а не конкатенирует строки.
+//     Исключение: строка + строка → конкатенация.
+//   • Остальное без изменений.
 
 // ============================================================
 // РАЗБОР СПЕЦИФИКАЦИЙ (Num, Str, Var, Range, LastN)
 // ============================================================
 
-// rowCount — опциональный параметр: если передан, Var("end")
-// превращается в rowCount, а Var("start") — в 1. Это позволяет
-// _evalSpecNode работать с диапазонами вида m[2:end, ...]
-// внутри _analyzeIndexNode, не падая на VAR_NOT_DEFINED.
 function _evalSpecNode(node, env, rowCount) {
   if (node == null) return null;
   switch (node.type) {
@@ -21061,10 +21108,6 @@ function _evalSpecNode(node, env, rowCount) {
 function _resolveColSpec(specNode, env, m) {
   if (!specNode) return null;
 
-  // ============================================================
-  // ColRef — синтаксический сахар m[column "X"] / m[column N] / m[column all]
-  // Разворачиваем в обычный Str / Num / null
-  // ============================================================
   if (specNode.type === "ColRef") {
     const inner = specNode.spec;
     if (!inner) return null;
@@ -21076,7 +21119,7 @@ function _resolveColSpec(specNode, env, m) {
       return inner.v !== undefined ? inner.v : inner.value;
     }
     if (inner.type === "All") {
-      return null;   // весь столбец → как ":"
+      return null;
     }
     return null;
   }
@@ -21105,7 +21148,6 @@ function _resolveColSpec(specNode, env, m) {
     return m.colCount - (specNode.r.v ?? specNode.r.value);
   }
 
-  // Для столбцов тоже передаём m.colCount — на случай Range с end
   return _evalSpecNode(specNode, env, m.colCount);
 }
 
@@ -21113,16 +21155,13 @@ function _resolveColSpec(specNode, env, m) {
 // ЕДИНЫЙ РАЗБОР СРЕЗОВ (0-based индексы, для statistical и др.)
 // ============================================================
 
-// Достаёт число из «границы диапазона».
-// Принимает: число, null/undefined, узел Num, узел Var("end"/"start"),
-// узел LastN. Возвращает число, строку-маркер ("start"/"end") или null.
 function _rangeBound(b, rowCount) {
   if (b === null || b === undefined) return null;
   if (typeof b === "number") return b;
   if (typeof b === "string") return b.toLowerCase();
   if (typeof b === "object") {
     if (b.type === "Num") return Number(b.v);
-    if (b.type === "Var") return String(b.name).toLowerCase(); // "end", "start"
+    if (b.type === "Var") return String(b.name).toLowerCase();
     if (b.type === "LastN") {
       const n = Math.max(0, Number(b.n) || 0);
       return Math.max(1, rowCount - n + 1);
@@ -21133,28 +21172,22 @@ function _rangeBound(b, rowCount) {
   return null;
 }
 
-// Возвращает массив 0-based индексов строк по спецификации.
-// Поддерживает: null/all, Num (1-based), Range (1-based, включительно),
-// LastN (последние N строк).
 function _resolveRowIndices(spec, rowCount) {
   const all = [];
   for (let i = 0; i < rowCount; i++) all.push(i);
 
   if (!spec) return all;
 
-  // --- all ---
   if (spec.type === "All") return all;
   if (spec.type === "Var" && String(spec.name).toLowerCase() === "all") {
     return all;
   }
 
-  // --- одиночное число (1-based) ---
   if (spec.type === "Num") {
     const i = Number(spec.v) - 1;
     return (i >= 0 && i < rowCount) ? [i] : [];
   }
 
-  // --- LastN ---
   if (spec.type === "LastN") {
     const n = Math.max(0, Number(spec.n) || 0);
     const start = Math.max(0, rowCount - n);
@@ -21163,7 +21196,6 @@ function _resolveRowIndices(spec, rowCount) {
     return out;
   }
 
-  // --- Range ---
   if (spec.type === "Range") {
     const startRaw = _rangeBound(spec.start, rowCount);
     const endRaw   = _rangeBound(spec.end,   rowCount);
@@ -21192,11 +21224,9 @@ function _resolveRowIndices(spec, rowCount) {
     return out;
   }
 
-  // Неизвестная спецификация — безопасный fallback
   return all;
 }
 
-// Обёртка: по Index-узлу возвращает 0-based индексы строк.
 function _resolveIndexRowIndices(indexNode, env) {
   if (!indexNode || indexNode.type !== "Index") return null;
   if (!Array.isArray(indexNode.indices) || indexNode.indices.length !== 2) {
@@ -21224,8 +21254,6 @@ function _analyzeIndexNode(indexNode, env) {
     throw new ScriptArError("INDEX_TWO_REQUIRED", { name: indexNode.name }, null);
   }
 
-  // ВАЖНО: передаём m.rowCount, чтобы Var("end") развернулся в число,
-  // а не упал с VAR_NOT_DEFINED.
   const rowSpec = _evalSpecNode(inds[0], env, m.rowCount);
   const colSpec = _resolveColSpec(inds[1], env, m);
 
@@ -21540,34 +21568,50 @@ function _evalValueMatrix(node, env, m, rowStart, rowEnd,
   return null;
 }
 
+// ============================================================
+// АРИФМЕТИКА (скаляр или поэлементно по массиву)
+// Несовместимые типы (число + строка и т.п.) → None.
+// Исключение: строка + строка → конкатенация.
+// ============================================================
 function _applyArith(op, l, r) {
   const arr = Array.isArray(l) ? l : (Array.isArray(r) ? r : null);
 
-  if (!arr) {
-    if (l === null || l === undefined || r === null || r === undefined) return null;
+  const _isNum = (v) => typeof v === "number" && !Number.isNaN(v);
+  const _isStr = (v) => typeof v === "string";
+  const _isBool = (v) => typeof v === "boolean";
+
+  // true, если один — число, другой — не число и не None.
+  const mismatch = (a, b) => {
+    const aN = _isNum(a), bN = _isNum(b);
+    if (aN && bN) return false;
+    if (!aN && !bN) return true;
+    if (aN && (_isStr(b) || _isBool(b))) return true;
+    if (bN && (_isStr(a) || _isBool(a))) return true;
+    return false;
+  };
+
+  const calc = (a, b) => {
+    if (a === null || a === undefined || b === null || b === undefined) return null;
+    if (op === "+" && _isStr(a) && _isStr(b)) return a + b;   // осознанная конкатенация
+    if (mismatch(a, b)) return null;
     switch (op) {
-      case "+": return l + r;
-      case "-": return l - r;
-      case "*": return l * r;
-      case "/": return r === 0 ? null : l / r;
+      case "+": return a + b;
+      case "-": return a - b;
+      case "*": return a * b;
+      case "/": return b === 0 ? null : a / b;
     }
     return null;
+  };
+
+  if (!arr) {
+    return calc(l, r);
   }
 
   const out = [];
   for (let i = 0; i < arr.length; i++) {
     const a = Array.isArray(l) ? l[i] : l;
     const b = Array.isArray(r) ? r[i] : r;
-    if (a === null || a === undefined || b === null || b === undefined) {
-      out.push(null);
-    } else {
-      switch (op) {
-        case "+": out.push(a + b); break;
-        case "-": out.push(a - b); break;
-        case "*": out.push(a * b); break;
-        case "/": out.push(b === 0 ? null : a / b); break;
-      }
-    }
+    out.push(calc(a, b));
   }
   return out;
 }
@@ -21600,9 +21644,6 @@ function _extract_target_deleteif(node, env) {
   return [a.matrix, a.rowStart, a.rowEnd];
 }
 
-// ============================================================
-// Короткое представление значения для сообщений об ошибке
-// ============================================================
 function _shortValue(v) {
   if (v === undefined) return "undefined";
   if (v === null) return "None";
@@ -21624,9 +21665,6 @@ function _shortValue(v) {
   return String(v);
 }
 
-// ============================================================
-// Диагностика ошибок в save*(m, path) — путь ОБЯЗАТЕЛЕН
-// ============================================================
 function _diagnoseSaveArgs(fnName, args, extRe) {
   const a0 = args[0];
   const a1 = args[1];
@@ -21683,9 +21721,6 @@ function _diagnoseSaveArgs(fnName, args, extRe) {
   return null;
 }
 
-// ============================================================
-// Диагностика ошибок в save*show(m) — путь НЕ нужен
-// ============================================================
 function _diagnoseSaveShowArgs(fnName, args) {
   const a0 = args[0];
 
@@ -21706,9 +21741,6 @@ function _diagnoseSaveShowArgs(fnName, args) {
   return null;
 }
 
-// ============================================================
-// Диагностика ошибок в open*(path) — путь ОБЯЗАТЕЛЕН
-// ============================================================
 function _diagnoseOpenArgs(fnName, args, extRe) {
   const a0 = args[0];
 
@@ -21749,9 +21781,6 @@ function _extGuess(extRe) {
   return ".dat";
 }
 
-// ============================================================
-// Универсальный пикер файла
-// ============================================================
 async function _saPickFile(options) {
   const {
     acceptExts = [],
@@ -21760,7 +21789,6 @@ async function _saPickFile(options) {
     cancelCode = "OPEN_CANCELLED",
   } = options || {};
 
-  // --- 1) showOpenFilePicker ---
   if (typeof window.showOpenFilePicker === "function" && window.isSecureContext) {
     try {
       const types = acceptExts.length
@@ -21781,7 +21809,6 @@ async function _saPickFile(options) {
     }
   }
 
-  // --- 2) <input type=file> ---
   if (typeof navigator !== "undefined"
       && navigator.userActivation
       && typeof navigator.userActivation.isActive === "boolean"
@@ -22187,8 +22214,23 @@ registry.register("filterif", async (args, ctx) => {
 //
 // CHANGED:
 //   Использует m.rowsForSlice — единое правило заголовка ArrayVator.
-//     m[:, "Age"] → start = 2 (без заголовка)
-//     m[:, 2]     → start = 1 (заголовок в block, но вынесен в header)
+//     m[:, "Age"] → skipHeader = true  → заголовок выносится в header,
+//                                        сортируются только данные (строки 2..end)
+//     m[:, 2]     → skipHeader = false → заголовок НЕ выносится,
+//                                        сортируются ВСЕ строки (включая первую)
+//
+//   Это соответствует правилу:
+//     • по имени столбца  → заголовок ИСКЛЮЧАЕТСЯ из операций
+//     • по номеру столбца → заголовок ВКЛЮЧАЕТСЯ в операции
+//
+//   Для таблицы БЕЗ заголовка:
+//     • sort(m[:, 2], AZ) — сортирует все строки (включая первую) ✅
+//     • sort(m[:, "Age"]) — не сработает: имени "Age" нет в первой строке
+//
+//   Для таблицы С заголовком:
+//     • sort(m[:, "Age"]) — заголовок сверху, данные отсортированы ✅
+//     • sort(m[:, 2])     — заголовок участвует в сортировке (может встать
+//                           в середину, если по типу не число/строка) ⚠️
 
 async function _resolveSortColumn(indexNode, ctx, m) {
   const ind = indexNode.indices;
@@ -22240,47 +22282,67 @@ registry.register("sort", async (args, ctx) => {
   if (direction !== "az" && direction !== "za")
     throw new ScriptArError("SORT_BAD_DIRECTION", { dir: direction }, null);
 
-  // CHANGED: единое правило заголовка
+  // Единое правило заголовка:
+  //   по имени  → skipHeader = true  → start = 2, заголовок выносится
+  //   по номеру → skipHeader = false → start = 1, заголовок участвует
   const r = m.rowsForSlice(rowSpec, colSpec);
   const start = r.start;
   const end = r.end;
+  const skipHeader = r.skipHeader;
 
-  const header = m.rows[0].slice();
-  const before = [];
-  const block = [];
-  const after = [];
+  let result;
 
-  for (let i = 1; i < m.rowCount; i++) {
-    const rowNum = i + 1;
-    const copy = m.rows[i].slice();
-    if (rowNum < start) before.push(copy);
-    else if (rowNum > end) after.push(copy);
-    else block.push(copy);
+  if (skipHeader) {
+    // ---- ПО ИМЕНИ: заголовок выносится, сортируются данные (строки 2..end) ----
+    const header = m.rows[0].slice();
+
+    // Строки до start (если явный диапазон начинается не с 1) — как есть
+    const before = [];
+    for (let i = 1; i < start - 1; i++) before.push(m.rows[i].slice());
+
+    // Данные для сортировки: строки start..end (1-based) → индексы start-1..end-1
+    const block = [];
+    for (let i = start - 1; i < end; i++) block.push(m.rows[i].slice());
+
+    // Строки после end — как есть
+    const after = [];
+    for (let i = end; i < m.rowCount; i++) after.push(m.rows[i].slice());
+
+    // Сортировка блока данных
+    const keyed = block.map(row => {
+      const v = colIdx < row.length ? row[colIdx] : null;
+      return { key: _sortKey(v), row };
+    });
+    const reverse = (direction === "za");
+    keyed.sort((a, b) => {
+      const cmp = _compareSortKeys(a.key, b.key);
+      return reverse ? -cmp : cmp;
+    });
+
+    result = [header].concat(before);
+    for (const k of keyed) result.push(k.row);
+    for (const row of after) result.push(row);
+  } else {
+    // ---- ПО НОМЕРУ: заголовок участвует, сортируются ВСЕ строки ----
+    // (первая строка — обычная строка данных, сортируется вместе со всеми)
+    const block = m.rows.map(row => row.slice());
+
+    const keyed = block.map(row => {
+      const v = colIdx < row.length ? row[colIdx] : null;
+      return { key: _sortKey(v), row };
+    });
+    const reverse = (direction === "za");
+    keyed.sort((a, b) => {
+      const cmp = _compareSortKeys(a.key, b.key);
+      return reverse ? -cmp : cmp;
+    });
+
+    result = keyed.map(k => k.row);
   }
-
-  // Если start === 1 — в block попал заголовок, выкидываем из сортировки
-  let sortable = block;
-  if (start === 1 && block.length > 0) sortable = block.slice(1);
-
-  const keyed = new Array(sortable.length);
-  for (let i = 0; i < sortable.length; i++) {
-    const row = sortable[i];
-    const v = colIdx < row.length ? row[colIdx] : null;
-    keyed[i] = { key: _sortKey(v), row };
-  }
-
-  const reverse = (direction === "za");
-  keyed.sort((a, b) => {
-    const cmp = _compareSortKeys(a.key, b.key);
-    return reverse ? -cmp : cmp;
-  });
-
-  const result = [header].concat(before);
-  for (let i = 0; i < keyed.length; i++) result.push(keyed[i].row);
-  for (let i = 0; i < after.length; i++) result.push(after[i]);
 
   return new Matr(result);
 }, { rawArgs: true, aliases: ["сорт"] });
+
 
 /* ==== js/funcs/append.js ==== */
 // funcs/append.js — append(m, row) — добавить строку (или несколько строк) в конец матрицы
@@ -23767,14 +23829,58 @@ registry.register("sumproduct", async (args, ctx) => {
 /* ==== js/funcs/statistical.js ==== */
 // funcs/statistical.js — sum, avg, min, max, median, std
 //
-// ВАЖНО: _rangeBound и _resolveRowIndices живут в _common.js.
-// Здесь только агрегаты и их парсер.
+// ОБНОВЛЕНО:
+//   • Агрегаты больше не игнорируют нечисловые значения.
+//     Если в данных встретился текст (или bool/объект) — результат None,
+//     а в консоль выводится предупреждение "попытка вычислить текст с числом".
+//   • null / undefined / "" считаются пустыми ячейками и ИГНОРИРУЮТСЯ.
+//   • _statResolveSlice использует m.rowsForSlice — единое место правила
+//     заголовка: по имени → без заголовка, по номеру → с заголовком.
+//   • "all" в rowSpec / colSpec разворачивается в null (как в interp.js).
+//   • ctx передаётся в агрегаты для доступа к log/currentLine.
 
-// ============================================================
-// ХЕЛПЕРЫ
-// ============================================================
 function _statIsNumber(v) {
   return typeof v === "number" && !Number.isNaN(v);
+}
+
+function _statIsEmpty(v) {
+  return v === null || v === undefined || v === "";
+}
+
+function _statIsGarbage(v) {
+  if (_statIsEmpty(v)) return false;
+  if (typeof v === "number") return Number.isNaN(v);
+  return true;
+}
+
+function _statCollectOrFail(values) {
+  const nums = [];
+  for (const v of values) {
+    if (_statIsEmpty(v)) continue;
+    if (_statIsNumber(v)) { nums.push(v); continue; }
+    return { ok: false, bad: v };
+  }
+  return { ok: true, nums };
+}
+
+function _statWarnTypeMismatch(fnName, badValue, ctx) {
+  const preview = (typeof _shortValue === "function")
+    ? _shortValue(badValue)
+    : String(badValue);
+
+  const line = (ctx && (ctx.currentLine ?? ctx.line)) || null;
+  const msg =
+    `[WebMiniData] ${fnName}: попытка вычислить текст с числом. ` +
+    `В данных встретилось нечисловое значение: ${preview}. ` +
+    `Результат = None.` +
+    (line ? ` (строка ${line})` : "");
+
+  if (typeof console !== "undefined" && console.warn) {
+    console.warn(msg);
+  }
+  if (ctx && typeof ctx.warn === "function") {
+    try { ctx.warn(msg); } catch (e) {}
+  }
 }
 
 function _statResolveSlice(indexNode, env, errorCode) {
@@ -23790,22 +23896,27 @@ function _statResolveSlice(indexNode, env, errorCode) {
     throw new ScriptArError("NOT_A_MATRIX", { name: indexNode.name }, null);
   }
 
-  const colSpec = _resolveColSpec(indexNode.indices[1], env, m);
+  let colSpec = _resolveColSpec(indexNode.indices[1], env, m);
+  if (typeof colSpec === "string" && colSpec.toLowerCase() === "all") colSpec = null;
 
   let colIdx;
   try { colIdx = m.colIndex(colSpec); }
   catch (e) { throw new ScriptArError(errorCode, { got: String(colSpec) }, null); }
 
-  const rowSpec = indexNode.indices[0];
-  const rowIndices = _resolveRowIndices(rowSpec, m.rowCount);
+  // ВАЖНО: используем m.rowsForSlice — единое место правила заголовка.
+  // "all" разворачиваем в null, как это делает interp.js.
+  let rowSpec = _evalSpecNode(indexNode.indices[0], env, m.rowCount);
+  if (typeof rowSpec === "string" && rowSpec.toLowerCase() === "all") rowSpec = null;
+
+  const r = m.rowsForSlice(rowSpec, colSpec);
 
   const values = [];
-  for (const i of rowIndices) {
-    const row = m.rows[i];
+  for (let i = r.start; i <= r.end; i++) {
+    const row = m.rows[i - 1];
     values.push(row && colIdx < row.length ? row[colIdx] : null);
   }
 
-  return { values, colIdx, matrix: m };
+  return { values, colIdx, matrix: m, skipHeader: r.skipHeader };
 }
 
 function _statCollectNumbers(value) {
@@ -23843,49 +23954,55 @@ function _statCollectNumbers(value) {
 // ============================================================
 // АГРЕГАТЫ
 // ============================================================
-function _statSum(values) {
+function _statSum(values, ctx) {
+  const r = _statCollectOrFail(values);
+  if (!r.ok) { _statWarnTypeMismatch("sum", r.bad, ctx); return null; }
   let s = 0;
-  for (const v of values) if (_statIsNumber(v)) s += v;
+  for (const v of r.nums) s += v;
   return s;
 }
 
-function _statAvg(values) {
-  let s = 0, n = 0;
-  for (const v of values) if (_statIsNumber(v)) { s += v; n++; }
-  return n > 0 ? s / n : null;
+function _statAvg(values, ctx) {
+  const r = _statCollectOrFail(values);
+  if (!r.ok) { _statWarnTypeMismatch("avg", r.bad, ctx); return null; }
+  if (r.nums.length === 0) return null;
+  let s = 0;
+  for (const v of r.nums) s += v;
+  return s / r.nums.length;
 }
 
-function _statMin(values) {
-  let m = null;
-  for (const v of values) {
-    if (!_statIsNumber(v)) continue;
-    if (m === null || v < m) m = v;
-  }
+function _statMin(values, ctx) {
+  const r = _statCollectOrFail(values);
+  if (!r.ok) { _statWarnTypeMismatch("min", r.bad, ctx); return null; }
+  if (r.nums.length === 0) return null;
+  let m = r.nums[0];
+  for (const v of r.nums) if (v < m) m = v;
   return m;
 }
 
-function _statMax(values) {
-  let m = null;
-  for (const v of values) {
-    if (!_statIsNumber(v)) continue;
-    if (m === null || v > m) m = v;
-  }
+function _statMax(values, ctx) {
+  const r = _statCollectOrFail(values);
+  if (!r.ok) { _statWarnTypeMismatch("max", r.bad, ctx); return null; }
+  if (r.nums.length === 0) return null;
+  let m = r.nums[0];
+  for (const v of r.nums) if (v > m) m = v;
   return m;
 }
 
-function _statMedian(values) {
-  const nums = [];
-  for (const v of values) if (_statIsNumber(v)) nums.push(v);
-  if (nums.length === 0) return null;
-  nums.sort((a, b) => a - b);
+function _statMedian(values, ctx) {
+  const r = _statCollectOrFail(values);
+  if (!r.ok) { _statWarnTypeMismatch("median", r.bad, ctx); return null; }
+  const nums = r.nums.slice().sort((a, b) => a - b);
   const n = nums.length;
+  if (n === 0) return null;
   if (n % 2 === 1) return nums[(n - 1) / 2];
   return (nums[n / 2 - 1] + nums[n / 2]) / 2;
 }
 
-function _statStd(values) {
-  const nums = [];
-  for (const v of values) if (_statIsNumber(v)) nums.push(v);
+function _statStd(values, ctx) {
+  const r = _statCollectOrFail(values);
+  if (!r.ok) { _statWarnTypeMismatch("std", r.bad, ctx); return null; }
+  const nums = r.nums;
   if (nums.length === 0) return null;
   let s = 0;
   for (const v of nums) s += v;
@@ -23920,13 +24037,13 @@ async function _parseStat(args, ctx, aggName, funcName) {
     }
     const val = await ctx.evalNode(firstArg);
     const nums = _statCollectNumbers(val);
-    return _STAT_FUNCS[aggName](nums);
+    return _STAT_FUNCS[aggName](nums, ctx);
   }
 
   const info = _statResolveSlice(firstArg, ctx.env, "STAT_BAD_DATA");
 
   if (args.length === 1) {
-    return _STAT_FUNCS[aggName](info.values);
+    return _STAT_FUNCS[aggName](info.values, ctx);
   }
 
   const byNode = args[1];
@@ -23961,7 +24078,7 @@ async function _parseStat(args, ctx, aggName, funcName) {
   const aggFn = _STAT_FUNCS[aggName];
   const groupResult = new Map();
   for (const [key, vals] of groups) {
-    groupResult.set(key, aggFn(vals));
+    groupResult.set(key, aggFn(vals, ctx));
   }
 
   const out = rowKeys.map(k => groupResult.get(k));
@@ -30100,33 +30217,16 @@ const Break = () => ({ type: "Break" });
 /* ==== js/parser.js ==== */
 // parser.js — рекурсивный спуск
 //
-// CHANGED:
-//   • оператор '^' и '**' → BinOp("**")
-//   • BARE_STRING_WORDS без "none"
-//   • true/false → { type: "Bool", v }
-//   • funcArg(): order, %, coef, only, approx, percent, skip
-//   • primary(): case(...) и join(...) — через parseCase() / parseJoin()
-//   • parseJoin(): on, how, suffixes
-//   • parseGroupby(): by, agg, having, names
-//   • m[column "X"] / m[column 2] / m[column all] — синтаксический сахар.
-//   • NEW: column "X" / column N / column all теперь полноценное выражение
-//     (ColRef) в primary(). column и :, — полные аналоги.
-//   • NEW: print() и println() допускают пустой список аргументов.
-//     Print(args, isLn) — isLn=true для println.
-//   • chart/report: типы графиков (bar, line, pie, hist, scatter, box)
-//     добавлены в BARE_STRING_WORDS.
-//   • chart/report: FLAG_OPTIONS и VALUE_OPTIONS.
-//   • colors [...] — особый случай.
-//   • funcArg() для VALUE_OPTIONS возвращает OptPair{key, value}.
-//   • NEW: vertical / horizontal — как bare-атомы в аргументах функций
-//     (joinarray(a, b, vertical) без кавычек).
+// CHANGED (эта версия):
+//   • all / last теперь принимаются и как IDENT, и как KEYWORD
+//     (в indexBoundary, parseColumnRef, primary, funcArg).
+//   • Остальное без изменений.
 
 const BARE_STRING_WORDS = new Set([
   "before", "after", "inside", "ignore", "rows", "cols", "az", "za", "all",
   "bar", "line", "pie", "hist", "scatter", "box",
 ]);
 
-// Направления склейки: пишутся без кавычек и превращаются в Str.
 const DIRECTION_WORDS = new Set([
   "vertical", "horizontal",
 ]);
@@ -30182,7 +30282,10 @@ class Parser {
     const t = this.peek();
     if (t.kind === "NUMBER") { this.i++; return { type: "ColRef", spec: Num(t.value) }; }
     if (t.kind === "STRING") { this.i++; return { type: "ColRef", spec: Str(t.value) }; }
-    if (t.kind === "KEYWORD" && t.value === "all") { this.i++; return { type: "ColRef", spec: { type: "All" } }; }
+    if ((t.kind === "KEYWORD" || t.kind === "IDENT") && t.value === "all") {
+      this.i++;
+      return { type: "ColRef", spec: { type: "All" } };
+    }
     throw new ScriptArError("UNEXPECTED_TOKEN", { got: `${t.kind}(${t.value})` }, t.line);
   }
 
@@ -30385,7 +30488,7 @@ class Parser {
         String(tok.value).toLowerCase() === "column") {
       const nxt = this.peekAt(1);
       if (nxt.kind === "NUMBER" || nxt.kind === "STRING" ||
-          (nxt.kind === "KEYWORD" && nxt.value === "all")) {
+          ((nxt.kind === "KEYWORD" || nxt.kind === "IDENT") && nxt.value === "all")) {
         return this.parseColumnRef();
       }
     }
@@ -30400,7 +30503,6 @@ class Parser {
       return { type: "Bool", v: tok.value === "true" };
     }
 
-    // vertical / horizontal как bare-атом → Str
     if ((tok.kind === "IDENT" || tok.kind === "KEYWORD") &&
         DIRECTION_WORDS.has(String(tok.value).toLowerCase())) {
       this.i++;
@@ -30575,7 +30677,7 @@ class Parser {
       if (BARE_STRING_WORDS.has(lower)) { this.i++; return Str(lower); }
       if (DIRECTION_WORDS.has(lower)) { this.i++; return Str(lower); }
     }
-    if (tok.kind === "KEYWORD") {
+    if (tok.kind === "KEYWORD" || tok.kind === "IDENT") {
       const lower = String(tok.value).toLowerCase();
       if (lower === "last") {
         this.i++;
@@ -30747,7 +30849,7 @@ class Parser {
         String(this.peek().value).toLowerCase() === "column") {
       const nxt = this.peekAt(1);
       if (nxt.kind === "NUMBER" || nxt.kind === "STRING" ||
-          (nxt.kind === "KEYWORD" && nxt.value === "all")) {
+          ((nxt.kind === "KEYWORD" || nxt.kind === "IDENT") && nxt.value === "all")) {
         return this.parseColumnRef();
       }
     }
@@ -30758,8 +30860,8 @@ class Parser {
       const end = this.expr();
       return Range(null, end);
     }
-    if (this.isKeyword("all")) { this.eat(); return Str("all"); }
-    if (this.isKeyword("last")) { this.eat(); const n = this.eat("NUMBER").value; return LastN(n); }
+    if (this.isIdentOrKeyword("all")) { this.eat(); return Str("all"); }
+    if (this.isIdentOrKeyword("last")) { this.eat(); const n = this.eat("NUMBER").value; return LastN(n); }
     const left = this.expr();
     if (this.peek().kind === "OP" && this.peek().value === ":") {
       this.eat();
@@ -30790,19 +30892,15 @@ class Parser {
   }
 }
 
+
 /* ==== js/matrix.js ==== */
 // matrix.js — класс матрицы
 //
-// CHANGED:
-//   1) Конструктор Matr защищён от одномерного массива.
-//   2) В throw-сообщениях — _specToString(spec).
-//   3) colIsByName / rowsForSlice / colRangeForSlice —
-//      единое место правила заголовка ArrayVator:
-//        • срез по имени столбца ("Отдел")  → skipHeader = true, start >= 2
-//        • срез по номеру / end / last / Range → skipHeader = false, start = 1
-//        • null / ":" / "all"                → skipHeader = false, start = 1
-//   4) growTo(targetRows, targetCols) — расширение с заполнением null.
-//   5) static binOp(op, a, b) — поэлементная арифметика по "объединению" размеров.
+// ОБНОВЛЕНО:
+//   • _binScalar: арифметика с несовместимыми типами (число + строка,
+//     число * bool и т.п.) возвращает None, а не конкатенирует строки.
+//     Исключение: строка + строка → конкатенация (это осознанное сложение строк).
+//   • Остальное без изменений.
 
 function _specToString(spec) {
   if (spec === undefined) return "undefined";
@@ -30821,7 +30919,26 @@ function _specToString(spec) {
 // None:
 //   + / -   → как 0  (None + 5 = 5,  None - 5 = -5,  5 - None = 5)
 //   * / % ** → None  (None * 5 = None, 5 * None = None)
+//
+// Несовместимые типы (число + строка, число * bool и т.п.) → None.
+// Исключение: строка + строка → конкатенация.
 // ============================================================
+function _isNumScalar(v) { return typeof v === "number" && !Number.isNaN(v); }
+function _isStrScalar(v) { return typeof v === "string"; }
+function _isBoolScalar(v) { return typeof v === "boolean"; }
+
+// true, если хотя бы один аргумент — число, а другой — не число и не None.
+function _arithMismatch(x, y) {
+  const xNum = _isNumScalar(x);
+  const yNum = _isNumScalar(y);
+  if (xNum && yNum) return false;
+  if (!xNum && !yNum) return true;   // оба не числа (например, bool и строка)
+  // один число, другой — не число
+  if (xNum && (_isStrScalar(y) || _isBoolScalar(y))) return true;
+  if (yNum && (_isStrScalar(x) || _isBoolScalar(x))) return true;
+  return false;
+}
+
 function _binScalar(op, x, y) {
   const isNone = (v) => v === null || v === undefined;
 
@@ -30830,30 +30947,38 @@ function _binScalar(op, x, y) {
       if (isNone(x) && isNone(y)) return null;
       if (isNone(x)) return y;
       if (isNone(y)) return x;
+      // строка + строка → конкатенация (осознанно)
+      if (_isStrScalar(x) && _isStrScalar(y)) return x + y;
+      if (_arithMismatch(x, y)) return null;
       return x + y;
 
     case "-":
       if (isNone(x) && isNone(y)) return null;
       if (isNone(x)) return -y;
       if (isNone(y)) return x;
+      if (_arithMismatch(x, y)) return null;
       return x - y;
 
     case "*":
       if (isNone(x) || isNone(y)) return null;
+      if (_arithMismatch(x, y)) return null;
       return x * y;
 
     case "/":
       if (isNone(x) || isNone(y)) return null;
+      if (_arithMismatch(x, y)) return null;
       if (y === 0) return null;
       return x / y;
 
     case "%":
       if (isNone(x) || isNone(y)) return null;
+      if (_arithMismatch(x, y)) return null;
       if (y === 0) return null;
       return x % y;
 
     case "**":
       if (isNone(x) || isNone(y)) return null;
+      if (_arithMismatch(x, y)) return null;
       return x ** y;
 
     case "==":
@@ -31101,6 +31226,7 @@ class Matr {
     return null;
   }
 }
+
 
 /* ==== js/cm-mode-scriptar.js ==== */
 // cm-mode-scriptar.js — режим подсветки ScriptAr для CodeMirror 5
@@ -31369,13 +31495,12 @@ if (typeof CodeMirror !== "undefined") {
 //
 // CHANGED (эта версия):
 //   • Index с ОДНИМ индексом → умная ошибка AMBIGUOUS_SLICE
-//     с полным списком правильных форм срезов (см. errors.js).
-//   • ExprStmt с вызовом «чистой» функции (filterif/sort/groupby/…)
-//     → умная ошибка RESULT_NOT_ASSIGNED с примером присваивания.
-//   • print() без аргументов теперь печатает "\n" (разделитель блоков).
-//     println() без аргументов — тоже "\n" (как раньше).
-//   • Все ScriptArError получают line (для подсветки в редакторе).
-//   • _indexText() реконструирует текст индекса для сообщения.
+//   • ExprStmt с вызовом «чистой» функции → ошибка RESULT_NOT_ASSIGNED
+//   • print() без аргументов печатает "\n"
+//   • Все ScriptArError получают line
+//   • НОВОЕ: ctx.warn + ctx.currentLine — для statistical.js
+//   • НОВОЕ: скалярный BinOp — несовместимые типы (число + строка и т.п.)
+//     возвращают None, а не конкатенируют. Исключение: строка + строка.
 
 class BreakSignal { constructor() {} }
 const _PRINT_MAX_ROWS = 50;
@@ -31385,22 +31510,16 @@ const _PRINT_MAX_ROWS = 50;
 // Их вызов без присваивания = ошибка RESULT_NOT_ASSIGNED.
 // ============================================================
 const _PURE_FUNCS = new Set([
-  // фильтрация / сортировка / группировка
   "filterif", "sort", "groupby", "groupagg", "deduplicate",
   "pivot", "unpivot",
-  // соединения / добавления
   "vlookup", "впр", "join", "append", "insert", "copy",
   "addcolumn", "addrows",
-  // оконные (возвращают матрицу с +1 столбцом)
   "rownumber", "rank", "denserank", "percentrank", "cumedist",
   "ntile", "lag", "lead", "firstvalue", "lastvalue", "nthvalue",
   "winsum", "winavg", "wincount", "winmin", "winmax",
   "winmedian", "winstdev", "qualify",
-  // матричные операции
   "transpose", "filldown",
-  // условные агрегаты
   "sumif", "avgif", "countif", "minif", "maxif",
-  // аналитика
   "describe", "corr", "covar",
 ]);
 
@@ -31475,7 +31594,6 @@ class Interp {
         await this.assignIndex(s);
         break;
       case "ExprStmt": {
-        // ---- УМНАЯ ПРОВЕРКА: результат чистой функции не присвоен ----
         const e = s.e;
         if (e && e.type === "Call") {
           const fnName = String(e.fn || "").toLowerCase();
@@ -31492,14 +31610,10 @@ class Interp {
         const isLn = !!s.isLn;
         const args = s.args || [];
 
-        // print() — пустая строка-разделитель (с переводом строки)
         if (!isLn && args.length === 0) { this.out("\n"); break; }
-
-        // println() — пустая строка
         if (isLn && args.length === 0) { this.out("\n"); break; }
 
         if (!isLn) {
-          // ---- print(...) — склейка через пробел ----
           const parts = [];
           for (const a of args) {
             const v = await this.eval(a);
@@ -31514,7 +31628,6 @@ class Interp {
           break;
         }
 
-        // ---- println(...) — поэлементно, каждый элемент с новой строки ----
         let first = true;
         for (const a of args) {
           const v = await this.eval(a);
@@ -31551,7 +31664,6 @@ class Interp {
     }
   }
 
-  // Скалярное значение без перевода строки (для print/println).
   _printScalar(v) {
     if (v instanceof Matr) {
       return this.format(v);
@@ -31825,9 +31937,6 @@ class Interp {
     return lines.join("\n");
   }
 
-  // ============================================================
-  // ТЕКСТ ИНДЕКСА (для умной ошибки AMBIGUOUS_SLICE)
-  // ============================================================
   _indexText(indices, name) {
     if (!indices || !indices.length) return "?";
     const one = indices[0];
@@ -31876,7 +31985,6 @@ class Interp {
         const m = this.env[e.name];
         if (!(m instanceof Matr)) throw new ScriptArError("NOT_A_MATRIX", { name: e.name }, this._lineOf(e));
         if (e.indices.length !== 2) {
-          // ---- УМНАЯ ОШИБКА: неоднозначный срез ----
           const idxText = this._indexText(e.indices, e.name);
           throw new ScriptArError("AMBIGUOUS_SLICE", {
             name: e.name,
@@ -31963,14 +32071,43 @@ class Interp {
         const l = await this.eval(e.l, endValue);
         const r = await this.eval(e.r, endValue);
         if (l instanceof Matr || r instanceof Matr) return Matr.binOp(e.op, l, r);
+
         const isNone = (v) => v === null || v === undefined;
+        const isNum = (v) => typeof v === "number" && !Number.isNaN(v);
+        const isStr = (v) => typeof v === "string";
+        const isBool = (v) => typeof v === "boolean";
+
+        const arithMismatch = (a, b) => {
+          if (isNone(a) || isNone(b)) return false;
+          const aN = isNum(a), bN = isNum(b);
+          if (aN && bN) return false;
+          if (!aN && !bN) return true;
+          if (aN && (isStr(b) || isBool(b))) return true;
+          if (bN && (isStr(a) || isBool(a))) return true;
+          return false;
+        };
+
+        const arith = (op) => {
+          if (op === "+" && isStr(l) && isStr(r)) return l + r;
+          if (arithMismatch(l, r)) return null;
+          switch (op) {
+            case "+": return l + r;
+            case "-": return l - r;
+            case "*": return l * r;
+            case "/": return r === 0 ? null : l / r;
+            case "%": return r === 0 ? null : l % r;
+            case "**": return l ** r;
+          }
+          return null;
+        };
+
         switch (e.op) {
-          case "+": if (isNone(l) && isNone(r)) return null; if (isNone(l)) return r; if (isNone(r)) return l; return l + r;
-          case "-": if (isNone(l) && isNone(r)) return null; if (isNone(l)) return -r; if (isNone(r)) return l; return l - r;
-          case "*": if (isNone(l) || isNone(r)) return null; return l * r;
-          case "/": if (isNone(l) || isNone(r)) return null; if (r === 0) return null; return l / r;
-          case "%": if (isNone(l) || isNone(r)) return null; if (r === 0) return null; return l % r;
-          case "**": if (isNone(l) || isNone(r)) return null; return l ** r;
+          case "+": if (isNone(l) && isNone(r)) return null; if (isNone(l)) return r; if (isNone(r)) return l; return arith("+");
+          case "-": if (isNone(l) && isNone(r)) return null; if (isNone(l)) return -r; if (isNone(r)) return l; return arith("-");
+          case "*": if (isNone(l) || isNone(r)) return null; return arith("*");
+          case "/": if (isNone(l) || isNone(r)) return null; return arith("/");
+          case "%": if (isNone(l) || isNone(r)) return null; return arith("%");
+          case "**": if (isNone(l) || isNone(r)) return null; return arith("**");
           case "==": return l === r;
           case "!=": return l !== r;
           case "<": return l < r;
@@ -32056,9 +32193,10 @@ class Interp {
       evalNode: (node) => this.eval(node),
       evalIndexSpec: (node, endVal, m, which) => this.evalIndexSpec(node, endVal, m, which),
       out: this.out,
-      // для диагностики внутри функций
       astNode: e,
       line: this._lineOf(e),
+      currentLine: this._lineOf(e),
+      warn: (msg) => { this.out(msg + "\n"); },
     };
     let args;
     if (entry.opts && entry.opts.rawArgs) args = e.args;
@@ -32069,6 +32207,7 @@ class Interp {
     return await entry.fn(args, ctx);
   }
 }
+
 
 /* ==== js/runtime-files.js ==== */
 // js/runtime-files.js — единый список файлов для сборки и экспорта.
@@ -32486,32 +32625,10 @@ function _checkOpenFileSize(file) {
 // ============================================================
 // ПРИМЕР КОДА ПО УМОЛЧАНИЮ (на английском)
 // ============================================================
-const EXAMPLE_CODE = `// WebMiniData is a language for data analytics and table programming, a simple alternative to VBA macros.
-// Write simple code, create an executable file via Export, and your code will work without the language.
-// Example below:
+const EXAMPLE_CODE = ``;
 
-m = ["Name", "Department", "Age";
-     "Anna", "IT", 25;
-     "Bob", "HR", 30;
-     "Sveta", "IT", 35;
-     "Gosha", "HR", 40;
-     "Dasha", "IT", 22]
-
-print(m)
-print("---")
-
-// Keep only those who are in IT
-r = filterif(m[:,2] == "IT") 
-print(r)
-
-print("---")
-
-// Keep only those who are NOT in IT
-r = filterif(m[:,"Department"] != "IT")  
-print(r)`;
-
-const SHEETS_KEY = "scriptar.sheets";
-const ACTIVE_SHEET_KEY = "scriptar.activeSheet";
+const SHEETS_KEY = "scriptar.build.sheets";
+const ACTIVE_SHEET_KEY = "scriptar.build.activeSheet";
 
 let _sheets = [];        // [{ id, title, code }]
 let _activeSheetId = null;
@@ -32651,6 +32768,7 @@ function _defaultSheets(loadExample) {
 }
 
 function _loadSheetsFromStorage(loadExample) {
+  return _defaultSheets(false);
   try {
     const raw = localStorage.getItem(SHEETS_KEY);
     if (!raw) return _defaultSheets(loadExample);
