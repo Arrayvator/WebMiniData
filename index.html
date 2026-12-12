@@ -3381,7 +3381,7 @@ const DEFAULT_SETTINGS = {
   fontSize: 14,
   fontFamily: "Consolas",
   language: "en",
-  loadExample: false,
+  loadExample: true,
 };
 
 function loadSettings() {
@@ -16066,10 +16066,32 @@ function _checkOpenFileSize(file) {
 // ============================================================
 // ПРИМЕР КОДА ПО УМОЛЧАНИЮ (на английском)
 // ============================================================
-const EXAMPLE_CODE = ``;
+const EXAMPLE_CODE = `// WebMiniData is a language for data analytics and table programming, a simple alternative to VBA macros.
+// Write simple code, create an executable file via Export, and your code will work without the language.
+// Example below:
 
-const SHEETS_KEY = "scriptar.build.sheets";
-const ACTIVE_SHEET_KEY = "scriptar.build.activeSheet";
+m = ["Name", "Department", "Age";
+     "Anna", "IT", 25;
+     "Bob", "HR", 30;
+     "Sveta", "IT", 35;
+     "Gosha", "HR", 40;
+     "Dasha", "IT", 22]
+
+print(m)
+print("---")
+
+// Keep only those who are in IT
+r = filterif(m[:,2] == "IT") 
+print(r)
+
+print("---")
+
+// Keep only those who are NOT in IT
+r = filterif(m[:,"Department"] != "IT")  
+print(r)`;
+
+const SHEETS_KEY = "scriptar.sheets";
+const ACTIVE_SHEET_KEY = "scriptar.activeSheet";
 
 let _sheets = [];        // [{ id, title, code }]
 let _activeSheetId = null;
@@ -16209,7 +16231,6 @@ function _defaultSheets(loadExample) {
 }
 
 function _loadSheetsFromStorage(loadExample) {
-  return _defaultSheets(false);
   try {
     const raw = localStorage.getItem(SHEETS_KEY);
     if (!raw) return _defaultSheets(loadExample);
@@ -19836,7 +19857,7 @@ const DEFAULT_SETTINGS = {
   fontSize: 14,
   fontFamily: "Consolas",
   language: "en",
-  loadExample: false,
+  loadExample: true,
 };
 
 function loadSettings() {
@@ -32625,10 +32646,32 @@ function _checkOpenFileSize(file) {
 // ============================================================
 // ПРИМЕР КОДА ПО УМОЛЧАНИЮ (на английском)
 // ============================================================
-const EXAMPLE_CODE = ``;
+const EXAMPLE_CODE = `// WebMiniData is a language for data analytics and table programming, a simple alternative to VBA macros.
+// Write simple code, create an executable file via Export, and your code will work without the language.
+// Example below:
 
-const SHEETS_KEY = "scriptar.build.sheets";
-const ACTIVE_SHEET_KEY = "scriptar.build.activeSheet";
+m = ["Name", "Department", "Age";
+     "Anna", "IT", 25;
+     "Bob", "HR", 30;
+     "Sveta", "IT", 35;
+     "Gosha", "HR", 40;
+     "Dasha", "IT", 22]
+
+print(m)
+print("---")
+
+// Keep only those who are in IT
+r = filterif(m[:,2] == "IT") 
+print(r)
+
+print("---")
+
+// Keep only those who are NOT in IT
+r = filterif(m[:,"Department"] != "IT")  
+print(r)`;
+
+const SHEETS_KEY = "scriptar.sheets";
+const ACTIVE_SHEET_KEY = "scriptar.activeSheet";
 
 let _sheets = [];        // [{ id, title, code }]
 let _activeSheetId = null;
@@ -32768,7 +32811,6 @@ function _defaultSheets(loadExample) {
 }
 
 function _loadSheetsFromStorage(loadExample) {
-  return _defaultSheets(false);
   try {
     const raw = localStorage.getItem(SHEETS_KEY);
     if (!raw) return _defaultSheets(loadExample);
