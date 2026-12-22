@@ -88,6 +88,85 @@
   }
   .search input:focus { border-color: var(--accent); }
 
+  /* ====== ВВЕДЕНИЕ ====== */
+  #intro-section {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin: 0 0 22px;
+    font-size: 14px;
+  }
+  #intro-section h2 {
+    font-size: 16px;
+    color: #fff;
+    margin: 0 0 8px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  #intro-section h3 {
+    font-size: 13px;
+    color: var(--accent);
+    margin: 14px 0 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  #intro-section p { margin: 6px 0; color: #ccc; }
+  #intro-section table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0;
+    font-size: 13px;
+  }
+  #intro-section th, #intro-section td {
+    text-align: left;
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  #intro-section th { color: #d5f5d5; background: var(--bg); }
+  #intro-section td b { color: #fff; }
+  #intro-section code {
+    background: #151515;
+    color: #b5e8b5;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 12.5px;
+  }
+  #intro-section pre {
+    background: #151515;
+    color: #b5e8b5;
+    padding: 10px 12px;
+    border-radius: 5px;
+    overflow-x: auto;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.5;
+    border: 1px solid var(--border);
+    margin: 8px 0;
+  }
+  #intro-section .kbd {
+    display: inline-block;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 0 6px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 12px;
+  }
+  #intro-section .warn {
+    background: #2a2519;
+    border-left: 3px solid #f0c674;
+    padding: 6px 10px;
+    border-radius: 3px;
+    font-size: 13px;
+    margin: 8px 0;
+    color: #e8d9a8;
+  }
+
   .group { margin: 20px 0 10px; }
   .group h2 {
     font-size: 12px; margin: 0 0 6px;
@@ -140,6 +219,71 @@
          autocomplete="off" spellcheck="false">
 </div>
 
+<!-- ====== ВВЕДЕНИЕ (статический блок, не зависит от help-index.js) ====== -->
+<section id="intro-section">
+  <h2 data-i18n="intro_title">Что такое WebMiniData</h2>
+  <p data-i18n="intro_p1">
+    Скриптовый язык для автоматизации таблиц и аналитики данных. Работает прямо в браузере.
+    Поддерживает форматы Excel, CSV, TXT, SQLite и Parquet.
+  </p>
+  <p data-i18n="intro_p2">
+    Простая альтернатива макросам VBA. Вы пишете короткий код, который обрабатывает таблицу,
+    а затем можете экспортировать его в автономный HTML-файл — он работает без редактора и без интернета.
+  </p>
+
+  <div class="warn" data-i18n="intro_cache">
+    Если вы скачали свежую версию и видите странное поведение — обновите кэш страницы клавишей F5.
+  </div>
+
+  <h3 data-i18n="intro_quick">Быстрый старт</h3>
+  <ol style="margin:6px 0; padding-left:22px; color:#ccc; font-size:13px;">
+    <li data-i18n="intro_step1">Введите код в редакторе.</li>
+    <li data-i18n="intro_step2">Нажмите «▶ Выполнить».</li>
+    <li data-i18n="intro_step3">Результат появится в консоли справа.</li>
+    <li data-i18n="intro_step4">Сохраните скрипт кнопкой «💾 Сохранить» (расширение .wmdata).</li>
+    <li data-i18n="intro_step5">Чтобы получить автономный файл — нажмите «⬇ Экспорт HTML».</li>
+  </ol>
+
+  <pre><code>m = ["Имя", "Отдел", "Возраст";
+     "Аня", "IT", 25;
+     "Боб", "HR", 30;
+     "Света", "IT", 35]
+
+print(m)
+r = filterif(m[:, "Отдел"] == "IT")
+print(r)</code></pre>
+
+  <h3 data-i18n="intro_buttons">Кнопки интерфейса</h3>
+  <table>
+    <thead>
+      <tr>
+        <th data-i18n="intro_th_button">Кнопка</th>
+        <th data-i18n="intro_th_action">Что делает</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><b>▶ Выполнить</b></td><td data-i18n="btn_run_desc">Выполнить код в редакторе.</td></tr>
+      <tr><td><b>Правка ▾</b></td><td data-i18n="btn_edit_desc">Отменить, повторить, найти, заменить, перейти к строке.</td></tr>
+      <tr><td><b>📁 Папка</b></td><td data-i18n="btn_folder_desc">Выбор рабочей папки для сохранения и открытия файлов кода. Работает только на сайте или сервере (http/https), не по file://.</td></tr>
+      <tr><td><b>📂 Открыть</b></td><td data-i18n="btn_open_desc">Открыть файл кода (.wmdata, .txt).</td></tr>
+      <tr><td><b>💾 Сохранить</b></td><td data-i18n="btn_save_desc">Сохранить текущий код.</td></tr>
+      <tr><td><b>Очистить консоль</b></td><td data-i18n="btn_clear_desc">Очистить результаты в консоли.</td></tr>
+      <tr><td><b>⬇ Экспорт HTML</b></td><td data-i18n="btn_export_desc">Сохранить код в исполняемый HTML-файл: в него упаковываются ваш код и движок языка. Такой файл работает отдельно от редактора.</td></tr>
+      <tr><td><b>📋 Примеры</b></td><td data-i18n="btn_examples_desc">Готовые рабочие примеры кода — можно скопировать в редактор и запустить.</td></tr>
+      <tr><td><b>📖 Справка</b></td><td data-i18n="btn_help_desc">Эта страница — краткая справка по функциям и введение.</td></tr>
+      <tr><td><b>📘 Коды для ИИ</b></td><td data-i18n="btn_manual_desc">Сплошная страница со всеми примерами кода — можно скопировать целиком и вставить в ИИ.</td></tr>
+      <tr><td><b>⚙ Настройки</b></td><td data-i18n="btn_settings_desc">Размер и стиль шрифта, язык интерфейса, вставка примера при загрузке.</td></tr>
+      <tr><td><b>ℹ О программе</b></td><td data-i18n="btn_about_desc">Краткая информация о версии и ссылки.</td></tr>
+      <tr><td><b>Скачать язык</b></td><td data-i18n="btn_download_desc">Офлайн-версия языка: можно работать на компьютере, не загружая свои данные на сайт.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="warn" data-i18n="intro_file_warn">
+    Если открыть index.html двойным кликом (file://), браузер блокирует чтение файлов по пути.
+    Используйте диалоговые формы openexcel(), opencsv(), opentxt() или запустите локальный сервер.
+  </div>
+</section>
+
 <div id="toc"></div>
 <div id="empty" class="empty" hidden>Ничего не найдено.</div>
 
@@ -187,6 +331,9 @@ function detectLang() {
 
 let LANG = detectLang();
 
+// ============================================================
+// СЛОВАРЬ: интерфейс + ВВЕДЕНИЕ
+// ============================================================
 const T = {
   ru: {
     title: "📖 Справка WebMiniData",
@@ -196,6 +343,35 @@ const T = {
     noDesc: "—",
     close: "✕ Закрыть",
     closeTitle: "Закрыть справку и вернуться в редактор",
+
+    // --- Введение ---
+    intro_title: "Что такое WebMiniData",
+    intro_p1: "Скриптовый язык для автоматизации таблиц и аналитики данных. Работает прямо в браузере. Поддерживает форматы Excel, CSV, TXT, SQLite и Parquet.",
+    intro_p2: "Простая альтернатива макросам VBA. Вы пишете короткий код, который обрабатывает таблицу, а затем можете экспортировать его в автономный HTML-файл — он работает без редактора и без интернета.",
+    intro_cache: "Если вы скачали свежую версию и видите странное поведение — обновите кэш страницы клавишей F5.",
+    intro_quick: "Быстрый старт",
+    intro_step1: "Введите код в редакторе.",
+    intro_step2: "Нажмите «▶ Выполнить».",
+    intro_step3: "Результат появится в консоли справа.",
+    intro_step4: "Сохраните скрипт кнопкой «💾 Сохранить» (расширение .wmdata).",
+    intro_step5: "Чтобы получить автономный файл — нажмите «⬇ Экспорт HTML».",
+    intro_buttons: "Кнопки интерфейса",
+    intro_th_button: "Кнопка",
+    intro_th_action: "Что делает",
+    btn_run_desc: "Выполнить код в редакторе.",
+    btn_edit_desc: "Отменить, повторить, найти, заменить, перейти к строке.",
+    btn_folder_desc: "Выбор рабочей папки для сохранения и открытия файлов кода. Работает только на сайте или сервере (http/https), не по file://.",
+    btn_open_desc: "Открыть файл кода (.wmdata, .txt).",
+    btn_save_desc: "Сохранить текущий код.",
+    btn_clear_desc: "Очистить результаты в консоли.",
+    btn_export_desc: "Сохранить код в исполняемый HTML-файл: в него упаковываются ваш код и движок языка. Такой файл работает отдельно от редактора.",
+    btn_examples_desc: "Готовые рабочие примеры кода — можно скопировать в редактор и запустить.",
+    btn_help_desc: "Эта страница — краткая справка по функциям и введение.",
+    btn_manual_desc: "Сплошная страница со всеми примерами кода — можно скопировать целиком и вставить в ИИ.",
+    btn_settings_desc: "Размер и стиль шрифта, язык интерфейса, вставка примера при загрузке.",
+    btn_about_desc: "Краткая информация о версии и ссылки.",
+    btn_download_desc: "Офлайн-версия языка: можно работать на компьютере, не загружая свои данные на сайт.",
+    intro_file_warn: "Если открыть index.html двойным кликом (file://), браузер блокирует чтение файлов по пути. Используйте диалоговые формы openexcel(), opencsv(), opentxt() или запустите локальный сервер.",
   },
   en: {
     title: "📖 WebMiniData Help",
@@ -205,6 +381,35 @@ const T = {
     noDesc: "—",
     close: "✕ Close",
     closeTitle: "Close help and return to the editor",
+
+    // --- Introduction ---
+    intro_title: "What is WebMiniData",
+    intro_p1: "A scripting language for table automation and data analytics. Runs right in the browser. Supports Excel, CSV, TXT, SQLite and Parquet.",
+    intro_p2: "A simple alternative to VBA macros. You write short code that processes a table, then can export it to a standalone HTML file — it works without the editor and without internet.",
+    intro_cache: "If you downloaded a fresh version and see strange behavior — refresh the page with F5.",
+    intro_quick: "Quick start",
+    intro_step1: "Enter code in the editor.",
+    intro_step2: "Click “▶ Run”.",
+    intro_step3: "The result appears in the console on the right.",
+    intro_step4: "Save the script with “💾 Save” (extension .wmdata).",
+    intro_step5: "To get a standalone file — click “⬇ Export HTML”.",
+    intro_buttons: "Interface buttons",
+    intro_th_button: "Button",
+    intro_th_action: "What it does",
+    btn_run_desc: "Run the code in the editor.",
+    btn_edit_desc: "Undo, redo, find, replace, go to line.",
+    btn_folder_desc: "Choose a working folder for saving and opening code files. Works only on a site or server (http/https), not file://.",
+    btn_open_desc: "Open a code file (.wmdata, .txt).",
+    btn_save_desc: "Save the current code.",
+    btn_clear_desc: "Clear results in the console.",
+    btn_export_desc: "Save the code to a standalone HTML file: your code and the language engine are packed into it. Such a file works independently of the editor.",
+    btn_examples_desc: "Ready-to-run code examples — copy to the editor and run.",
+    btn_help_desc: "This page — a short reference for functions and an introduction.",
+    btn_manual_desc: "A single page with all code examples — copy it entirely and paste into an AI.",
+    btn_settings_desc: "Font size and style, interface language, insert example on load.",
+    btn_about_desc: "Brief version info and links.",
+    btn_download_desc: "Offline version of the language: work on your computer without uploading your data to the site.",
+    intro_file_warn: "If you open index.html by double-clicking (file://), the browser blocks reading files by path. Use dialog forms openexcel(), opencsv(), opentxt() or start a local server.",
   },
 };
 
@@ -225,6 +430,13 @@ function applyLang(lang) {
     closeBtn.textContent = T[LANG].close;
     closeBtn.title = T[LANG].closeTitle;
   }
+
+  // Перевод статического блока «Введение»
+  document.querySelectorAll("#intro-section [data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    const val = T[LANG][key];
+    if (val != null) el.textContent = val;
+  });
 
   renderToc(window._helpData || { groups: [] });
 
@@ -315,7 +527,14 @@ function applyFilter(query) {
   const q = String(query || "").trim().toLowerCase();
   const root = document.getElementById("toc");
   const empty = document.getElementById("empty");
+  const intro = document.getElementById("intro-section");
   let visibleTotal = 0;
+
+  // Введение скрываем при поиске, показываем при пустом запросе
+  if (intro) {
+    intro.hidden = !!q;
+    if (q) visibleTotal = 0;
+  }
 
   for (const group of root.querySelectorAll(".group")) {
     let visibleInGroup = 0;
@@ -377,14 +596,11 @@ document.addEventListener("help-index-loaded", async () => {
   if (!btn) return;
 
   function closeHelp() {
-    // 1) Пробуем закрыть вкладку (сработает, если её открыл редактор)
     try { window.close(); } catch (e) {}
 
-    // 2) Если вкладка не закрылась (браузер запретил) — уходим в редактор
     setTimeout(() => {
       if (window.closed) return;
 
-      // Если мы в iframe (справка встроена в редактор) — сообщаем родителю
       if (window.parent && window.parent !== window) {
         try {
           window.parent.postMessage({ type: "scriptar-close-help" }, "*");
@@ -392,7 +608,6 @@ document.addEventListener("help-index-loaded", async () => {
         } catch (e) {}
       }
 
-      // Иначе — переходим на редактор
       try {
         if (window.history.length > 1) {
           window.history.back();
@@ -407,8 +622,6 @@ document.addEventListener("help-index-loaded", async () => {
 
   btn.addEventListener("click", closeHelp);
 
-  // Esc — тоже закрыть (кроме случая, когда фокус в поле поиска:
-  // там Esc уже очищает поиск, см. обработчик выше)
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !e.target.matches("input, textarea")) {
       closeHelp();
