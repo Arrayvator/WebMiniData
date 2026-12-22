@@ -51,6 +51,17 @@ window.SCRIPTAR_HELP_INDEX = {
       ]
     },
     {
+      title: { ru: "Случайные числа", en: "Random numbers" },
+      items: [
+        { fn: "random", file: "random.html",
+          short: { ru: "Случайное число: целое в диапазоне или дробное с N цифрами после точки",
+                   en: "Random number: integer in a range or decimal with N digits after the point" } },
+        { fn: "случ", file: "random.html",
+          short: { ru: "Алиас random (русское название)",
+                   en: "Alias of random (Russian name)" } }
+      ]
+    },
+    {
       title: { ru: "Размеры", en: "Sizes" },
       items: [
         { fn: "lenrow", file: "size.html", anchor: "lenrow", short: { ru: "Количество строк в матрице", en: "Number of rows in a matrix" } },
@@ -112,7 +123,13 @@ window.SCRIPTAR_HELP_INDEX = {
         { fn: "noneif",       file: "types.html", anchor: "noneif",       short: { ru: "Заменить на None при условии", en: "Return None if condition is true" } },
         { fn: "to_string",    file: "types.html", anchor: "to_string",    short: { ru: "Преобразовать в текст", en: "Convert to string" } },
         { fn: "to_number",    file: "types.html", anchor: "to_number",    short: { ru: "Преобразовать в число", en: "Convert to number" } },
-        { fn: "frac",         file: "types.html", anchor: "frac",         short: { ru: "Дробная часть числа как целое: frac(3.1458) → 1458", en: "Fractional part as an integer: frac(3.1458) → 1458" } }
+        { fn: "frac",         file: "types.html", anchor: "frac",         short: { ru: "Дробная часть числа как целое: frac(3.1458) → 1458", en: "Fractional part as an integer: frac(3.1458) → 1458" } },
+        { fn: "str",          file: "str.html",
+          short: { ru: "Преобразовать значение в строку: str(3) → \"3\"",
+                   en: "Convert a value to a string: str(3) → \"3\"" } },
+        { fn: "&",            file: "amp.html",
+          short: { ru: "Склеить значения как строки: \"a\" & 3 → \"a3\"",
+                   en: "Concatenate values as strings: \"a\" & 3 → \"a3\"" } }
       ]
     },
     {
