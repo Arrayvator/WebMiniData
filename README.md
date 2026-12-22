@@ -16,11 +16,12 @@
 
 Here is how you filter a table by a condition:
 
-m = ["Name", "Dept", "Age";
-     "Ann", "IT", 25;
-     "Bob", "HR", 30;
-     "Vic", "IT", 35;
-     "Joe", "HR", 40]
+m = 
+["Name", "Dept", "Age";
+"Ann", "IT", 25;
+"Bob", "HR", 30;
+"Vic", "IT", 35;
+"Joe", "HR", 40]
 
 r1 = filterif(m[:, "Dept"] == "IT")
 print(r1)
