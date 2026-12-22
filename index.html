@@ -3381,7 +3381,7 @@ const DEFAULT_SETTINGS = {
   fontSize: 14,
   fontFamily: "Consolas",
   language: "en",
-  loadExample: true,
+  loadExample: false,
 };
 
 function loadSettings() {
@@ -4394,6 +4394,14 @@ const SCRIPTAR_ERRORS = {
     ru: "len: нельзя применить к списку (вектору).\n\n  Список — это результат среза, например m[:, \"Имя\"].\n  Используйте lenrow(...) или lencol(...) для матриц,\n  либо примените len к конкретной ячейке: len(m[1, 1])",
     en: "len: cannot be applied to a list (vector).\n\n  A list is the result of a slice, e.g. m[:, \"Name\"].\n  Use lenrow(...) or lencol(...) for matrices,\n  or apply len to a specific cell: len(m[1, 1])",
   },
+
+  // ============================================================
+  // STR (конкатенация как строк)
+  // ============================================================
+  STR_ONE_ARG: {
+    ru: "str: нужно ровно 1 аргумент.\n\n  Пример:\n    s = str(3) & str(5)   → \"35\"\n    s = \"a\" & 3          → \"a3\"",
+    en: "str: exactly 1 argument is required.\n\n  Example:\n    s = str(3) & str(5)   → \"35\"\n    s = \"a\" & 3          → \"a3\"",
+  },
 };
 
 let _errLang = "ru";
@@ -4444,8 +4452,7 @@ class ScriptArError extends Error {
       : (isEn ? `Error: ` : `Ошибка: `);
     return prefix + msg;
   }
-}
-</script>
+}</script>
 <script type="text/plain" id="src-js-fs-handles">// fs-handles.js — сохранение FileSystemDirectoryHandle в IndexedDB
 //
 // FileSystemDirectoryHandle нельзя положить в localStorage (он не сериализуется
@@ -4614,6 +4621,9 @@ const registry = (() => {
 //   • _applyArith: арифметика с несовместимыми типами (число + строка и т.п.)
 //     возвращает None, а не конкатенирует строки.
 //     Исключение: строка + строка → конкатенация.
+//   • _applyArith: добавлен оператор '&' — конкатенация как строк.
+//     None → "", bool → "true"/"false", числа — как в print.
+//   • _evalValueMatrix: '&' добавлен в список арифметических операторов.
 //   • Остальное без изменений.
 
 // ============================================================
@@ -5079,7 +5089,7 @@ function _evalValueMatrix(node, env, m, rowStart, rowEnd,
 
   if (node.type === "BinOp") {
     const op = node.op;
-    if (["+", "-", "*", "/"].includes(op)) {
+    if (["+", "-", "*", "/", "&"].includes(op)) {
       const l = _evalValueMatrix(node.l, env, m, rowStart, rowEnd,
                                  inside, ignore, colCache);
       const r = _evalValueMatrix(node.r, env, m, rowStart, rowEnd,
@@ -5109,6 +5119,7 @@ function _evalValueMatrix(node, env, m, rowStart, rowEnd,
 // АРИФМЕТИКА (скаляр или поэлементно по массиву)
 // Несовместимые типы (число + строка и т.п.) → None.
 // Исключение: строка + строка → конкатенация.
+// Оператор '&' — конкатенация как строк (None → "").
 // ============================================================
 function _applyArith(op, l, r) {
   const arr = Array.isArray(l) ? l : (Array.isArray(r) ? r : null);
@@ -5127,7 +5138,17 @@ function _applyArith(op, l, r) {
     return false;
   };
 
+  // Преобразование в строку для '&'.
+  const ampToString = (v) => {
+    if (v === null || v === undefined) return "";
+    if (typeof v === "boolean") return v ? "true" : "false";
+    if (typeof v === "number") return Number.isInteger(v) ? String(v) : String(Math.round(v * 1e4) / 1e4);
+    if (typeof v === "string") return v;
+    return String(v);
+  };
+
   const calc = (a, b) => {
+    if (op === "&") return ampToString(a) + ampToString(b);
     if (a === null || a === undefined || b === null || b === undefined) return null;
     if (op === "+" && _isStr(a) && _isStr(b)) return a + b;   // осознанная конкатенация
     if (mismatch(a, b)) return null;
@@ -5394,8 +5415,7 @@ async function _saPickFile(options) {
       settle(reject, new ScriptArError(cancelCode, {}, null));
     }
   });
-}
-</script>
+}</script>
 <script type="text/plain" id="src-js-funcs-random">// ============================================================
 // funcs/random.js — генератор случайных чисел
 // ============================================================
@@ -9358,6 +9378,7 @@ registry.register("calendarpro", async (args, ctx) => {
 // type, is_number, is_integer, is_float, is_string, is_boolean,
 // to_string, to_number,
 // frac   ← NEW
+// str    ← NEW (стр, string, текст)
 
 // ============================================================
 // ХЕЛПЕР: поэлементно
@@ -9611,7 +9632,49 @@ registry.register("frac", async (args, ctx) => {
     return new Matr(dataVal.map(v => [fracOne(v)]));
   }
   return fracOne(dataVal);
-}, { rawArgs: true, aliases: ["дробная"] });</script>
+}, { rawArgs: true, aliases: ["дробная"] });
+
+// ============================================================
+// STR — преобразовать значение в строку
+//
+// str(3)       → "3"
+// str(3.5)     → "3.5"
+// str(None)    → "None"
+// str(true)    → "true"
+// str("abc")   → "abc"
+//
+// Числа форматируются как в print: целые без ".0", дробные —
+// округляются до 4 знаков (та же логика, что в interp.format).
+// None → "None" (согласовано с print / to_string? нет: to_string(None)
+// возвращает "", а str(None) — "None").
+//
+// Матрица / вектор → ошибка STR_ONE_ARG (как у len): неочевидно,
+// что должно получиться. Для поэлементного преобразования используйте
+// to_string(x) — она работает с матрицами через _applyElem.
+//
+// Алиасы: стр, string, текст.
+// ============================================================
+registry.register("str", async (args, ctx) => {
+  if (args.length !== 1) {
+    throw new ScriptArError("STR_ONE_ARG", {}, null);
+  }
+
+  const v = await ctx.evalNode(args[0]);
+
+  if (v instanceof Matr || Array.isArray(v)) {
+    throw new ScriptArError("STR_ONE_ARG", {}, null);
+  }
+
+  if (v === null || v === undefined) return "None";
+  if (typeof v === "boolean") return v ? "true" : "false";
+  if (typeof v === "number") {
+    return Number.isInteger(v)
+      ? String(v)
+      : String(Math.round(v * 1e4) / 1e4);
+  }
+  if (typeof v === "string") return v;
+  return String(v);
+}, { rawArgs: true, aliases: ["стр", "string", "текст"] });</script>
 <script type="text/plain" id="src-js-funcs-strings">// funcs/strings.js — строковые функции
 // trim, trimleft, trimright, split, joinvector,
 // replacetext, deletetextleft, deletetextright, clean
@@ -13468,7 +13531,8 @@ registry.register("printshow", async (args) => {
 //
 // CHANGED:
 //   • добавлены операторы '^' и '**' (степень)
-//   • в TOKEN_RE '%' и '^' — одиночные операторы
+//   • добавлен оператор '&' (конкатенация как строк)
+//   • в TOKEN_RE '%', '^' и '&' — одиночные операторы
 //   • '**' стоит в TOKEN_RE ДО '*' (иначе '*' съест первый символ)
 //   • добавлено ключевое слово "column" для срезов по имени.
 //
@@ -13477,7 +13541,7 @@ registry.register("printshow", async (args) => {
 //   // ...         до конца строки
 //   /* ... */      блочный
 
-const TOKEN_RE = /(\s+)|(\d+(?:\.\d+)?)|([A-Za-zА-Яа-я_][A-Za-zА-Яа-я0-9_]*)|("(?:\\.|[^"\\])*")|(\*\*|==|!=|<=|>=|[\[\],();=+\-*/<>:{}%^])/g;
+const TOKEN_RE = /(\s+)|(\d+(?:\.\d+)?)|([A-Za-zА-Яа-я_][A-Za-zА-Яа-я0-9_]*)|("(?:\\.|[^"\\])*")|(\*\*|==|!=|<=|>=|[\[\],();=+\-*/<>:{}%^&])/g;
 
 const KEYWORDS = new Set([
   // -------- литералы и маркеры --------
@@ -13675,6 +13739,7 @@ const Break = () => ({ type: "Break" });</script>
 // CHANGED (эта версия):
 //   • all / last теперь принимаются и как IDENT, и как KEYWORD
 //     (в indexBoundary, parseColumnRef, primary, funcArg).
+//   • Оператор '&' (конкатенация) — на уровне additive(), левоассоциативный.
 //   • Остальное без изменений.
 
 const BARE_STRING_WORDS = new Set([
@@ -13915,7 +13980,8 @@ class Parser {
 
   additive() {
     let left = this.multiplicative();
-    while (this.peek().kind === "OP" && (this.peek().value === "+" || this.peek().value === "-")) {
+    while (this.peek().kind === "OP" &&
+           (this.peek().value === "+" || this.peek().value === "-" || this.peek().value === "&")) {
       const op = this.eat().value;
       left = BinOp(op, left, this.multiplicative());
     }
@@ -14345,14 +14411,16 @@ class Parser {
       else { const tok = this.peek(); throw new ScriptArError("MATRIX_EXPECTED_SEP", {}, tok.line); }
     }
   }
-}
-</script>
+}</script>
 <script type="text/plain" id="src-js-matrix">// matrix.js — класс матрицы
 //
 // ОБНОВЛЕНО:
 //   • _binScalar: арифметика с несовместимыми типами (число + строка,
 //     число * bool и т.п.) возвращает None, а не конкатенирует строки.
 //     Исключение: строка + строка → конкатенация (это осознанное сложение строк).
+//   • _binScalar: добавлен оператор '&' — конкатенация как строк.
+//     None с любой стороны → пустая строка. bool → "true"/"false".
+//     Числа — как в print (целые без .0, дробные до 4 знаков).
 //   • Остальное без изменений.
 
 function _specToString(spec) {
@@ -14375,6 +14443,8 @@ function _specToString(spec) {
 //
 // Несовместимые типы (число + строка, число * bool и т.п.) → None.
 // Исключение: строка + строка → конкатенация.
+//
+// Оператор '&' — конкатенация как строк (не трогает '+').
 // ============================================================
 function _isNumScalar(v) { return typeof v === "number" && !Number.isNaN(v); }
 function _isStrScalar(v) { return typeof v === "string"; }
@@ -14392,6 +14462,19 @@ function _arithMismatch(x, y) {
   return false;
 }
 
+// Преобразование значения в строку для оператора '&'.
+// None → "" (пустая строка), bool → "true"/"false",
+// числа — как в print (целые без .0, дробные до 4 знаков).
+function _ampToString(v) {
+  if (v === null || v === undefined) return "";
+  if (typeof v === "boolean") return v ? "true" : "false";
+  if (typeof v === "number") {
+    return Number.isInteger(v) ? String(v) : String(Math.round(v * 1e4) / 1e4);
+  }
+  if (typeof v === "string") return v;
+  return String(v);
+}
+
 function _binScalar(op, x, y) {
   const isNone = (v) => v === null || v === undefined;
 
@@ -14404,6 +14487,9 @@ function _binScalar(op, x, y) {
       if (_isStrScalar(x) && _isStrScalar(y)) return x + y;
       if (_arithMismatch(x, y)) return null;
       return x + y;
+
+    case "&":
+      return _ampToString(x) + _ampToString(y);
 
     case "-":
       if (isNone(x) && isNone(y)) return null;
@@ -14678,8 +14764,7 @@ class Matr {
 
     return null;
   }
-}
-</script>
+}</script>
 <script type="text/plain" id="src-js-cm-mode-scriptar">// cm-mode-scriptar.js — режим подсветки ScriptAr для CodeMirror 5
 //
 // ВАЖНО: файл попадает в export-плеер (scriptar-result.html), где
@@ -14948,6 +15033,7 @@ if (typeof CodeMirror !== "undefined") {
 //   • НОВОЕ: ctx.warn + ctx.currentLine — для statistical.js
 //   • НОВОЕ: скалярный BinOp — несовместимые типы (число + строка и т.п.)
 //     возвращают None, а не конкатенируют. Исключение: строка + строка.
+//   • НОВОЕ: оператор '&' — конкатенация как строк (None → "").
 
 class BreakSignal { constructor() {} }
 const _PRINT_MAX_ROWS = 50;
@@ -15534,6 +15620,19 @@ class Interp {
           return false;
         };
 
+        // '&' — конкатенация как строк. None → "", bool → "true"/"false",
+        // числа — как в print (целые без .0, дробные до 4 знаков).
+        const ampToString = (v) => {
+          if (v === null || v === undefined) return "";
+          if (typeof v === "boolean") return v ? "true" : "false";
+          if (typeof v === "number") return Number.isInteger(v) ? String(v) : String(Math.round(v * 1e4) / 1e4);
+          if (typeof v === "string") return v;
+          return String(v);
+        };
+        if (e.op === "&") {
+          return ampToString(l) + ampToString(r);
+        }
+
         const arith = (op) => {
           if (op === "+" && isStr(l) && isStr(r)) return l + r;
           if (arithMismatch(l, r)) return null;
@@ -15653,8 +15752,7 @@ class Interp {
     }
     return await entry.fn(args, ctx);
   }
-}
-</script>
+}</script>
 <script type="text/plain" id="src-js-runtime-files">// js/runtime-files.js — единый список файлов для сборки и экспорта.
 //
 // RUNTIME_FILES  — ядро: нужно И для daxytab-standalone.html (редактор),
@@ -16066,32 +16164,10 @@ function _checkOpenFileSize(file) {
 // ============================================================
 // ПРИМЕР КОДА ПО УМОЛЧАНИЮ (на английском)
 // ============================================================
-const EXAMPLE_CODE = `// WebMiniData is a language for data analytics and table programming, a simple alternative to VBA macros.
-// Write simple code, create an executable file via Export, and your code will work without the language.
-// Example below:
+const EXAMPLE_CODE = ``;
 
-m = ["Name", "Department", "Age";
-     "Anna", "IT", 25;
-     "Bob", "HR", 30;
-     "Sveta", "IT", 35;
-     "Gosha", "HR", 40;
-     "Dasha", "IT", 22]
-
-print(m)
-print("---")
-
-// Keep only those who are in IT
-r = filterif(m[:,2] == "IT") 
-print(r)
-
-print("---")
-
-// Keep only those who are NOT in IT
-r = filterif(m[:,"Department"] != "IT")  
-print(r)`;
-
-const SHEETS_KEY = "scriptar.sheets";
-const ACTIVE_SHEET_KEY = "scriptar.activeSheet";
+const SHEETS_KEY = "scriptar.build.sheets";
+const ACTIVE_SHEET_KEY = "scriptar.build.activeSheet";
 
 let _sheets = [];        // [{ id, title, code }]
 let _activeSheetId = null;
@@ -16231,6 +16307,7 @@ function _defaultSheets(loadExample) {
 }
 
 function _loadSheetsFromStorage(loadExample) {
+  return _defaultSheets(false);
   try {
     const raw = localStorage.getItem(SHEETS_KEY);
     if (!raw) return _defaultSheets(loadExample);
@@ -19857,7 +19934,7 @@ const DEFAULT_SETTINGS = {
   fontSize: 14,
   fontFamily: "Consolas",
   language: "en",
-  loadExample: true,
+  loadExample: false,
 };
 
 function loadSettings() {
@@ -20872,6 +20949,14 @@ const SCRIPTAR_ERRORS = {
     ru: "len: нельзя применить к списку (вектору).\n\n  Список — это результат среза, например m[:, \"Имя\"].\n  Используйте lenrow(...) или lencol(...) для матриц,\n  либо примените len к конкретной ячейке: len(m[1, 1])",
     en: "len: cannot be applied to a list (vector).\n\n  A list is the result of a slice, e.g. m[:, \"Name\"].\n  Use lenrow(...) or lencol(...) for matrices,\n  or apply len to a specific cell: len(m[1, 1])",
   },
+
+  // ============================================================
+  // STR (конкатенация как строк)
+  // ============================================================
+  STR_ONE_ARG: {
+    ru: "str: нужно ровно 1 аргумент.\n\n  Пример:\n    s = str(3) & str(5)   → \"35\"\n    s = \"a\" & 3          → \"a3\"",
+    en: "str: exactly 1 argument is required.\n\n  Example:\n    s = str(3) & str(5)   → \"35\"\n    s = \"a\" & 3          → \"a3\"",
+  },
 };
 
 let _errLang = "ru";
@@ -20923,7 +21008,6 @@ class ScriptArError extends Error {
     return prefix + msg;
   }
 }
-
 
 /* ==== js/fs-handles.js ==== */
 // fs-handles.js — сохранение FileSystemDirectoryHandle в IndexedDB
@@ -21098,6 +21182,9 @@ const registry = (() => {
 //   • _applyArith: арифметика с несовместимыми типами (число + строка и т.п.)
 //     возвращает None, а не конкатенирует строки.
 //     Исключение: строка + строка → конкатенация.
+//   • _applyArith: добавлен оператор '&' — конкатенация как строк.
+//     None → "", bool → "true"/"false", числа — как в print.
+//   • _evalValueMatrix: '&' добавлен в список арифметических операторов.
 //   • Остальное без изменений.
 
 // ============================================================
@@ -21563,7 +21650,7 @@ function _evalValueMatrix(node, env, m, rowStart, rowEnd,
 
   if (node.type === "BinOp") {
     const op = node.op;
-    if (["+", "-", "*", "/"].includes(op)) {
+    if (["+", "-", "*", "/", "&"].includes(op)) {
       const l = _evalValueMatrix(node.l, env, m, rowStart, rowEnd,
                                  inside, ignore, colCache);
       const r = _evalValueMatrix(node.r, env, m, rowStart, rowEnd,
@@ -21593,6 +21680,7 @@ function _evalValueMatrix(node, env, m, rowStart, rowEnd,
 // АРИФМЕТИКА (скаляр или поэлементно по массиву)
 // Несовместимые типы (число + строка и т.п.) → None.
 // Исключение: строка + строка → конкатенация.
+// Оператор '&' — конкатенация как строк (None → "").
 // ============================================================
 function _applyArith(op, l, r) {
   const arr = Array.isArray(l) ? l : (Array.isArray(r) ? r : null);
@@ -21611,7 +21699,17 @@ function _applyArith(op, l, r) {
     return false;
   };
 
+  // Преобразование в строку для '&'.
+  const ampToString = (v) => {
+    if (v === null || v === undefined) return "";
+    if (typeof v === "boolean") return v ? "true" : "false";
+    if (typeof v === "number") return Number.isInteger(v) ? String(v) : String(Math.round(v * 1e4) / 1e4);
+    if (typeof v === "string") return v;
+    return String(v);
+  };
+
   const calc = (a, b) => {
+    if (op === "&") return ampToString(a) + ampToString(b);
     if (a === null || a === undefined || b === null || b === undefined) return null;
     if (op === "+" && _isStr(a) && _isStr(b)) return a + b;   // осознанная конкатенация
     if (mismatch(a, b)) return null;
@@ -21879,7 +21977,6 @@ async function _saPickFile(options) {
     }
   });
 }
-
 
 /* ==== js/funcs/random.js ==== */
 // ============================================================
@@ -25888,6 +25985,7 @@ registry.register("calendarpro", async (args, ctx) => {
 // type, is_number, is_integer, is_float, is_string, is_boolean,
 // to_string, to_number,
 // frac   ← NEW
+// str    ← NEW (стр, string, текст)
 
 // ============================================================
 // ХЕЛПЕР: поэлементно
@@ -26142,6 +26240,48 @@ registry.register("frac", async (args, ctx) => {
   }
   return fracOne(dataVal);
 }, { rawArgs: true, aliases: ["дробная"] });
+
+// ============================================================
+// STR — преобразовать значение в строку
+//
+// str(3)       → "3"
+// str(3.5)     → "3.5"
+// str(None)    → "None"
+// str(true)    → "true"
+// str("abc")   → "abc"
+//
+// Числа форматируются как в print: целые без ".0", дробные —
+// округляются до 4 знаков (та же логика, что в interp.format).
+// None → "None" (согласовано с print / to_string? нет: to_string(None)
+// возвращает "", а str(None) — "None").
+//
+// Матрица / вектор → ошибка STR_ONE_ARG (как у len): неочевидно,
+// что должно получиться. Для поэлементного преобразования используйте
+// to_string(x) — она работает с матрицами через _applyElem.
+//
+// Алиасы: стр, string, текст.
+// ============================================================
+registry.register("str", async (args, ctx) => {
+  if (args.length !== 1) {
+    throw new ScriptArError("STR_ONE_ARG", {}, null);
+  }
+
+  const v = await ctx.evalNode(args[0]);
+
+  if (v instanceof Matr || Array.isArray(v)) {
+    throw new ScriptArError("STR_ONE_ARG", {}, null);
+  }
+
+  if (v === null || v === undefined) return "None";
+  if (typeof v === "boolean") return v ? "true" : "false";
+  if (typeof v === "number") {
+    return Number.isInteger(v)
+      ? String(v)
+      : String(Math.round(v * 1e4) / 1e4);
+  }
+  if (typeof v === "string") return v;
+  return String(v);
+}, { rawArgs: true, aliases: ["стр", "string", "текст"] });
 
 /* ==== js/funcs/strings.js ==== */
 // funcs/strings.js — строковые функции
@@ -30030,7 +30170,8 @@ registry.register("printshow", async (args) => {
 //
 // CHANGED:
 //   • добавлены операторы '^' и '**' (степень)
-//   • в TOKEN_RE '%' и '^' — одиночные операторы
+//   • добавлен оператор '&' (конкатенация как строк)
+//   • в TOKEN_RE '%', '^' и '&' — одиночные операторы
 //   • '**' стоит в TOKEN_RE ДО '*' (иначе '*' съест первый символ)
 //   • добавлено ключевое слово "column" для срезов по имени.
 //
@@ -30039,7 +30180,7 @@ registry.register("printshow", async (args) => {
 //   // ...         до конца строки
 //   /* ... */      блочный
 
-const TOKEN_RE = /(\s+)|(\d+(?:\.\d+)?)|([A-Za-zА-Яа-я_][A-Za-zА-Яа-я0-9_]*)|("(?:\\.|[^"\\])*")|(\*\*|==|!=|<=|>=|[\[\],();=+\-*/<>:{}%^])/g;
+const TOKEN_RE = /(\s+)|(\d+(?:\.\d+)?)|([A-Za-zА-Яа-я_][A-Za-zА-Яа-я0-9_]*)|("(?:\\.|[^"\\])*")|(\*\*|==|!=|<=|>=|[\[\],();=+\-*/<>:{}%^&])/g;
 
 const KEYWORDS = new Set([
   // -------- литералы и маркеры --------
@@ -30241,6 +30382,7 @@ const Break = () => ({ type: "Break" });
 // CHANGED (эта версия):
 //   • all / last теперь принимаются и как IDENT, и как KEYWORD
 //     (в indexBoundary, parseColumnRef, primary, funcArg).
+//   • Оператор '&' (конкатенация) — на уровне additive(), левоассоциативный.
 //   • Остальное без изменений.
 
 const BARE_STRING_WORDS = new Set([
@@ -30481,7 +30623,8 @@ class Parser {
 
   additive() {
     let left = this.multiplicative();
-    while (this.peek().kind === "OP" && (this.peek().value === "+" || this.peek().value === "-")) {
+    while (this.peek().kind === "OP" &&
+           (this.peek().value === "+" || this.peek().value === "-" || this.peek().value === "&")) {
       const op = this.eat().value;
       left = BinOp(op, left, this.multiplicative());
     }
@@ -30913,7 +31056,6 @@ class Parser {
   }
 }
 
-
 /* ==== js/matrix.js ==== */
 // matrix.js — класс матрицы
 //
@@ -30921,6 +31063,9 @@ class Parser {
 //   • _binScalar: арифметика с несовместимыми типами (число + строка,
 //     число * bool и т.п.) возвращает None, а не конкатенирует строки.
 //     Исключение: строка + строка → конкатенация (это осознанное сложение строк).
+//   • _binScalar: добавлен оператор '&' — конкатенация как строк.
+//     None с любой стороны → пустая строка. bool → "true"/"false".
+//     Числа — как в print (целые без .0, дробные до 4 знаков).
 //   • Остальное без изменений.
 
 function _specToString(spec) {
@@ -30943,6 +31088,8 @@ function _specToString(spec) {
 //
 // Несовместимые типы (число + строка, число * bool и т.п.) → None.
 // Исключение: строка + строка → конкатенация.
+//
+// Оператор '&' — конкатенация как строк (не трогает '+').
 // ============================================================
 function _isNumScalar(v) { return typeof v === "number" && !Number.isNaN(v); }
 function _isStrScalar(v) { return typeof v === "string"; }
@@ -30960,6 +31107,19 @@ function _arithMismatch(x, y) {
   return false;
 }
 
+// Преобразование значения в строку для оператора '&'.
+// None → "" (пустая строка), bool → "true"/"false",
+// числа — как в print (целые без .0, дробные до 4 знаков).
+function _ampToString(v) {
+  if (v === null || v === undefined) return "";
+  if (typeof v === "boolean") return v ? "true" : "false";
+  if (typeof v === "number") {
+    return Number.isInteger(v) ? String(v) : String(Math.round(v * 1e4) / 1e4);
+  }
+  if (typeof v === "string") return v;
+  return String(v);
+}
+
 function _binScalar(op, x, y) {
   const isNone = (v) => v === null || v === undefined;
 
@@ -30972,6 +31132,9 @@ function _binScalar(op, x, y) {
       if (_isStrScalar(x) && _isStrScalar(y)) return x + y;
       if (_arithMismatch(x, y)) return null;
       return x + y;
+
+    case "&":
+      return _ampToString(x) + _ampToString(y);
 
     case "-":
       if (isNone(x) && isNone(y)) return null;
@@ -31248,7 +31411,6 @@ class Matr {
   }
 }
 
-
 /* ==== js/cm-mode-scriptar.js ==== */
 // cm-mode-scriptar.js — режим подсветки ScriptAr для CodeMirror 5
 //
@@ -31522,6 +31684,7 @@ if (typeof CodeMirror !== "undefined") {
 //   • НОВОЕ: ctx.warn + ctx.currentLine — для statistical.js
 //   • НОВОЕ: скалярный BinOp — несовместимые типы (число + строка и т.п.)
 //     возвращают None, а не конкатенируют. Исключение: строка + строка.
+//   • НОВОЕ: оператор '&' — конкатенация как строк (None → "").
 
 class BreakSignal { constructor() {} }
 const _PRINT_MAX_ROWS = 50;
@@ -32108,6 +32271,19 @@ class Interp {
           return false;
         };
 
+        // '&' — конкатенация как строк. None → "", bool → "true"/"false",
+        // числа — как в print (целые без .0, дробные до 4 знаков).
+        const ampToString = (v) => {
+          if (v === null || v === undefined) return "";
+          if (typeof v === "boolean") return v ? "true" : "false";
+          if (typeof v === "number") return Number.isInteger(v) ? String(v) : String(Math.round(v * 1e4) / 1e4);
+          if (typeof v === "string") return v;
+          return String(v);
+        };
+        if (e.op === "&") {
+          return ampToString(l) + ampToString(r);
+        }
+
         const arith = (op) => {
           if (op === "+" && isStr(l) && isStr(r)) return l + r;
           if (arithMismatch(l, r)) return null;
@@ -32228,7 +32404,6 @@ class Interp {
     return await entry.fn(args, ctx);
   }
 }
-
 
 /* ==== js/runtime-files.js ==== */
 // js/runtime-files.js — единый список файлов для сборки и экспорта.
@@ -32646,32 +32821,10 @@ function _checkOpenFileSize(file) {
 // ============================================================
 // ПРИМЕР КОДА ПО УМОЛЧАНИЮ (на английском)
 // ============================================================
-const EXAMPLE_CODE = `// WebMiniData is a language for data analytics and table programming, a simple alternative to VBA macros.
-// Write simple code, create an executable file via Export, and your code will work without the language.
-// Example below:
+const EXAMPLE_CODE = ``;
 
-m = ["Name", "Department", "Age";
-     "Anna", "IT", 25;
-     "Bob", "HR", 30;
-     "Sveta", "IT", 35;
-     "Gosha", "HR", 40;
-     "Dasha", "IT", 22]
-
-print(m)
-print("---")
-
-// Keep only those who are in IT
-r = filterif(m[:,2] == "IT") 
-print(r)
-
-print("---")
-
-// Keep only those who are NOT in IT
-r = filterif(m[:,"Department"] != "IT")  
-print(r)`;
-
-const SHEETS_KEY = "scriptar.sheets";
-const ACTIVE_SHEET_KEY = "scriptar.activeSheet";
+const SHEETS_KEY = "scriptar.build.sheets";
+const ACTIVE_SHEET_KEY = "scriptar.build.activeSheet";
 
 let _sheets = [];        // [{ id, title, code }]
 let _activeSheetId = null;
@@ -32811,6 +32964,7 @@ function _defaultSheets(loadExample) {
 }
 
 function _loadSheetsFromStorage(loadExample) {
+  return _defaultSheets(false);
   try {
     const raw = localStorage.getItem(SHEETS_KEY);
     if (!raw) return _defaultSheets(loadExample);
