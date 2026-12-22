@@ -976,6 +976,14 @@ const SCRIPTAR_ERRORS = {
     ru: "len: нельзя применить к списку (вектору).\n\n  Список — это результат среза, например m[:, \"Имя\"].\n  Используйте lenrow(...) или lencol(...) для матриц,\n  либо примените len к конкретной ячейке: len(m[1, 1])",
     en: "len: cannot be applied to a list (vector).\n\n  A list is the result of a slice, e.g. m[:, \"Name\"].\n  Use lenrow(...) or lencol(...) for matrices,\n  or apply len to a specific cell: len(m[1, 1])",
   },
+
+  // ============================================================
+  // STR (конкатенация как строк)
+  // ============================================================
+  STR_ONE_ARG: {
+    ru: "str: нужно ровно 1 аргумент.\n\n  Пример:\n    s = str(3) & str(5)   → \"35\"\n    s = \"a\" & 3          → \"a3\"",
+    en: "str: exactly 1 argument is required.\n\n  Example:\n    s = str(3) & str(5)   → \"35\"\n    s = \"a\" & 3          → \"a3\"",
+  },
 };
 
 let _errLang = "ru";

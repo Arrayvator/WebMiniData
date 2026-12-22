@@ -3,6 +3,7 @@
 // CHANGED (эта версия):
 //   • all / last теперь принимаются и как IDENT, и как KEYWORD
 //     (в indexBoundary, parseColumnRef, primary, funcArg).
+//   • Оператор '&' (конкатенация) — на уровне additive(), левоассоциативный.
 //   • Остальное без изменений.
 
 const BARE_STRING_WORDS = new Set([
@@ -243,7 +244,8 @@ class Parser {
 
   additive() {
     let left = this.multiplicative();
-    while (this.peek().kind === "OP" && (this.peek().value === "+" || this.peek().value === "-")) {
+    while (this.peek().kind === "OP" &&
+           (this.peek().value === "+" || this.peek().value === "-" || this.peek().value === "&")) {
       const op = this.eat().value;
       left = BinOp(op, left, this.multiplicative());
     }

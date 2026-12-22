@@ -8,6 +8,7 @@
 //   • НОВОЕ: ctx.warn + ctx.currentLine — для statistical.js
 //   • НОВОЕ: скалярный BinOp — несовместимые типы (число + строка и т.п.)
 //     возвращают None, а не конкатенируют. Исключение: строка + строка.
+//   • НОВОЕ: оператор '&' — конкатенация как строк (None → "").
 
 class BreakSignal { constructor() {} }
 const _PRINT_MAX_ROWS = 50;
@@ -593,6 +594,19 @@ class Interp {
           if (bN && (isStr(a) || isBool(a))) return true;
           return false;
         };
+
+        // '&' — конкатенация как строк. None → "", bool → "true"/"false",
+        // числа — как в print (целые без .0, дробные до 4 знаков).
+        const ampToString = (v) => {
+          if (v === null || v === undefined) return "";
+          if (typeof v === "boolean") return v ? "true" : "false";
+          if (typeof v === "number") return Number.isInteger(v) ? String(v) : String(Math.round(v * 1e4) / 1e4);
+          if (typeof v === "string") return v;
+          return String(v);
+        };
+        if (e.op === "&") {
+          return ampToString(l) + ampToString(r);
+        }
 
         const arith = (op) => {
           if (op === "+" && isStr(l) && isStr(r)) return l + r;

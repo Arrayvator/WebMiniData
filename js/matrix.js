@@ -4,6 +4,9 @@
 //   • _binScalar: арифметика с несовместимыми типами (число + строка,
 //     число * bool и т.п.) возвращает None, а не конкатенирует строки.
 //     Исключение: строка + строка → конкатенация (это осознанное сложение строк).
+//   • _binScalar: добавлен оператор '&' — конкатенация как строк.
+//     None с любой стороны → пустая строка. bool → "true"/"false".
+//     Числа — как в print (целые без .0, дробные до 4 знаков).
 //   • Остальное без изменений.
 
 function _specToString(spec) {
@@ -26,6 +29,8 @@ function _specToString(spec) {
 //
 // Несовместимые типы (число + строка, число * bool и т.п.) → None.
 // Исключение: строка + строка → конкатенация.
+//
+// Оператор '&' — конкатенация как строк (не трогает '+').
 // ============================================================
 function _isNumScalar(v) { return typeof v === "number" && !Number.isNaN(v); }
 function _isStrScalar(v) { return typeof v === "string"; }
@@ -43,6 +48,19 @@ function _arithMismatch(x, y) {
   return false;
 }
 
+// Преобразование значения в строку для оператора '&'.
+// None → "" (пустая строка), bool → "true"/"false",
+// числа — как в print (целые без .0, дробные до 4 знаков).
+function _ampToString(v) {
+  if (v === null || v === undefined) return "";
+  if (typeof v === "boolean") return v ? "true" : "false";
+  if (typeof v === "number") {
+    return Number.isInteger(v) ? String(v) : String(Math.round(v * 1e4) / 1e4);
+  }
+  if (typeof v === "string") return v;
+  return String(v);
+}
+
 function _binScalar(op, x, y) {
   const isNone = (v) => v === null || v === undefined;
 
@@ -55,6 +73,9 @@ function _binScalar(op, x, y) {
       if (_isStrScalar(x) && _isStrScalar(y)) return x + y;
       if (_arithMismatch(x, y)) return null;
       return x + y;
+
+    case "&":
+      return _ampToString(x) + _ampToString(y);
 
     case "-":
       if (isNone(x) && isNone(y)) return null;
