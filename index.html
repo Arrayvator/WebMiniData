@@ -16128,7 +16128,158 @@ ${runtimeJs}
 </body>
 </html>`;
 }</script>
-<script type="text/plain" id="src-js-app">// app.js — UI: запуск / открытие / сохранение / меню Правка / настройки / экспорт / рабочая папка / листы
+<script type="text/plain" id="src-js-app">function initApp() {
+  const textarea = document.getElementById("editor");
+  if (!textarea) {
+    console.warn("app.js: #editor not found — init cancelled");
+    return;
+  }
+  if (editor) return;
+
+  // Страховка: если CodeMirror ещё не загрузился (CDN с defer/медленный),
+  // ждём его появления, потом инициализируем.
+  if (typeof CodeMirror === "undefined") {
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries++;
+      if (typeof CodeMirror !== "undefined") {
+        clearInterval(timer);
+        initApp();
+      } else if (tries > 200) { // ~20 секунд
+        clearInterval(timer);
+        console.error("app.js: CodeMirror не загрузился за 20 секунд");
+      }
+    }, 100);
+    return;
+  }
+
+  editor = CodeMirror.fromTextArea(textarea, {
+    mode: "scriptar",
+    theme: "monokai",
+    lineNumbers: true,
+    autoCloseBrackets: true,
+    matchBrackets: true,
+    indentUnit: 4,
+    tabSize: 4,
+    indentWithTabs: false,
+    lineWrapping: false,
+    viewportMargin: Infinity,
+    extraKeys: {
+      "Ctrl-Space": "autocomplete",
+      "Ctrl-Z": (cm) => cm.undo(),
+      "Ctrl-Y": (cm) => cm.redo(),
+      "Ctrl-Shift-Z": (cm) => cm.redo(),
+      "Ctrl-F": () => doFind(),
+      "Ctrl-H": () => doReplace(),
+      "Ctrl-G": () => doGotoLine(),
+      "Tab": (cm) => {
+        if (cm.state.completionActive) {
+          cm.state.completionActive.pick();
+          return;
+        }
+        cm.replaceSelection("    ");
+      },
+    },
+  });
+
+  editor.on("inputRead", (cm, change) => {
+    if (change.origin !== "+input") return;
+    const last = change.text[0];
+    if (!last) return;
+    if (!/[A-Za-zА-Яа-я_]/.test(last[last.length - 1])) return;
+    cm.showHint({ hint: scriptArHints, completeSingle: false });
+  });
+
+  editor.on("change", () => {
+    _syncActiveSheetCode();
+    _saveSheetsToStorage();
+  });
+
+  editor.setSize("100%", "100%");
+
+  // Загружаем настройки. Если настроек нет, loadSettings() вернет дефолтные.
+  currentSettings = loadSettings();
+
+  // Принудительно ставим английский язык, если в localStorage не было выбора
+  if (!localStorage.getItem("scriptar.settings")) {
+      currentSettings.language = 'en';
+  }
+
+  applyAll(editor, currentSettings);
+  applyI18n();
+
+  initSheets();
+
+  _updateWorkingFolderDisplay();
+
+  document.addEventListener("click", (e) => {
+    const menu = document.getElementById("editMenu");
+    if (!menu) return;
+    if (!menu.classList.contains("open")) return;
+    if (menu.contains(e.target)) return;
+    if (e.target.closest(".dropdown")) return;
+    menu.classList.remove("open");
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      document.getElementById("editMenu")?.classList.remove("open");
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+      e.preventDefault();
+      saveFile();
+    }
+  });
+
+  const wrapper = editor.getWrapperElement();
+  wrapper.addEventListener("click", (e) => {
+    if (editor.somethingSelected()) return;
+    if (editor.state.completionActive) return;
+
+    const pos = editor.getCursor();
+    const line = editor.getLine(pos.line) || "";
+    if (!line) return;
+
+    const re = /[A-Za-zА-Яа-я_][A-Za-zА-Яа-я0-9_]*/g;
+    let word = null;
+    let m;
+    while ((m = re.exec(line)) !== null) {
+      const start = m.index;
+      const end = start + m[0].length;
+      if (pos.ch >= start && pos.ch <= end) { word = m[0]; break; }
+      if (start > pos.ch) break;
+    }
+    if (!word) return;
+
+    const key = word.toLowerCase();
+
+    if (window.SCRIPTAR_HELP_INDEX) {
+      for (const group of window.SCRIPTAR_HELP_INDEX.groups) {
+        const item = group.items.find(it => String(it.fn).toLowerCase() === key);
+        if (item && item.file) {
+          e.preventDefault();
+          const isEn = (typeof getLang === "function" ? getLang() : "en") === "en";
+          const url = `help/${item.file}?lang=${isEn ? "en" : "ru"}`;
+
+          const helpLink = document.getElementById("help-link");
+          if (helpLink) {
+            helpLink.href = url;
+            helpLink.click();
+          } else {
+            window.open(url, "_blank");
+          }
+
+          setTimeout(() => editor.focus(), 0);
+          return;
+        }
+      }
+    }
+  });
+}
+
+
+
+// app.js — UI: запуск / открытие / сохранение / меню Правка / настройки / экспорт / рабочая папка / листы
 let editor = null;
 let currentSettings = null;
 let currentFileName = null;
@@ -32790,6 +32941,157 @@ ${runtimeJs}
 }
 
 /* ==== js/app.js ==== */
+function initApp() {
+  const textarea = document.getElementById("editor");
+  if (!textarea) {
+    console.warn("app.js: #editor not found — init cancelled");
+    return;
+  }
+  if (editor) return;
+
+  // Страховка: если CodeMirror ещё не загрузился (CDN с defer/медленный),
+  // ждём его появления, потом инициализируем.
+  if (typeof CodeMirror === "undefined") {
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries++;
+      if (typeof CodeMirror !== "undefined") {
+        clearInterval(timer);
+        initApp();
+      } else if (tries > 200) { // ~20 секунд
+        clearInterval(timer);
+        console.error("app.js: CodeMirror не загрузился за 20 секунд");
+      }
+    }, 100);
+    return;
+  }
+
+  editor = CodeMirror.fromTextArea(textarea, {
+    mode: "scriptar",
+    theme: "monokai",
+    lineNumbers: true,
+    autoCloseBrackets: true,
+    matchBrackets: true,
+    indentUnit: 4,
+    tabSize: 4,
+    indentWithTabs: false,
+    lineWrapping: false,
+    viewportMargin: Infinity,
+    extraKeys: {
+      "Ctrl-Space": "autocomplete",
+      "Ctrl-Z": (cm) => cm.undo(),
+      "Ctrl-Y": (cm) => cm.redo(),
+      "Ctrl-Shift-Z": (cm) => cm.redo(),
+      "Ctrl-F": () => doFind(),
+      "Ctrl-H": () => doReplace(),
+      "Ctrl-G": () => doGotoLine(),
+      "Tab": (cm) => {
+        if (cm.state.completionActive) {
+          cm.state.completionActive.pick();
+          return;
+        }
+        cm.replaceSelection("    ");
+      },
+    },
+  });
+
+  editor.on("inputRead", (cm, change) => {
+    if (change.origin !== "+input") return;
+    const last = change.text[0];
+    if (!last) return;
+    if (!/[A-Za-zА-Яа-я_]/.test(last[last.length - 1])) return;
+    cm.showHint({ hint: scriptArHints, completeSingle: false });
+  });
+
+  editor.on("change", () => {
+    _syncActiveSheetCode();
+    _saveSheetsToStorage();
+  });
+
+  editor.setSize("100%", "100%");
+
+  // Загружаем настройки. Если настроек нет, loadSettings() вернет дефолтные.
+  currentSettings = loadSettings();
+
+  // Принудительно ставим английский язык, если в localStorage не было выбора
+  if (!localStorage.getItem("scriptar.settings")) {
+      currentSettings.language = 'en';
+  }
+
+  applyAll(editor, currentSettings);
+  applyI18n();
+
+  initSheets();
+
+  _updateWorkingFolderDisplay();
+
+  document.addEventListener("click", (e) => {
+    const menu = document.getElementById("editMenu");
+    if (!menu) return;
+    if (!menu.classList.contains("open")) return;
+    if (menu.contains(e.target)) return;
+    if (e.target.closest(".dropdown")) return;
+    menu.classList.remove("open");
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      document.getElementById("editMenu")?.classList.remove("open");
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+      e.preventDefault();
+      saveFile();
+    }
+  });
+
+  const wrapper = editor.getWrapperElement();
+  wrapper.addEventListener("click", (e) => {
+    if (editor.somethingSelected()) return;
+    if (editor.state.completionActive) return;
+
+    const pos = editor.getCursor();
+    const line = editor.getLine(pos.line) || "";
+    if (!line) return;
+
+    const re = /[A-Za-zА-Яа-я_][A-Za-zА-Яа-я0-9_]*/g;
+    let word = null;
+    let m;
+    while ((m = re.exec(line)) !== null) {
+      const start = m.index;
+      const end = start + m[0].length;
+      if (pos.ch >= start && pos.ch <= end) { word = m[0]; break; }
+      if (start > pos.ch) break;
+    }
+    if (!word) return;
+
+    const key = word.toLowerCase();
+
+    if (window.SCRIPTAR_HELP_INDEX) {
+      for (const group of window.SCRIPTAR_HELP_INDEX.groups) {
+        const item = group.items.find(it => String(it.fn).toLowerCase() === key);
+        if (item && item.file) {
+          e.preventDefault();
+          const isEn = (typeof getLang === "function" ? getLang() : "en") === "en";
+          const url = `help/${item.file}?lang=${isEn ? "en" : "ru"}`;
+
+          const helpLink = document.getElementById("help-link");
+          if (helpLink) {
+            helpLink.href = url;
+            helpLink.click();
+          } else {
+            window.open(url, "_blank");
+          }
+
+          setTimeout(() => editor.focus(), 0);
+          return;
+        }
+      }
+    }
+  });
+}
+
+
+
 // app.js — UI: запуск / открытие / сохранение / меню Правка / настройки / экспорт / рабочая папка / листы
 let editor = null;
 let currentSettings = null;
