@@ -13,12 +13,17 @@
 //   • Добавлен js/funcs/random.js — генератор случайных чисел
 //     (random / случ). Регистрируется в реестре, доступен
 //     и в редакторе, и в экспортированном HTML.
+//
+// ВАЖНО (версия 18):
+//   • Добавлен js/funcs/filterdate.js — фильтрация по диапазону дат
+//     (filterdate / datefilter / фильтрдат). Доступен
+//     и в редакторе, и в экспортированном HTML.
 
 const RUNTIME_FILES = [
   // help (обязательно для работы справки и примеров)
   "help/help-index.js",
   "help/highlight.js",
-  "help/examples.js",   // <--- ДОБАВЛЕНО
+  "help/examples.js",   // <--- ДОБАВЛЕНО (версия 16)
 
   // библиотеки и утилиты
   "js/i18n.js",
@@ -32,6 +37,7 @@ const RUNTIME_FILES = [
   "js/funcs/random.js",        // <--- ДОБАВЛЕНО (версия 17)
   "js/funcs/size.js",
   "js/funcs/filterif.js",
+  "js/funcs/filterdate.js",    // <--- ДОБАВЛЕНО (версия 18)
   "js/funcs/sort.js",
   "js/funcs/append.js",
   "js/funcs/deleteif.js",
