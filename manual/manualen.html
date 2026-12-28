@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WebMiniData — AI manual</title>
+<meta name="description" content="Download manual-en.txt — a WebMiniData syntax guide for AI. Upload the file to an AI chat and it can generate code.">
+<link rel="canonical" href="https://username.github.io/webminidata/manual/manualen.html">
+<link rel="alternate" hreflang="ru" href="https://username.github.io/webminidata/manual/manualrus.html">
+<link rel="alternate" hreflang="en" href="https://username.github.io/webminidata/manual/manualen.html">
+<style>
+  :root {
+    --bg: #1e1e1e;
+    --panel: #252526;
+    --border: #3a3a3a;
+    --text: #ddd;
+    --muted: #999;
+    --accent: #b5e8b5;
+    --link: #4aa3ff;
+    --code-bg: #151515;
+    --code-text: #b5e8b5;
+    --warn: #f0c674;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.6;
+    font-size: 15px;
+    padding: 24px 20px 80px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  h1 { color: var(--accent); font-size: 26px; margin: 0 0 6px; }
+  .lead { color: #bbb; font-size: 15px; margin: 0 0 18px; }
+  code {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-family: ui-monospace, Consolas, "Courier New", monospace;
+    font-size: 13.5px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 14px 16px;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-family: ui-monospace, Consolas, "Courier New", monospace;
+    font-size: 13.5px;
+    line-height: 1.55;
+    border: 1px solid var(--border);
+    margin: 10px 0;
+  }
+  pre code { background: transparent; padding: 0; color: inherit; }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg);
+    padding: 10px 0;
+    margin: 0 0 18px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .toolbar button, .toolbar a.btn {
+    background: #333;
+    color: #eee;
+    border: 1px solid #555;
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-size: 13.5px;
+    cursor: pointer;
+    font-family: inherit;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.1s, border-color 0.1s;
+  }
+  .toolbar button:hover, .toolbar a.btn:hover {
+    background: #444;
+    border-color: #777;
+  }
+  .toolbar button.primary, .toolbar a.btn.primary {
+    background: #0a84ff;
+    border-color: #0a84ff;
+    color: #fff;
+    font-weight: 600;
+  }
+  .toolbar button.primary:hover, .toolbar a.btn.primary:hover {
+    background: #0066cc; border-color: #0066cc;
+  }
+  .toolbar .spacer { flex: 1; }
+  .toolbar .lang { font-size: 13px; color: var(--muted); }
+  .toolbar .lang a { margin: 0 4px; }
+  .toolbar .lang .active { color: var(--accent); font-weight: 600; }
+
+  .callout {
+    background: var(--panel);
+    border-left: 4px solid var(--link);
+    padding: 12px 16px;
+    border-radius: 4px;
+    margin: 14px 0;
+    font-size: 14px;
+    color: #ccc;
+  }
+  .callout.warn { border-left-color: var(--warn); }
+  .callout.ok { border-left-color: var(--accent); }
+
+  /* "What is this file" card */
+  .ai-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin: 18px 0;
+  }
+  .ai-card h2 {
+    color: var(--accent);
+    font-size: 18px;
+    margin: 0 0 10px;
+  }
+  .ai-card p { margin: 0 0 10px; color: #ccc; }
+  .ai-card ol { margin: 0; padding-left: 22px; color: #ccc; }
+  .ai-card ol li { margin-bottom: 6px; }
+  .ai-card .file-badge {
+    display: inline-block;
+    background: var(--code-bg);
+    color: var(--code-text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 13px;
+    margin: 0 4px 4px 0;
+  }
+
+  /* Big "all at once" block */
+  #all-code-wrap {
+    margin-top: 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  #all-code-wrap .head {
+    background: var(--panel);
+    padding: 8px 14px;
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  #all-code-wrap .head b { color: var(--accent); }
+  #all-code {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    max-height: none;
+    white-space: pre;
+    overflow-x: auto;
+    padding: 16px 18px;
+    font-size: 13px;
+  }
+  #all-code.loading { color: #888; font-style: italic; }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <a class="btn primary" id="downloadBtn" href="manual-en.txt" download="manual-en.txt">⬇ Download AI manual (.txt)</a>
+  <button id="copyAllBtn" type="button">📋 Copy all</button>
+  <span class="spacer"></span>
+  <span class="lang">
+    <a href="manualrus.html" hreflang="ru">RU</a> ·
+    <span class="active">EN</span>
+  </span>
+  <a class="btn" href="../index.html">← Back to editor</a>
+</div>
+
+<h1>AI manual</h1>
+<p class="lead">
+  Download <span class="file-badge">manual-en.txt</span> and upload it to an AI chat —
+  it will understand WebMiniData syntax and generate code for your task.
+</p>
+
+<!-- ============ WHAT IS THIS FILE ============ -->
+<div class="ai-card">
+  <h2>📦 What is this file and what to do with it</h2>
+  <p>
+    <span class="file-badge">manual-en.txt</span> is a plain-text file with the full
+    WebMiniData syntax description and code examples. It is written specifically for AI.
+  </p>
+  <p><b>How to use:</b></p>
+  <ol>
+    <li>Click <b>«⬇ Download AI manual (.txt)»</b> — the file is saved to your computer.</li>
+    <li>Open an AI chat (ChatGPT, Claude, etc.) and <b>upload the downloaded file</b> as an attachment.</li>
+    <li>Describe your task, e.g.: <i>“Write WebMiniData code that opens a CSV, filters rows by the "Dept" == "IT" column, and calculates the average salary.”</i></li>
+    <li>The AI will generate ready-to-use code — paste it into the WebMiniData editor and press ▶ Run.</li>
+  </ol>
+</div>
+
+<div class="callout ok">
+  <b>Why it works:</b> the file contains all functions, slice syntax, operators and examples.
+  The AI reads it as instructions and generates code compatible with WebMiniData.
+</div>
+
+<div class="callout warn">
+  If you downloaded a fresh version and see strange behavior — refresh the page cache with F5.
+</div>
+
+<!-- ============ FULL BLOCK ============ -->
+<div id="all-code-wrap">
+  <div class="head">
+    <span>📦 Full manual text</span>
+    <span><b>Everything below</b> is included in the downloadable file</span>
+  </div>
+<pre id="all-code" class="loading">Loading…</pre>
+</div>
+
+<div class="callout" style="margin-top:22px;">
+  <b>Hint for AI.</b> Add your task to the uploaded file, for example:
+  <i>“Write WebMiniData code that opens a CSV, filters rows by the "Dept" == "IT" column,
+  calculates the average salary per department, and builds a bar chart.”</i>
+</div>
+
+<!-- ============ TEXT LOADING ============ -->
+<script src="webminidata-codes-en.js"></script>
+<script>
+(function () {
+  var pre = document.getElementById("all-code");
+  if (window.MANUAL_TEXT_EN) {
+    pre.textContent = window.MANUAL_TEXT_EN;
+    pre.classList.remove("loading");
+  } else {
+    pre.textContent =
+      "Failed to load webminidata-codes-en.js\n\n" +
+      "Check that the file is next to manualen.html in the manual/ folder.\n" +
+      "If the file exists — refresh the page (Ctrl+F5).";
+  }
+})();
+</script>
+
+<!-- ============ COPY / DOWNLOAD ============ -->
+<script>
+(function () {
+  const btn = document.getElementById("copyAllBtn");
+  const pre = document.getElementById("all-code");
+
+  btn.addEventListener("click", async () => {
+    const text = pre.textContent;
+    const idle = "📋 Copy all";
+    const ok = "✅ Copied!";
+    const fail = "❌ Failed";
+
+    let success = false;
+
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        success = true;
+      } catch (e) { console.warn(e); }
+    }
+
+    if (!success) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        success = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (e) { console.warn(e); }
+    }
+
+    btn.textContent = success ? ok : fail;
+    setTimeout(() => { btn.textContent = idle; }, 2000);
+
+    if (!success) {
+      alert("Could not copy automatically. Select the text in the block below and press Ctrl+C.");
+    }
+  });
+
+  // Download button: link points to manual-en.txt (download="manual-en.txt").
+  // If the file is missing — fall back to downloading text from #all-code.
+  const dl = document.getElementById("downloadBtn");
+  dl.addEventListener("click", async (e) => {
+    try {
+      const r = await fetch("manual-en.txt", { method: "HEAD", cache: "no-store" });
+      if (r.ok) return; // file exists — let the browser download it via the link
+    } catch (_) { /* ignore */ }
+
+    // File missing — download text from #all-code as manual-en.txt
+    e.preventDefault();
+    const text = pre.textContent;
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "manual-en.txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+})();
+</script>
+
+</body>
+</html>
