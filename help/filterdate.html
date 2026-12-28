@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>filterdate — ScriptAr</title>
+<style>
+  body { margin: 0; padding: 24px; background: #1e1e1e; color: #ddd; font-family: system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.5; }
+  .top-bar { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+  button { background: #333; color: #eee; border: 0; border-radius: 4px; padding: 8px 16px; font-size: 13px; cursor: pointer; }
+  button:hover { background: #444; }
+  .lang-switch { display: flex; gap: 6px; margin-left: auto; }
+  .lang-switch button { background: #262626; color: #ddd; border: 1px solid #444; padding: 6px 12px; font-size: 12px; }
+  .lang-switch button.active { background: #0a84ff; color: #fff; border-color: #0a84ff; }
+  h1 { font-size: 20px; margin: 0 0 10px; color: #fff; }
+  h2 { font-size: 16px; margin: 24px 0 8px; color: #fff; }
+  p { margin: 8px 0; }
+  ul { margin: 8px 0; padding-left: 22px; }
+  li { margin: 4px 0; }
+  pre { background: #151515; color: #b5e8b5; padding: 16px; margin: 16px 0; border-radius: 6px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; line-height: 1.5; white-space: pre; }
+  .hl-kw { color: #f92672; }
+  .hl-str { color: #e6db74; }
+  .hl-num { color: #ae81ff; }
+  .hl-atom { color: #66d9ef; }
+  .hl-fn { color: #a6e22e; text-decoration: none; }
+  .hl-comment { color: #75715e; font-style: italic; }
+  .lang-block { display: none; }
+  .lang-block.active { display: block; }
+  .info-box { background: #2a2a2a; border-left: 4px solid #0a84ff; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: 14px; }
+  .warn-box { background: #2a2519; border-left: 4px solid #f0c674; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: 14px; color: #e8d9a8; }
+  code.inline { background: #151515; color: #b5e8b5; padding: 1px 5px; border-radius: 3px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button onclick="closeOrBack()">✕ Закрыть</button>
+  <div class="lang-switch">
+    <button data-lang="ru">RU</button>
+    <button data-lang="en">EN</button>
+  </div>
+</div>
+
+<!-- РУССКАЯ ВЕРСИЯ -->
+<div class="lang-block" id="lang-ru">
+  <h1>filterdate() — Фильтрация по диапазону дат</h1>
+  <p>Оставляет только те строки, где дата в указанном столбце попадает в диапазон «от … до …» (границы включительно).</p>
+
+  <h2>Синтаксис</h2>
+  <pre><code>filterdate(срез, "формат", "от", "до")
+datefilter(срез, "формат", "от", "до")
+фильтрдат(срез, "формат", "от", "до")</code></pre>
+
+  <div class="info-box">
+    <b>Параметры:</b><br>
+    • <code class="inline">срез</code> — срез столбца с датами: <code class="inline">m[:, "Date"]</code> или <code class="inline">m[:, 2]</code>.<br>
+    • <code class="inline">формат</code> — один из: <code class="inline">"DD.MM.YYYY"</code>, <code class="inline">"YYYY.MM.DD"</code>, <code class="inline">"DD.MM.YY"</code>, <code class="inline">"DD-MM-YYYY"</code>.<br>
+    • <code class="inline">от</code>, <code class="inline">до</code> — границы диапазона (включительно). Спец-слово <code class="inline">"today"</code> заменяется на сегодняшнюю дату в том же формате.
+  </div>
+
+  <h2>Поведение</h2>
+  <ul>
+    <li>Пустые ячейки (<code class="inline">null</code>, <code class="inline">""</code>) — молча пропускаются.</li>
+    <li>Невалидные даты (<code class="inline">"abc"</code>, <code class="inline">"99.99.2024"</code>) — строка не попадает в результат, в конце выводится предупреждение: «пропущено N строк из-за невалидной даты».</li>
+    <li>Заголовок сохраняется.</li>
+    <li>Возвращает <b>новую</b> матрицу (как <code class="inline">filterif</code>) — исходную не меняет.</li>
+    <li>Если <code class="inline">от</code> позже, чем <code class="inline">до</code> — ошибка <code class="inline">FILTERDATE_INVERTED_RANGE</code>.</li>
+  </ul>
+
+  <h2>Пример 1. Базовый</h2>
+  <pre><code>m = ["Name", "Date";
+     "Anna", "15.03.2024";
+     "Bob",  "01.07.2024";
+     "Sveta","abc";
+     "Gosha","";
+     "Dasha","28.12.2024"]
+
+r = filterdate(m[:, "Date"], "DD.MM.YYYY", "01.01.2024", "31.12.2024")
+print(r)
+
+/*
+Вывод в консоли:
+
+filterdate: skipped 1 rows due to invalid date /
+filterdate: пропущено 1 строк из-за невалидной даты
+
+Name    Date
+Anna    15.03.2024
+Bob     01.07.2024
+Dasha   28.12.2024
+*/</code></pre>
+
+  <h2>Пример 2. «today» в границах</h2>
+  <p>Берём всё, что не позже сегодняшнего дня.</p>
+  <pre><code>m = ["Date";
+     "01.01.2024";
+     "01.01.2025"]
+
+r = datefilter(m[:, "Date"], "DD.MM.YYYY", "01.01.2020", "today")
+print(r)
+
+/*
+Вывод в консоли (при сегодня = 2026-12-28):
+
+Date
+01.01.2024
+01.01.2025
+*/</code></pre>
+
+  <h2>Пример 3. Формат YYYY.MM.DD</h2>
+  <pre><code>m = ["Date";
+     "2024.03.15";
+     "2024.07.01";
+     "2024.12.31";
+     "2025.01.15"]
+
+r = filterdate(m[:, "Date"], "YYYY.MM.DD", "2024.01.01", "2024.12.31")
+print(r)
+
+/*
+Вывод в консоли:
+
+Date
+2024.03.15
+2024.07.01
+2024.12.31
+*/</code></pre>
+
+  <h2>Пример 4. Формат DD.MM.YY (короткий год)</h2>
+  <p>Год <code class="inline">24</code> → 2024, <code class="inline">25</code> → 2025, <code class="inline">99</code> → 1999.</p>
+  <pre><code>m = ["Date";
+     "15.03.24";
+     "01.07.24";
+     "10.01.25"]
+
+r = фильтрдат(m[:, "Date"], "DD.MM.YY", "01.01.24", "31.12.24")
+print(r)
+
+/*
+Вывод в консоли:
+
+Date
+15.03.24
+01.07.24
+*/</code></pre>
+
+  <h2>Пример 5. Инвертированный диапазон</h2>
+  <div class="warn-box">
+    Если <code class="inline">от</code> позже, чем <code class="inline">до</code> — ошибка <code class="inline">FILTERDATE_INVERTED_RANGE</code>.
+  </div>
+  <pre><code>m = ["Date"; "15.03.2024"]
+// r = filterdate(m[:, "Date"], "DD.MM.YYYY", "31.12.2024", "01.01.2024")
+// ↑ вызовет ошибку:
+// filterdate: "from" (31.12.2024) is later than "to" (01.01.2024). Swap them /
+// filterdate: "от" (31.12.2024) позже, чем "до" (01.01.2024). Поменяйте местами</code></pre>
+
+  <h2>Пример 6. Комбинация с sort</h2>
+  <pre><code>m = ["Name", "Date";
+     "Anna", "15.03.2024";
+     "Bob",  "01.07.2024";
+     "Dasha","28.12.2024";
+     "Egor", "05.05.2024"]
+
+r = filterdate(m[:, "Date"], "DD.MM.YYYY", "01.01.2024", "30.06.2024")
+r = sort(r[:, "Name"], AZ)
+print(r)
+
+/*
+Вывод в консоли:
+
+Name    Date
+Anna    15.03.2024
+Egor    05.05.2024
+*/</code></pre>
+
+  <h2>Типичные ошибки</h2>
+  <ul>
+    <li><code class="inline">FILTERDATE_BAD_ARGS</code> — не 4 аргумента.</li>
+    <li><code class="inline">FILTERDATE_BAD_SLICE</code> — первый аргумент не срез столбца <code class="inline">m[:, "X"]</code>.</li>
+    <li><code class="inline">FILTERDATE_BAD_FORMAT</code> — формат не из списка выше.</li>
+    <li><code class="inline">FILTERDATE_BAD_BOUND</code> — граница не строка и не <code class="inline">"today"</code>.</li>
+    <li><code class="inline">FILTERDATE_BOUND_PARSE_FAILED</code> — граница не парсится в указанном формате.</li>
+    <li><code class="inline">FILTERDATE_INVERTED_RANGE</code> — «от» позже, чем «до».</li>
+  </ul>
+</div>
+
+<!-- АНГЛИЙСКАЯ ВЕРСИЯ -->
+<div class="lang-block" id="lang-en">
+  <h1>filterdate() — Filter by date range</h1>
+  <p>Keeps only rows whose date in the given column falls within the "from … to …" range (both bounds inclusive).</p>
+
+  <h2>Syntax</h2>
+  <pre><code>filterdate(slice, "format", "from", "to")
+datefilter(slice, "format", "from", "to")
+фильтрдат(slice, "format", "from", "to")</code></pre>
+
+  <div class="info-box">
+    <b>Parameters:</b><br>
+    • <code class="inline">slice</code> — a column slice with dates: <code class="inline">m[:, "Date"]</code> or <code class="inline">m[:, 2]</code>.<br>
+    • <code class="inline">format</code> — one of: <code class="inline">"DD.MM.YYYY"</code>, <code class="inline">"YYYY.MM.DD"</code>, <code class="inline">"DD.MM.YY"</code>, <code class="inline">"DD-MM-YYYY"</code>.<br>
+    • <code class="inline">from</code>, <code class="inline">to</code> — range bounds (inclusive). The special word <code class="inline">"today"</code> is replaced with today's date in the same format.
+  </div>
+
+  <h2>Behaviour</h2>
+  <ul>
+    <li>Empty cells (<code class="inline">null</code>, <code class="inline">""</code>) are silently skipped.</li>
+    <li>Invalid dates (<code class="inline">"abc"</code>, <code class="inline">"99.99.2024"</code>) — the row is not included, and a warning is printed at the end: "skipped N rows due to invalid date".</li>
+    <li>The header is preserved.</li>
+    <li>Returns a <b>new</b> matrix (like <code class="inline">filterif</code>) — the source is not modified.</li>
+    <li>If <code class="inline">from</code> is later than <code class="inline">to</code> — error <code class="inline">FILTERDATE_INVERTED_RANGE</code>.</li>
+  </ul>
+
+  <h2>Example 1. Basic</h2>
+  <pre><code>m = ["Name", "Date";
+     "Anna", "15.03.2024";
+     "Bob",  "01.07.2024";
+     "Sveta","abc";
+     "Gosha","";
+     "Dasha","28.12.2024"]
+
+r = filterdate(m[:, "Date"], "DD.MM.YYYY", "01.01.2024", "31.12.2024")
+print(r)
+
+/*
+Console output:
+
+filterdate: skipped 1 rows due to invalid date
+
+Name    Date
+Anna    15.03.2024
+Bob     01.07.2024
+Dasha   28.12.2024
+*/</code></pre>
+
+  <h2>Example 2. "today" in bounds</h2>
+  <p>Take everything not later than today.</p>
+  <pre><code>m = ["Date";
+     "01.01.2024";
+     "01.01.2025"]
+
+r = datefilter(m[:, "Date"], "DD.MM.YYYY", "01.01.2020", "today")
+print(r)
+
+/*
+Console output (if today = 2026-12-28):
+
+Date
+01.01.2024
+01.01.2025
+*/</code></pre>
+
+  <h2>Example 3. Format YYYY.MM.DD</h2>
+  <pre><code>m = ["Date";
+     "2024.03.15";
+     "2024.07.01";
+     "2024.12.31";
+     "2025.01.15"]
+
+r = filterdate(m[:, "Date"], "YYYY.MM.DD", "2024.01.01", "2024.12.31")
+print(r)
+
+/*
+Console output:
+
+Date
+2024.03.15
+2024.07.01
+2024.12.31
+*/</code></pre>
+
+  <h2>Example 4. Format DD.MM.YY (short year)</h2>
+  <p>Year <code class="inline">24</code> → 2024, <code class="inline">25</code> → 2025, <code class="inline">99</code> → 1999.</p>
+  <pre><code>m = ["Date";
+     "15.03.24";
+     "01.07.24";
+     "10.01.25"]
+
+r = datefilter(m[:, "Date"], "DD.MM.YY", "01.01.24", "31.12.24")
+print(r)
+
+/*
+Console output:
+
+Date
+15.03.24
+01.07.24
+*/</code></pre>
+
+  <h2>Example 5. Inverted range</h2>
+  <div class="warn-box">
+    If <code class="inline">from</code> is later than <code class="inline">to</code> — error <code class="inline">FILTERDATE_INVERTED_RANGE</code>.
+  </div>
+  <pre><code>m = ["Date"; "15.03.2024"]
+// r = filterdate(m[:, "Date"], "DD.MM.YYYY", "31.12.2024", "01.01.2024")
+// ↑ raises an error:
+// filterdate: "from" (31.12.2024) is later than "to" (01.01.2024). Swap them</code></pre>
+
+  <h2>Example 6. Combined with sort</h2>
+  <pre><code>m = ["Name", "Date";
+     "Anna", "15.03.2024";
+     "Bob",  "01.07.2024";
+     "Dasha","28.12.2024";
+     "Egor", "05.05.2024"]
+
+r = filterdate(m[:, "Date"], "DD.MM.YYYY", "01.01.2024", "30.06.2024")
+r = sort(r[:, "Name"], AZ)
+print(r)
+
+/*
+Console output:
+
+Name    Date
+Anna    15.03.2024
+Egor    05.05.2024
+*/</code></pre>
+
+  <h2>Typical errors</h2>
+  <ul>
+    <li><code class="inline">FILTERDATE_BAD_ARGS</code> — not 4 arguments.</li>
+    <li><code class="inline">FILTERDATE_BAD_SLICE</code> — first argument is not a column slice <code class="inline">m[:, "X"]</code>.</li>
+    <li><code class="inline">FILTERDATE_BAD_FORMAT</code> — format not in the list above.</li>
+    <li><code class="inline">FILTERDATE_BAD_BOUND</code> — bound is not a string and not <code class="inline">"today"</code>.</li>
+    <li><code class="inline">FILTERDATE_BOUND_PARSE_FAILED</code> — bound cannot be parsed with the given format.</li>
+    <li><code class="inline">FILTERDATE_INVERTED_RANGE</code> — "from" is later than "to".</li>
+  </ul>
+</div>
+
+<script>
+function detectLang() {
+  const params = new URLSearchParams(location.search);
+  const q = (params.get("lang") || "").toLowerCase();
+  if (q === "ru" || q === "en") return q;
+  return "ru";
+}
+let LANG = detectLang();
+function applyLang(l) {
+  LANG = l;
+  document.querySelectorAll('.lang-block').forEach(el => el.classList.toggle('active', el.id === 'lang-'+l));
+  document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+}
+document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+applyLang(LANG);
+
+function closeOrBack() {
+  window.close();
+  setTimeout(() => { window.location.href = "index.html"; }, 100);
+}
+</script>
+<script src="highlight.js"></script>
+</body>
+</html>
