@@ -209,6 +209,13 @@ window.SCRIPTAR_HELP_INDEX = {
     {
       title: { ru: "Даты", en: "Dates" },
       items: [
+        { fn: "filterdate", file: "filterdate.html",
+          short: { ru: "Фильтр строк по диапазону дат: filterdate(m[:, \"Date\"], \"DD.MM.YYYY\", \"01.01.2024\", \"31.12.2024\")",
+                   en: "Filter rows by date range: filterdate(m[:, \"Date\"], \"DD.MM.YYYY\", \"01.01.2024\", \"31.12.2024\")" } },
+        { fn: "datefilter", file: "filterdate.html",
+          short: { ru: "Алиас filterdate", en: "Alias of filterdate" } },
+        { fn: "фильтрдат",  file: "filterdate.html",
+          short: { ru: "Алиас filterdate (русское название)", en: "Alias of filterdate (Russian name)" } },
         { fn: "datenow",      file: "dates/datenow.html",      short: { ru: "Текущая дата", en: "Current date" } },
         { fn: "timenow",      file: "dates/timenow.html",      short: { ru: "Текущее время", en: "Current time" } },
         { fn: "timestamp",    file: "dates/timestamp.html",    short: { ru: "Текущая дата и время", en: "Current date and time" } },

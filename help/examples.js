@@ -258,6 +258,58 @@ m[2, end] = 25
 m[3, end] = 30
 print(m)`
   },
+  {
+    id: "random",
+    category: { ru: "Базовые операции", en: "Basics" },
+    title: { ru: "Случайные числа (random)", en: "Random numbers (random)" },
+    desc: {
+      ru: "Генерирует случайные числа. Если оба конца диапазона целые и третий аргумент не указан — возвращает целое (включительно). Если указан третий аргумент — возвращает дробное с N цифрами после точки. Русский алиас: случ.",
+      en: "Generates random numbers. If both ends of the range are integers and the third argument is omitted — returns an integer (inclusive). If the third argument is given — returns a decimal with N digits after the point. Russian alias: случ."
+    },
+    code: `// Случайные числа: random и алиас случ
+// Random numbers: random and alias случ
+
+// 0..1 — дробное
+a = random()
+print("a =", a)
+
+// Целое 0..100
+b = random(100)
+print("b =", b)
+
+// Целое 1..100 (включительно)
+c = random(1, 100)
+print("c =", c)
+
+// Дробное 1..10 с 1 цифрой после точки
+d = random(1, 10, 1)
+print("d =", d)
+
+// Дробное 1.5..5.9 полной точности
+e = random(1.5, 5.9)
+print("e =", e)
+
+// Дробное 1.5..5.9 с 2 цифрами после точки
+f = random(1.5, 5.9, 2)
+print("f =", f)
+
+// Отрицательный диапазон, целое
+g = random(-5, 5)
+print("g =", g)
+
+// Алиас «случ» — то же самое
+h = случ(1, 100)
+print("h =", h)
+
+i = случ(1, 10, 2)
+print("i =", i)
+
+// В столбец: одно и то же число во все строки
+// (random — скалярная функция, вызывается один раз)
+m = ["X"; 1; 2; 3]
+m2 = addcolumn(m, "R", random(1, 100))
+print(m2)`
+  },
 
   // ============================================================
   // 2. ФИЛЬТРАЦИЯ И СОРТИРОВКА
@@ -738,6 +790,52 @@ print(t)
 
 v = is_valid_time("14:30:15")
 print(v)`
+  },
+
+  {
+    id: "filterdate",
+    category: { ru: "Даты", en: "Dates" },
+    title: { ru: "Фильтр по диапазону дат (filterdate)", en: "Filter by date range (filterdate)" },
+    desc: {
+      ru: "Оставляет строки, где дата попадает в диапазон «от … до …» (включительно). Поддерживает форматы DD.MM.YYYY, YYYY.MM.DD, DD.MM.YY, DD-MM-YYYY и спец-слово today. Пустые ячейки пропускаются молча, невалидные даты — с предупреждением.",
+      en: "Keeps rows whose date falls within the 'from … to …' range (inclusive). Supports DD.MM.YYYY, YYYY.MM.DD, DD.MM.YY, DD-MM-YYYY formats and the special word 'today'. Empty cells are skipped silently, invalid dates — with a warning."
+    },
+    code: `// Фильтр строк по диапазону дат
+// Filter rows by date range
+m = ["Name", "Date";
+     "Anna", "15.03.2024";
+     "Bob",  "01.07.2024";
+     "Sveta","abc";
+     "Gosha","";
+     "Dasha","28.12.2024"]
+
+// Оставить только даты из 2024 года
+// Keep only dates from 2024
+r = filterdate(m[:, "Date"], "DD.MM.YYYY", "01.01.2024", "31.12.2024")
+print(r)
+
+// Алиасы: datefilter(...) и фильтрдат(...)
+// Aliases: datefilter(...) and фильтрдат(...)
+r2 = datefilter(m[:, "Date"], "DD.MM.YYYY", "01.01.2024", "31.12.2024")
+print(r2)
+
+// Спец-слово "today" в границах
+// Special word "today" in bounds
+m2 = ["Date";
+      "01.01.2024";
+      "01.01.2025"]
+r3 = filterdate(m2[:, "Date"], "DD.MM.YYYY", "01.01.2020", "today")
+print(r3)
+
+// Другой формат: YYYY.MM.DD
+// Another format: YYYY.MM.DD
+m3 = ["Date";
+      "2024.03.15";
+      "2024.07.01";
+      "2024.12.31";
+      "2025.01.15"]
+r4 = filterdate(m3[:, "Date"], "YYYY.MM.DD", "2024.01.01", "2024.12.31")
+print(r4)`
   },
 
   // ============================================================
