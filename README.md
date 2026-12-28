@@ -17,7 +17,7 @@ WebMiniData is a lightweight scripting language for table processing and data an
 
 Here is how you filter a table by a condition:
 
-```js
+
 m = ["Name", "Dept", "Age";
      "Ann", "IT", 25;
      "Bob", "HR", 30;
@@ -33,7 +33,7 @@ Ann	IT	25
 Vic	IT	35
 Filter by a date range:
 
-js
+
 m = ["Name", "Date";
      "Anna",  "15.03.2024";
      "Bob",   "01.07.2024";
@@ -99,7 +99,7 @@ WebMiniData — это простой скриптовый язык для об�
 🚀 Быстрый пример
 Вот как отфильтровать таблицу по условию:
 
-js
+
 m = ["Name", "Dept", "Age";
      "Ann", "IT", 25;
      "Bob", "HR", 30;
@@ -115,7 +115,7 @@ Ann	IT	25
 Vic	IT	35
 Фильтр по диапазону дат:
 
-js
+
 m = ["Name", "Date";
      "Anna",  "15.03.2024";
      "Bob",   "01.07.2024";
