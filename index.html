@@ -721,6 +721,110 @@ li.CodeMirror-hint-active { background: #0a84ff; color: white; }
   }
 }
 
+/* ============================================================
+   === FORM ===  Модальные окна форм
+   ============================================================ */
+.wm-form-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.wm-form-window {
+  background: #252525;
+  border: 1px solid #444;
+  border-radius: 8px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  min-width: 340px;
+  max-width: 560px;
+  width: 100%;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #eee;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+}
+
+.wm-form-title {
+  padding: 12px 18px;
+  background: #2d2d2d;
+  border-bottom: 1px solid #444;
+  font-weight: 600;
+  color: #b5e8b5;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wm-form-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wm-form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wm-form-label {
+  color: #bbb;
+  font-size: 12px;
+}
+
+.wm-form-input {
+  background: #1a1a1a;
+  border: 1px solid #444;
+  border-radius: 4px;
+  padding: 7px 10px;
+  color: #eee;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.wm-form-input:focus {
+  border-color: #0a84ff;
+}
+
+textarea.wm-form-input {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.wm-form-btn {
+  background: #0a84ff;
+  color: #fff;
+  border: 0;
+  border-radius: 4px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.wm-form-btn:hover {
+  background: #0066cc;
+}
+
+.wm-form-btn:active {
+  background: #0055aa;
+}
+
 /* ==== css/player.css ==== */
 /* css/player.css — стили для WebMiniData-result.html (плеер).
  *
@@ -733,6 +837,7 @@ li.CodeMirror-hint-active { background: #0a84ff; color: white; }
  * Здесь только то, что реально используется в плеере:
  *   • printshow (модальное окно с таблицами)
  *   • .err (красный текст ошибок)
+ *   • формы (form.NAME { ... })
  */
 
 /* ---------- printshow: модальное окно ---------- */
@@ -894,6 +999,122 @@ li.CodeMirror-hint-active { background: #0a84ff; color: white; }
 /* ---------- Ошибки ---------- */
 .err {
   color: #ff6b6b;
+}
+
+/* ============================================================
+   === FORM ===  Модальные окна форм (для плеера)
+   ============================================================ */
+.wm-form-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.wm-form-window {
+  background: #252525;
+  border: 1px solid #444;
+  border-radius: 8px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  min-width: 340px;
+  max-width: 560px;
+  width: 100%;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #eee;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+}
+
+.wm-form-title {
+  padding: 12px 18px;
+  background: #2d2d2d;
+  border-bottom: 1px solid #444;
+  font-weight: 600;
+  color: #b5e8b5;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wm-form-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wm-form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wm-form-label {
+  color: #bbb;
+  font-size: 12px;
+}
+
+.wm-form-input {
+  background: #1a1a1a;
+  border: 1px solid #444;
+  border-radius: 4px;
+  padding: 7px 10px;
+  color: #eee;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.wm-form-input:focus {
+  border-color: #0a84ff;
+}
+
+textarea.wm-form-input {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.wm-form-btn {
+  background: #0a84ff;
+  color: #fff;
+  border: 0;
+  border-radius: 4px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.wm-form-btn:hover {
+  background: #0066cc;
+}
+
+.wm-form-btn:active {
+  background: #0055aa;
+}
+
+/* ---------- Адаптивность форм на телефонах ---------- */
+@media (max-width: 768px) {
+  .wm-form-window {
+    min-width: 0;
+    max-width: 100%;
+    max-height: 92vh;
+  }
+  .wm-form-overlay {
+    padding: 10px;
+  }
 }
 
 </style>
@@ -1196,7 +1417,7 @@ li.CodeMirror-hint-active { background: #0a84ff; color: white; }
   //
   // ⚠ Бампните эту строку вручную при релизе, когда менялись js/*:
   //   "2026-12-10-1" → "2026-12-10-2" и т.д.
-  window.SCRIPTAR_BUILD = "2026-12-10-3";
+  window.SCRIPTAR_BUILD = "2026-12-29-1";
 
   const V = window.SCRIPTAR_BUILD;
 
@@ -1256,6 +1477,7 @@ li.CodeMirror-hint-active { background: #0a84ff; color: white; }
     "js/funcs/parquet.js",
     "js/funcs/bigdata.js",
     "js/funcs/printshow.js",
+    "js/funcs/form.js",
 
     // language core
     "js/lexer.js",
@@ -1367,18 +1589,26 @@ window.SCRIPTAR_HELP_INDEX = {
     {
       title: { ru: "Базовое", en: "Basics" },
       items: [
-        { fn: "print",     file: "print.html", short: { ru: "Вывести значение в консоль", en: "Print a value to the console" } },
-        { fn: "println",   file: "print.html", short: { ru: "Вывести значение и перейти на новую строку", en: "Print a value and move to a new line" } },
-        { fn: "printshow", file: "print.html", short: { ru: "Показать таблицу в отдельном окне", en: "Show a table in a separate window" } }
+        { fn: "print",     file: "print.html",
+          keywords: "печать вывести консоль вывод",
+          short: { ru: "Вывести значение в консоль", en: "Print a value to the console" } },
+        { fn: "println",   file: "print.html",
+          keywords: "печать строка новая строка вывод",
+          short: { ru: "Вывести значение и перейти на новую строку", en: "Print a value and move to a new line" } },
+        { fn: "printshow", file: "print.html",
+          keywords: "показать таблица окно просмотр",
+          short: { ru: "Показать таблицу в отдельном окне", en: "Show a table in a separate window" } }
       ]
     },
     {
       title: { ru: "Срезы столбцов", en: "Column slices" },
       items: [
         { fn: "column", file: "slices.html", anchor: "column",
+          keywords: "столбец колонка срез имя номер",
           short: { ru: "Срез столбца по имени/номеру: m[column \"Отдел\"]",
                    en: "Column slice by name/number: m[column \"Dept\"]" } },
         { fn: ":",      file: "slices.html", anchor: "classic",
+          keywords: "срез двоеточие диапазон",
           short: { ru: "Классический срез: m[:, \"Отдел\"]",
                    en: "Classic slice: m[:, \"Dept\"]" } }
       ]
@@ -1387,6 +1617,7 @@ window.SCRIPTAR_HELP_INDEX = {
       title: { ru: "Условные выражения", en: "Conditional expressions" },
       items: [
         { fn: "case", file: "case.html", anchor: "ru",
+          keywords: "условие если то иначе case",
           short: { ru: "Условное выражение (поэлементно): case(x, when == 1 then \"A\", else \"B\")",
                    en: "Conditional expression (element-wise): case(x, when == 1 then \"A\", else \"B\")" } }
       ]
@@ -1394,31 +1625,55 @@ window.SCRIPTAR_HELP_INDEX = {
     {
       title: { ru: "Управляющие конструкции", en: "Control Flow" },
       items: [
-        { fn: "if",    file: "control_flow.html", anchor: "if",    short: { ru: "Условный оператор (ветвление)", en: "Conditional statement (branching)" } },
-        { fn: "while", file: "control_flow.html", anchor: "while", short: { ru: "Цикл с условием", en: "Conditional loop" } },
-        { fn: "for",   file: "control_flow.html", anchor: "for",   short: { ru: "Цикл со счётчиком", en: "Counter-based loop" } },
-        { fn: "break", file: "control_flow.html", anchor: "break", short: { ru: "Прервать цикл досрочно", en: "Break the loop early" } }
+        { fn: "if",    file: "control_flow.html", anchor: "if",
+          keywords: "если условие ветвление",
+          short: { ru: "Условный оператор (ветвление)", en: "Conditional statement (branching)" } },
+        { fn: "while", file: "control_flow.html", anchor: "while",
+          keywords: "пока цикл условие",
+          short: { ru: "Цикл с условием", en: "Conditional loop" } },
+        { fn: "for",   file: "control_flow.html", anchor: "for",
+          keywords: "цикл счётчик повтор",
+          short: { ru: "Цикл со счётчиком", en: "Counter-based loop" } },
+        { fn: "break", file: "control_flow.html", anchor: "break",
+          keywords: "прервать выход стоп",
+          short: { ru: "Прервать цикл досрочно", en: "Break the loop early" } }
       ]
     },
     {
       title: { ru: "Статистика", en: "Statistics" },
       items: [
-        { fn: "sum",    file: "statistical/sum.html",    short: { ru: "Сумма чисел в столбце или векторе", en: "Sum of numbers in a column or vector" } },
-        { fn: "avg",    file: "statistical/avg.html",    short: { ru: "Среднее арифметическое", en: "Arithmetic mean" } },
-        { fn: "min",    file: "statistical/min.html",    short: { ru: "Минимальное значение", en: "Minimum value" } },
-        { fn: "max",    file: "statistical/max.html",    short: { ru: "Максимальное значение", en: "Maximum value" } },
-        { fn: "count",  file: "statistical/count.html",  short: { ru: "Количество непустых ячеек", en: "Count of non-empty cells" } },
-        { fn: "median", file: "statistical/median.html", short: { ru: "Медиана числового столбца", en: "Median of a numeric column" } },
-        { fn: "std",    file: "statistical/std.html",    short: { ru: "Стандартное отклонение", en: "Standard deviation" } }
+        { fn: "sum",    file: "statistical/sum.html",
+          keywords: "сумма сложить итого",
+          short: { ru: "Сумма чисел в столбце или векторе", en: "Sum of numbers in a column or vector" } },
+        { fn: "avg",    file: "statistical/avg.html",
+          keywords: "среднее среднее арифметическое",
+          short: { ru: "Среднее арифметическое", en: "Arithmetic mean" } },
+        { fn: "min",    file: "statistical/min.html",
+          keywords: "минимум минимальное",
+          short: { ru: "Минимальное значение", en: "Minimum value" } },
+        { fn: "max",    file: "statistical/max.html",
+          keywords: "максимум максимальное",
+          short: { ru: "Максимальное значение", en: "Maximum value" } },
+        { fn: "count",  file: "statistical/count.html",
+          keywords: "количество счёт число",
+          short: { ru: "Количество непустых ячеек", en: "Count of non-empty cells" } },
+        { fn: "median", file: "statistical/median.html",
+          keywords: "медиана середина",
+          short: { ru: "Медиана числового столбца", en: "Median of a numeric column" } },
+        { fn: "std",    file: "statistical/std.html",
+          keywords: "отклонение стандартное дисперсия",
+          short: { ru: "Стандартное отклонение", en: "Standard deviation" } }
       ]
     },
     {
       title: { ru: "Случайные числа", en: "Random numbers" },
       items: [
         { fn: "random", file: "random.html",
+          keywords: "случайное рандом число",
           short: { ru: "Случайное число: целое в диапазоне или дробное с N цифрами после точки",
                    en: "Random number: integer in a range or decimal with N digits after the point" } },
         { fn: "случ", file: "random.html",
+          keywords: "случайное рандом число алиас",
           short: { ru: "Алиас random (русское название)",
                    en: "Alias of random (Russian name)" } }
       ]
@@ -1426,70 +1681,152 @@ window.SCRIPTAR_HELP_INDEX = {
     {
       title: { ru: "Размеры", en: "Sizes" },
       items: [
-        { fn: "lenrow", file: "size.html", anchor: "lenrow", short: { ru: "Количество строк в матрице", en: "Number of rows in a matrix" } },
-        { fn: "lencol", file: "size.html", anchor: "lencol", short: { ru: "Количество столбцов в матрице", en: "Number of columns in a matrix" } }
+        { fn: "lenrow", file: "size.html", anchor: "lenrow",
+          keywords: "строки размер количество",
+          short: { ru: "Количество строк в матрице", en: "Number of rows in a matrix" } },
+        { fn: "lencol", file: "size.html", anchor: "lencol",
+          keywords: "столбцы размер количество",
+          short: { ru: "Количество столбцов в матрице", en: "Number of columns in a matrix" } }
       ]
     },
     {
       title: { ru: "Фильтрация и сортировка", en: "Filtering & Sorting" },
       items: [
-        { fn: "filterif", file: "filterif.html", short: { ru: "Оставить только строки, подходящие под условие", en: "Keep only rows that satisfy a condition" } },
-        { fn: "deleteif", file: "deleteif.html", short: { ru: "Удалить строки, подходящие под условие", en: "Delete rows that satisfy a condition" } },
-        { fn: "insertif", file: "insertif.html", short: { ru: "Вставить пустые строки по условию", en: "Insert empty rows by condition" } },
-        { fn: "sort",     file: "sort.html",     short: { ru: "Отсортировать столбец по возрастанию/убыванию", en: "Sort a column ascending/descending" } },
-        { fn: "find",     file: "find.html",     short: { ru: "Найти координаты строк/столбцов по условию", en: "Find row/column coordinates by condition" } },
-        { fn: "vlookup",  file: "vlookup.html",  short: { ru: "Найти значение в справочнике по ключу", en: "Look up a value in a reference table by key" } }
+        { fn: "filterif", file: "filterif.html",
+          keywords: "фильтр фильтровать отбор условие",
+          short: { ru: "Оставить только строки, подходящие под условие", en: "Keep only rows that satisfy a condition" } },
+        { fn: "deleteif", file: "deleteif.html",
+          keywords: "удалить удаление фильтр условие",
+          short: { ru: "Удалить строки, подходящие под условие", en: "Delete rows that satisfy a condition" } },
+        { fn: "insertif", file: "insertif.html",
+          keywords: "вставить вставка условие",
+          short: { ru: "Вставить пустые строки по условию", en: "Insert empty rows by condition" } },
+        { fn: "sort",     file: "sort.html",
+          keywords: "сортировка сортировать порядок az za",
+          short: { ru: "Отсортировать столбец по возрастанию/убыванию", en: "Sort a column ascending/descending" } },
+        { fn: "find",     file: "find.html",
+          keywords: "найти поиск координаты",
+          short: { ru: "Найти координаты строк/столбцов по условию", en: "Find row/column coordinates by condition" } },
+        { fn: "vlookup",  file: "vlookup.html",
+          keywords: "впр поиск справочник ключ",
+          short: { ru: "Найти значение в справочнике по ключу", en: "Look up a value in a reference table by key" } }
       ]
     },
     {
       title: { ru: "Условные агрегаты", en: "Conditional aggregates" },
       items: [
-        { fn: "sumif",         file: "aggregates/sumif.html",         short: { ru: "Сумма по условию", en: "Sum by condition" } },
-        { fn: "countif",       file: "aggregates/countif.html",       short: { ru: "Количество по условию", en: "Count by condition" } },
-        { fn: "avgif",         file: "aggregates/avgif.html",         short: { ru: "Среднее по условию", en: "Average by condition" } },
-        { fn: "minif",         file: "aggregates/minif.html",         short: { ru: "Минимум по условию", en: "Minimum by condition" } },
-        { fn: "maxif",         file: "aggregates/maxif.html",         short: { ru: "Максимум по условию", en: "Maximum by condition" } },
-        { fn: "medianif",      file: "aggregates/medianif.html",      short: { ru: "Медиана по условию", en: "Median by condition" } },
-        { fn: "countuniqueif", file: "aggregates/countuniqueif.html", short: { ru: "Уникальные значения по условию", en: "Unique values by condition" } },
-        { fn: "sumproduct",    file: "aggregates/sumproduct.html",    short: { ru: "Сумма произведений столбцов", en: "Sum of products of columns" } }
+        { fn: "sumif",         file: "aggregates/sumif.html",
+          keywords: "сумма условие",
+          short: { ru: "Сумма по условию", en: "Sum by condition" } },
+        { fn: "countif",       file: "aggregates/countif.html",
+          keywords: "количество условие счёт",
+          short: { ru: "Количество по условию", en: "Count by condition" } },
+        { fn: "avgif",         file: "aggregates/avgif.html",
+          keywords: "среднее условие",
+          short: { ru: "Среднее по условию", en: "Average by condition" } },
+        { fn: "minif",         file: "aggregates/minif.html",
+          keywords: "минимум условие",
+          short: { ru: "Минимум по условию", en: "Minimum by condition" } },
+        { fn: "maxif",         file: "aggregates/maxif.html",
+          keywords: "максимум условие",
+          short: { ru: "Максимум по условию", en: "Maximum by condition" } },
+        { fn: "medianif",      file: "aggregates/medianif.html",
+          keywords: "медиана условие",
+          short: { ru: "Медиана по условию", en: "Median by condition" } },
+        { fn: "countuniqueif", file: "aggregates/countuniqueif.html",
+          keywords: "уникальные условие",
+          short: { ru: "Уникальные значения по условию", en: "Unique values by condition" } },
+        { fn: "sumproduct",    file: "aggregates/sumproduct.html",
+          keywords: "сумма произведений",
+          short: { ru: "Сумма произведений столбцов", en: "Sum of products of columns" } }
       ]
     },
     {
       title: { ru: "Строки", en: "Strings" },
       items: [
-        { fn: "len",             file: "strings/len.html",            short: { ru: "Длина значения: строки, числа, None", en: "Length of a value: string, number, None" } },
-        { fn: "trim",            file: "strings/trim.html",            short: { ru: "Убрать пробелы по краям", en: "Trim spaces on both sides" } },
-        { fn: "trimleft",        file: "strings/trimleft.html",        short: { ru: "Убрать пробелы слева", en: "Trim spaces on the left" } },
-        { fn: "trimright",       file: "strings/trimright.html",       short: { ru: "Убрать пробелы справа", en: "Trim spaces on the right" } },
-        { fn: "split",           file: "strings/split.html",           short: { ru: "Разбить строку по разделителю", en: "Split a string by a delimiter" } },
-        { fn: "joinvector",      file: "strings/joinvector.html",      short: { ru: "Склеить вектор в строку", en: "Join a vector into a string" } },
-        { fn: "replacetext",     file: "strings/replacetext.html",     short: { ru: "Заменить подстроку", en: "Replace a substring" } },
-        { fn: "deletetextleft",  file: "strings/deletetextleft.html",  short: { ru: "Удалить N символов слева", en: "Delete N characters on the left" } },
-        { fn: "deletetextright", file: "strings/deletetextright.html", short: { ru: "Удалить N символов справа", en: "Delete N characters on the right" } },
-        { fn: "clean",           file: "strings/clean.html",           short: { ru: "Очистить текст (только цифры/буквы)", en: "Clean text (digits/letters only)" } }
+        { fn: "len",             file: "strings/len.html",
+          keywords: "длина размер символов",
+          short: { ru: "Длина значения: строки, числа, None", en: "Length of a value: string, number, None" } },
+        { fn: "trim",            file: "strings/trim.html",
+          keywords: "пробелы обрезать края",
+          short: { ru: "Убрать пробелы по краям", en: "Trim spaces on both sides" } },
+        { fn: "trimleft",        file: "strings/trimleft.html",
+          keywords: "пробелы слева",
+          short: { ru: "Убрать пробелы слева", en: "Trim spaces on the left" } },
+        { fn: "trimright",       file: "strings/trimright.html",
+          keywords: "пробелы справа",
+          short: { ru: "Убрать пробелы справа", en: "Trim spaces on the right" } },
+        { fn: "split",           file: "strings/split.html",
+          keywords: "разбить разделитель",
+          short: { ru: "Разбить строку по разделителю", en: "Split a string by a delimiter" } },
+        { fn: "joinvector",      file: "strings/joinvector.html",
+          keywords: "склеить вектор строка",
+          short: { ru: "Склеить вектор в строку", en: "Join a vector into a string" } },
+        { fn: "replacetext",     file: "strings/replacetext.html",
+          keywords: "заменить подстрока",
+          short: { ru: "Заменить подстроку", en: "Replace a substring" } },
+        { fn: "deletetextleft",  file: "strings/deletetextleft.html",
+          keywords: "удалить символы слева",
+          short: { ru: "Удалить N символов слева", en: "Delete N characters on the left" } },
+        { fn: "deletetextright", file: "strings/deletetextright.html",
+          keywords: "удалить символы справа",
+          short: { ru: "Удалить N символов справа", en: "Delete N characters on the right" } },
+        { fn: "clean",           file: "strings/clean.html",
+          keywords: "очистить текст",
+          short: { ru: "Очистить текст (только цифры/буквы)", en: "Clean text (digits/letters only)" } }
       ]
     },
     {
       title: { ru: "Типы и None", en: "Types & None" },
       items: [
-        { fn: "type",         file: "types.html", anchor: "type",         short: { ru: "Узнать тип значения", en: "Get the type of a value" } },
-        { fn: "isnone",       file: "types.html", anchor: "isnone",       short: { ru: "Проверка на пустоту (None)", en: "Check for None" } },
-        { fn: "is_number",    file: "types.html", anchor: "checks",       short: { ru: "Является ли значение числом", en: "Whether the value is a number" } },
-        { fn: "is_integer",   file: "types.html", anchor: "checks",       short: { ru: "Является ли значение целым", en: "Whether the value is an integer" } },
-        { fn: "is_float",     file: "types.html", anchor: "checks",       short: { ru: "Является ли значение дробным", en: "Whether the value is a float" } },
-        { fn: "is_string",    file: "types.html", anchor: "checks",       short: { ru: "Является ли значение текстом", en: "Whether the value is a string" } },
-        { fn: "is_boolean",   file: "types.html", anchor: "checks",       short: { ru: "Является ли значение логическим", en: "Whether the value is a boolean" } },
-        { fn: "fillna",       file: "types.html", anchor: "fillna",       short: { ru: "Заменить пустые значения на указанное", en: "Replace None values with a given value" } },
-        { fn: "dropna",       file: "types.html", anchor: "dropna",       short: { ru: "Удалить строки с пустыми значениями", en: "Drop rows with None values" } },
-        { fn: "coalesce",     file: "types.html", anchor: "coalesce",     short: { ru: "Первое непустое значение из списка", en: "First non-None value from a list" } },
-        { fn: "noneif",       file: "types.html", anchor: "noneif",       short: { ru: "Заменить на None при условии", en: "Return None if condition is true" } },
-        { fn: "to_string",    file: "types.html", anchor: "to_string",    short: { ru: "Преобразовать в текст", en: "Convert to string" } },
-        { fn: "to_number",    file: "types.html", anchor: "to_number",    short: { ru: "Преобразовать в число", en: "Convert to number" } },
-        { fn: "frac",         file: "types.html", anchor: "frac",         short: { ru: "Дробная часть числа как целое: frac(3.1458) → 1458", en: "Fractional part as an integer: frac(3.1458) → 1458" } },
+        { fn: "type",         file: "types.html", anchor: "type",
+          keywords: "тип значение",
+          short: { ru: "Узнать тип значения", en: "Get the type of a value" } },
+        { fn: "isnone",       file: "types.html", anchor: "isnone",
+          keywords: "пустота none проверка",
+          short: { ru: "Проверка на пустоту (None)", en: "Check for None" } },
+        { fn: "is_number",    file: "types.html", anchor: "checks",
+          keywords: "число проверка",
+          short: { ru: "Является ли значение числом", en: "Whether the value is a number" } },
+        { fn: "is_integer",   file: "types.html", anchor: "checks",
+          keywords: "целое проверка",
+          short: { ru: "Является ли значение целым", en: "Whether the value is an integer" } },
+        { fn: "is_float",     file: "types.html", anchor: "checks",
+          keywords: "дробное float проверка",
+          short: { ru: "Является ли значение дробным", en: "Whether the value is a float" } },
+        { fn: "is_string",    file: "types.html", anchor: "checks",
+          keywords: "строка текст проверка",
+          short: { ru: "Является ли значение текстом", en: "Whether the value is a string" } },
+        { fn: "is_boolean",   file: "types.html", anchor: "checks",
+          keywords: "логическое boolean проверка",
+          short: { ru: "Является ли значение логическим", en: "Whether the value is a boolean" } },
+        { fn: "fillna",       file: "types.html", anchor: "fillna",
+          keywords: "заполнить пустые",
+          short: { ru: "Заменить пустые значения на указанное", en: "Replace None values with a given value" } },
+        { fn: "dropna",       file: "types.html", anchor: "dropna",
+          keywords: "удалить пустые",
+          short: { ru: "Удалить строки с пустыми значениями", en: "Drop rows with None values" } },
+        { fn: "coalesce",     file: "types.html", anchor: "coalesce",
+          keywords: "первое непустое",
+          short: { ru: "Первое непустое значение из списка", en: "First non-None value from a list" } },
+        { fn: "noneif",       file: "types.html", anchor: "noneif",
+          keywords: "none условие",
+          short: { ru: "Заменить на None при условии", en: "Return None if condition is true" } },
+        { fn: "to_string",    file: "types.html", anchor: "to_string",
+          keywords: "в строку текст преобразовать",
+          short: { ru: "Преобразовать в текст", en: "Convert to string" } },
+        { fn: "to_number",    file: "types.html", anchor: "to_number",
+          keywords: "в число преобразовать",
+          short: { ru: "Преобразовать в число", en: "Convert to number" } },
+        { fn: "frac",         file: "types.html", anchor: "frac",
+          keywords: "дробная часть",
+          short: { ru: "Дробная часть числа как целое: frac(3.1458) → 1458", en: "Fractional part as an integer: frac(3.1458) → 1458" } },
         { fn: "str",          file: "str.html",
+          keywords: "строка преобразовать текст",
           short: { ru: "Преобразовать значение в строку: str(3) → \"3\"",
                    en: "Convert a value to a string: str(3) → \"3\"" } },
         { fn: "&",            file: "amp.html",
+          keywords: "склеить конкатенация",
           short: { ru: "Склеить значения как строки: \"a\" & 3 → \"a3\"",
                    en: "Concatenate values as strings: \"a\" & 3 → \"a3\"" } }
       ]
@@ -1498,149 +1835,305 @@ window.SCRIPTAR_HELP_INDEX = {
       title: { ru: "Таблицы", en: "Tables" },
       items: [
         { fn: "m[...]",    file: "matrix_direct.html", anchor: "ru",
+          keywords: "таблица ячейка строка столбец изменение",
           short: { ru: "Изменение таблицы без функций: ячейка, строка, столбец, расширение",
                    en: "Changing a table without functions: cell, row, column, growth" } },
-        { fn: "addcolumn", file: "addcolumn.html", short: { ru: "Добавить новый столбец", en: "Add a new column" } },
-        { fn: "addrows",   file: "matrix_ops.html", anchor: "addrows", short: { ru: "Добавить пустые строки", en: "Add empty rows" } },
-        { fn: "transpose", file: "transpose.html", short: { ru: "Транспонировать таблицу", en: "Transpose a table" } },
-        { fn: "filldown",  file: "filldown.html", short: { ru: "Заполнить пустые ячейки значением сверху", en: "Fill empty cells from the cell above" } },
-        { fn: "append",    file: "append.html", short: { ru: "Добавить строку в конец", en: "Append a row" } },
-        { fn: "insert",    file: "insert.html", short: { ru: "Вставить пустую строку/столбец", en: "Insert an empty row/column" } },
-        { fn: "delete",    file: "delete.html", short: { ru: "Удалить строку или столбец", en: "Delete a row or column" } },
-        { fn: "copy",      file: "copy.html", short: { ru: "Копировать строку/столбец", en: "Copy a row/column" } },
-        { fn: "move",      file: "move.html", short: { ru: "Переместить строку/столбец", en: "Move a row/column" } }
+        { fn: "addcolumn", file: "addcolumn.html",
+          keywords: "добавить столбец колонка",
+          short: { ru: "Добавить новый столбец", en: "Add a new column" } },
+        { fn: "addrows",   file: "matrix_ops.html", anchor: "addrows",
+          keywords: "добавить строки",
+          short: { ru: "Добавить пустые строки", en: "Add empty rows" } },
+        { fn: "transpose", file: "transpose.html",
+          keywords: "транспонировать повернуть",
+          short: { ru: "Транспонировать таблицу", en: "Transpose a table" } },
+        { fn: "filldown",  file: "filldown.html",
+          keywords: "заполнить вниз пустые",
+          short: { ru: "Заполнить пустые ячейки значением сверху", en: "Fill empty cells from the cell above" } },
+        { fn: "append",    file: "append.html",
+          keywords: "добавить строку конец",
+          short: { ru: "Добавить строку в конец", en: "Append a row" } },
+        { fn: "insert",    file: "insert.html",
+          keywords: "вставить строка столбец",
+          short: { ru: "Вставить пустую строку/столбец", en: "Insert an empty row/column" } },
+        { fn: "delete",    file: "delete.html",
+          keywords: "удалить строка столбец",
+          short: { ru: "Удалить строку или столбец", en: "Delete a row or column" } },
+        { fn: "copy",      file: "copy.html",
+          keywords: "копировать строка столбец",
+          short: { ru: "Копировать строку/столбец", en: "Copy a row/column" } },
+        { fn: "move",      file: "move.html",
+          keywords: "переместить строка столбец",
+          short: { ru: "Переместить строку/столбец", en: "Move a row/column" } }
       ]
     },
     {
       title: { ru: "Группировка", en: "Grouping" },
       items: [
-        { fn: "groupby",  file: "groupby.html",  short: { ru: "Группировка с агрегатами", en: "Group by with aggregates" } },
-        { fn: "groupagg", file: "groupagg.html", short: { ru: "Блочная агрегация (итоги под группами)", en: "Block aggregation (subtotals under groups)" } },
-        { fn: "pivot",    file: "pivot.html",    short: { ru: "Сводная таблица", en: "Pivot table" } },
-        { fn: "unpivot",  file: "pivot.html",    short: { ru: "Обратная сводная (широкая → длинная)", en: "Unpivot (wide → long)" } }
+        { fn: "groupby",  file: "groupby.html",
+          keywords: "группировка группа агрегаты",
+          short: { ru: "Группировка с агрегатами", en: "Group by with aggregates" } },
+        { fn: "groupagg", file: "groupagg.html",
+          keywords: "группировка итоги блок",
+          short: { ru: "Блочная агрегация (итоги под группами)", en: "Block aggregation (subtotals under groups)" } },
+        { fn: "pivot",    file: "pivot.html",
+          keywords: "сводная таблица пивот",
+          short: { ru: "Сводная таблица", en: "Pivot table" } },
+        { fn: "unpivot",  file: "pivot.html",
+          keywords: "обратная сводная unpivot",
+          short: { ru: "Обратная сводная (широкая → длинная)", en: "Unpivot (wide → long)" } }
       ]
     },
     {
       title: { ru: "Дубликаты", en: "Duplicates" },
       items: [
-        { fn: "unique",          file: "unique.html",          short: { ru: "Оставить только уникальные строки", en: "Keep only unique rows" } },
-        { fn: "countdistinct",   file: "countdistinct.html",   short: { ru: "Количество уникальных значений", en: "Count of unique values" } },
-        { fn: "valuecounts",     file: "valuecounts.html",     short: { ru: "Частота каждого значения", en: "Frequency of each value" } },
-        { fn: "deleteduplicate", file: "deleteduplicate.html", short: { ru: "Удалить дубликаты строк", en: "Delete duplicate rows" } }
+        { fn: "unique",          file: "unique.html",
+          keywords: "уникальные",
+          short: { ru: "Оставить только уникальные строки", en: "Keep only unique rows" } },
+        { fn: "countdistinct",   file: "countdistinct.html",
+          keywords: "уникальные количество",
+          short: { ru: "Количество уникальных значений", en: "Count of unique values" } },
+        { fn: "valuecounts",     file: "valuecounts.html",
+          keywords: "частота повторения",
+          short: { ru: "Частота каждого значения", en: "Frequency of each value" } },
+        { fn: "deleteduplicate", file: "deleteduplicate.html",
+          keywords: "удалить дубликаты",
+          short: { ru: "Удалить дубликаты строк", en: "Delete duplicate rows" } }
       ]
     },
     {
       title: { ru: "Аналитика", en: "Analytics" },
       items: [
-        { fn: "abc",       file: "analytics.html", short: { ru: "ABC-анализ (группы A/B/C)", en: "ABC analysis (A/B/C groups)" } },
-        { fn: "percentof", file: "analytics.html", short: { ru: "Доля в процентах от суммы", en: "Percentage of total" } },
-        { fn: "anomaly",   file: "analytics.html", short: { ru: "Поиск аномалий (выбросов)", en: "Anomaly detection" } }
+        { fn: "abc",       file: "analytics.html",
+          keywords: "abc анализ группы",
+          short: { ru: "ABC-анализ (группы A/B/C)", en: "ABC analysis (A/B/C groups)" } },
+        { fn: "percentof", file: "analytics.html",
+          keywords: "процент доля",
+          short: { ru: "Доля в процентах от суммы", en: "Percentage of total" } },
+        { fn: "anomaly",   file: "analytics.html",
+          keywords: "аномалии выбросы",
+          short: { ru: "Поиск аномалий (выбросов)", en: "Anomaly detection" } }
       ]
     },
     {
       title: { ru: "Оконные функции", en: "Window functions" },
       items: [
-        { fn: "rownumber",   file: "window/rownumber.html",   short: { ru: "Номер строки внутри группы", en: "Row number within a group" } },
-        { fn: "rank",        file: "window/rank.html",        short: { ru: "Ранг с пропусками", en: "Rank with gaps" } },
-        { fn: "denserank",   file: "window/denserank.html",   short: { ru: "Плотный ранг (без пропусков)", en: "Dense rank (no gaps)" } },
-        { fn: "percentrank", file: "window/percentrank.html", short: { ru: "Процентильный ранг", en: "Percentile rank" } },
-        { fn: "cumedist",    file: "window/cumedist.html",    short: { ru: "Накопленное распределение", en: "Cumulative distribution" } },
-        { fn: "ntile",       file: "window/ntile.html",       short: { ru: "Разбить на N равных групп", en: "Split into N equal groups" } },
-        { fn: "lag",         file: "window/lag.html",         short: { ru: "Предыдущее значение", en: "Previous value" } },
-        { fn: "lead",        file: "window/lead.html",        short: { ru: "Следующее значение", en: "Next value" } },
-        { fn: "firstvalue",  file: "window/firstvalue.html",  short: { ru: "Первое значение в группе", en: "First value in a group" } },
-        { fn: "lastvalue",   file: "window/lastvalue.html",   short: { ru: "Последнее значение в группе", en: "Last value in a group" } },
-        { fn: "nthvalue",    file: "window/nthvalue.html",    short: { ru: "N-ное значение в группе", en: "N-th value in a group" } },
-        { fn: "winsum",      file: "window/winsum.html",      short: { ru: "Накопительная сумма", en: "Running sum" } },
-        { fn: "winavg",      file: "window/winavg.html",      short: { ru: "Накопительное среднее", en: "Running average" } },
-        { fn: "wincount",    file: "window/wincount.html",    short: { ru: "Накопительный счётчик", en: "Running count" } },
-        { fn: "winmin",      file: "window/winmin.html",      short: { ru: "Накопительный минимум", en: "Running minimum" } },
-        { fn: "winmax",      file: "window/winmax.html",      short: { ru: "Накопительный максимум", en: "Running maximum" } },
-        { fn: "winmedian",   file: "window/winmedian.html",   short: { ru: "Накопительная медиана", en: "Running median" } },
-        { fn: "winstdev",    file: "window/winstdev.html",    short: { ru: "Накопительное отклонение", en: "Running standard deviation" } },
-        { fn: "qualify",     file: "window/qualify.html",     short: { ru: "Фильтр по результату окна", en: "Filter by window result" } }
+        { fn: "rownumber",   file: "window/rownumber.html",
+          keywords: "номер строки окно",
+          short: { ru: "Номер строки внутри группы", en: "Row number within a group" } },
+        { fn: "rank",        file: "window/rank.html",
+          keywords: "ранг окно",
+          short: { ru: "Ранг с пропусками", en: "Rank with gaps" } },
+        { fn: "denserank",   file: "window/denserank.html",
+          keywords: "плотный ранг окно",
+          short: { ru: "Плотный ранг (без пропусков)", en: "Dense rank (no gaps)" } },
+        { fn: "percentrank", file: "window/percentrank.html",
+          keywords: "процентиль ранг окно",
+          short: { ru: "Процентильный ранг", en: "Percentile rank" } },
+        { fn: "cumedist",    file: "window/cumedist.html",
+          keywords: "накопленное распределение окно",
+          short: { ru: "Накопленное распределение", en: "Cumulative distribution" } },
+        { fn: "ntile",       file: "window/ntile.html",
+          keywords: "разбить группы окно",
+          short: { ru: "Разбить на N равных групп", en: "Split into N equal groups" } },
+        { fn: "lag",         file: "window/lag.html",
+          keywords: "предыдущее значение лаг окно",
+          short: { ru: "Предыдущее значение", en: "Previous value" } },
+        { fn: "lead",        file: "window/lead.html",
+          keywords: "следующее значение лид окно",
+          short: { ru: "Следующее значение", en: "Next value" } },
+        { fn: "firstvalue",  file: "window/firstvalue.html",
+          keywords: "первое значение окно",
+          short: { ru: "Первое значение в группе", en: "First value in a group" } },
+        { fn: "lastvalue",   file: "window/lastvalue.html",
+          keywords: "последнее значение окно",
+          short: { ru: "Последнее значение в группе", en: "Last value in a group" } },
+        { fn: "nthvalue",    file: "window/nthvalue.html",
+          keywords: "n-ное значение окно",
+          short: { ru: "N-ное значение в группе", en: "N-th value in a group" } },
+        { fn: "winsum",      file: "window/winsum.html",
+          keywords: "накопительная сумма окно",
+          short: { ru: "Накопительная сумма", en: "Running sum" } },
+        { fn: "winavg",      file: "window/winavg.html",
+          keywords: "накопительное среднее окно",
+          short: { ru: "Накопительное среднее", en: "Running average" } },
+        { fn: "wincount",    file: "window/wincount.html",
+          keywords: "накопительный счётчик окно",
+          short: { ru: "Накопительный счётчик", en: "Running count" } },
+        { fn: "winmin",      file: "window/winmin.html",
+          keywords: "накопительный минимум окно",
+          short: { ru: "Накопительный минимум", en: "Running minimum" } },
+        { fn: "winmax",      file: "window/winmax.html",
+          keywords: "накопительный максимум окно",
+          short: { ru: "Накопительный максимум", en: "Running maximum" } },
+        { fn: "winmedian",   file: "window/winmedian.html",
+          keywords: "накопительная медиана окно",
+          short: { ru: "Накопительная медиана", en: "Running median" } },
+        { fn: "winstdev",    file: "window/winstdev.html",
+          keywords: "накопительное отклонение окно",
+          short: { ru: "Накопительное отклонение", en: "Running standard deviation" } },
+        { fn: "qualify",     file: "window/qualify.html",
+          keywords: "фильтр окно",
+          short: { ru: "Фильтр по результату окна", en: "Filter by window result" } }
       ]
     },
     {
       title: { ru: "Объединение", en: "Joins" },
       items: [
-        { fn: "join",      file: "join.html", short: { ru: "Соединить две таблицы по ключу", en: "Join two tables by key" } },
-        { fn: "joinarray", file: "joinarray.html", short: { ru: "Простое склеивание таблиц", en: "Simple concatenation of tables" } }
+        { fn: "join",      file: "join.html",
+          keywords: "соединить объединить ключ",
+          short: { ru: "Соединить две таблицы по ключу", en: "Join two tables by key" } },
+        { fn: "joinarray", file: "joinarray.html",
+          keywords: "склеить объединить таблицы",
+          short: { ru: "Простое склеивание таблиц", en: "Simple concatenation of tables" } }
       ]
     },
     {
       title: { ru: "Даты", en: "Dates" },
       items: [
         { fn: "filterdate", file: "filterdate.html",
+          keywords: "фильтр дата даты диапазон период",
           short: { ru: "Фильтр строк по диапазону дат: filterdate(m[:, \"Date\"], \"DD.MM.YYYY\", \"01.01.2024\", \"31.12.2024\")",
                    en: "Filter rows by date range: filterdate(m[:, \"Date\"], \"DD.MM.YYYY\", \"01.01.2024\", \"31.12.2024\")" } },
         { fn: "datefilter", file: "filterdate.html",
+          keywords: "фильтр дата даты диапазон",
           short: { ru: "Алиас filterdate", en: "Alias of filterdate" } },
         { fn: "фильтрдат",  file: "filterdate.html",
+          keywords: "фильтр дата даты диапазон",
           short: { ru: "Алиас filterdate (русское название)", en: "Alias of filterdate (Russian name)" } },
-        { fn: "datenow",      file: "dates/datenow.html",      short: { ru: "Текущая дата", en: "Current date" } },
-        { fn: "timenow",      file: "dates/timenow.html",      short: { ru: "Текущее время", en: "Current time" } },
-        { fn: "timestamp",    file: "dates/timestamp.html",    short: { ru: "Текущая дата и время", en: "Current date and time" } },
-        { fn: "date",         file: "dates/date.html",         short: { ru: "Конвертировать формат даты", en: "Convert a date format" } },
-        { fn: "datediff",     file: "dates/datediff.html",     short: { ru: "Разница между датами", en: "Difference between dates" } },
-        { fn: "age",          file: "dates/age.html",          short: { ru: "Возраст (годы/месяцы/дни)", en: "Age (years/months/days)" } },
-        { fn: "year",         file: "dates/year.html",         short: { ru: "Извлечь год", en: "Extract year" } },
-        { fn: "month",        file: "dates/month.html",        short: { ru: "Извлечь месяц", en: "Extract month" } },
-        { fn: "day",          file: "dates/day.html",          short: { ru: "Извлечь день", en: "Extract day" } },
-        { fn: "quarter",      file: "dates/quarter.html",      short: { ru: "Извлечь квартал", en: "Extract quarter" } },
-        { fn: "weekday",      file: "dates/weekday.html",      short: { ru: "День недели (1–7)", en: "Weekday (1–7)" } },
-        { fn: "weekdayname",  file: "dates/weekdayname.html",  short: { ru: "Название дня недели", en: "Weekday name" } },
-        { fn: "monthname",    file: "dates/monthname.html",    short: { ru: "Название месяца", en: "Month name" } },
-        { fn: "adddays",      file: "dates/adddays.html",      short: { ru: "Прибавить дни", en: "Add days" } },
-        { fn: "addmonths",    file: "dates/addmonths.html",    short: { ru: "Прибавить месяцы", en: "Add months" } },
-        { fn: "addyears",     file: "dates/addyears.html",     short: { ru: "Прибавить годы", en: "Add years" } },
-        { fn: "datetrunc",    file: "dates/datetrunc.html",    short: { ru: "Округлить дату (до дня/месяца/года)", en: "Truncate a date (to day/month/year)" } },
-        { fn: "hour",         file: "dates/hour.html",         short: { ru: "Извлечь часы", en: "Extract hours" } },
-        { fn: "minute",       file: "dates/minute.html",       short: { ru: "Извлечь минуты", en: "Extract minutes" } },
-        { fn: "second",       file: "dates/second.html",       short: { ru: "Извлечь секунды", en: "Extract seconds" } },
-        { fn: "ampm",         file: "dates/ampm.html",         short: { ru: "AM/PM", en: "AM/PM" } },
-        { fn: "is_pm",        file: "dates/is_pm.html",        short: { ru: "После полудня?", en: "Is PM?" } },
-        { fn: "addhours",     file: "dates/addhours.html",     short: { ru: "Прибавить часы", en: "Add hours" } },
-        { fn: "addminutes",   file: "dates/addminutes.html",   short: { ru: "Прибавить минуты", en: "Add minutes" } },
-        { fn: "addseconds",   file: "dates/addseconds.html",   short: { ru: "Прибавить секунды", en: "Add seconds" } },
-        { fn: "timetrunc",    file: "dates/timetrunc.html",    short: { ru: "Округлить время", en: "Truncate time" } },
-        { fn: "time",         file: "dates/time.html",         short: { ru: "Конвертировать формат времени", en: "Convert a time format" } },
-        { fn: "is_valid_time",file: "dates/is_valid_time.html",short: { ru: "Проверить, является ли строка временем", en: "Check if a string is a valid time" } },
-        { fn: "calendar",     file: "dates/calendar.html",     short: { ru: "Календарь на месяц", en: "Calendar for a month" } },
-        { fn: "calendarpro",  file: "dates/calendarpro.html",  short: { ru: "Календарь с выходными/праздниками", en: "Calendar with weekends/holidays" } }
+        { fn: "datenow",      file: "dates/datenow.html",
+          keywords: "сегодня текущая дата",
+          short: { ru: "Текущая дата", en: "Current date" } },
+        { fn: "timenow",      file: "dates/timenow.html",
+          keywords: "сейчас текущее время",
+          short: { ru: "Текущее время", en: "Current time" } },
+        { fn: "timestamp",    file: "dates/timestamp.html",
+          keywords: "дата время timestamp",
+          short: { ru: "Текущая дата и время", en: "Current date and time" } },
+        { fn: "date",         file: "dates/date.html",
+          keywords: "дата формат конвертировать",
+          short: { ru: "Конвертировать формат даты", en: "Convert a date format" } },
+        { fn: "datediff",     file: "dates/datediff.html",
+          keywords: "разница даты",
+          short: { ru: "Разница между датами", en: "Difference between dates" } },
+        { fn: "age",          file: "dates/age.html",
+          keywords: "возраст",
+          short: { ru: "Возраст (годы/месяцы/дни)", en: "Age (years/months/days)" } },
+        { fn: "year",         file: "dates/year.html",
+          keywords: "год",
+          short: { ru: "Извлечь год", en: "Extract year" } },
+        { fn: "month",        file: "dates/month.html",
+          keywords: "месяц",
+          short: { ru: "Извлечь месяц", en: "Extract month" } },
+        { fn: "day",          file: "dates/day.html",
+          keywords: "день число",
+          short: { ru: "Извлечь день", en: "Extract day" } },
+        { fn: "quarter",      file: "dates/quarter.html",
+          keywords: "квартал",
+          short: { ru: "Извлечь квартал", en: "Extract quarter" } },
+        { fn: "weekday",      file: "dates/weekday.html",
+          keywords: "день недели",
+          short: { ru: "День недели (1–7)", en: "Weekday (1–7)" } },
+        { fn: "weekdayname",  file: "dates/weekdayname.html",
+          keywords: "название дня недели",
+          short: { ru: "Название дня недели", en: "Weekday name" } },
+        { fn: "monthname",    file: "dates/monthname.html",
+          keywords: "название месяца",
+          short: { ru: "Название месяца", en: "Month name" } },
+        { fn: "adddays",      file: "dates/adddays.html",
+          keywords: "прибавить дни",
+          short: { ru: "Прибавить дни", en: "Add days" } },
+        { fn: "addmonths",    file: "dates/addmonths.html",
+          keywords: "прибавить месяцы",
+          short: { ru: "Прибавить месяцы", en: "Add months" } },
+        { fn: "addyears",     file: "dates/addyears.html",
+          keywords: "прибавить годы",
+          short: { ru: "Прибавить годы", en: "Add years" } },
+        { fn: "datetrunc",    file: "dates/datetrunc.html",
+          keywords: "округлить дату",
+          short: { ru: "Округлить дату (до дня/месяца/года)", en: "Truncate a date (to day/month/year)" } },
+        { fn: "hour",         file: "dates/hour.html",
+          keywords: "часы час",
+          short: { ru: "Извлечь часы", en: "Extract hours" } },
+        { fn: "minute",       file: "dates/minute.html",
+          keywords: "минуты",
+          short: { ru: "Извлечь минуты", en: "Extract minutes" } },
+        { fn: "second",       file: "dates/second.html",
+          keywords: "секунды",
+          short: { ru: "Извлечь секунды", en: "Extract seconds" } },
+        { fn: "ampm",         file: "dates/ampm.html",
+          keywords: "am pm утро вечер",
+          short: { ru: "AM/PM", en: "AM/PM" } },
+        { fn: "is_pm",        file: "dates/is_pm.html",
+          keywords: "pm полдень",
+          short: { ru: "После полудня?", en: "Is PM?" } },
+        { fn: "addhours",     file: "dates/addhours.html",
+          keywords: "прибавить часы",
+          short: { ru: "Прибавить часы", en: "Add hours" } },
+        { fn: "addminutes",   file: "dates/addminutes.html",
+          keywords: "прибавить минуты",
+          short: { ru: "Прибавить минуты", en: "Add minutes" } },
+        { fn: "addseconds",   file: "dates/addseconds.html",
+          keywords: "прибавить секунды",
+          short: { ru: "Прибавить секунды", en: "Add seconds" } },
+        { fn: "timetrunc",    file: "dates/timetrunc.html",
+          keywords: "округлить время",
+          short: { ru: "Округлить время", en: "Truncate time" } },
+        { fn: "time",         file: "dates/time.html",
+          keywords: "время формат",
+          short: { ru: "Конвертировать формат времени", en: "Convert a time format" } },
+        { fn: "is_valid_time",file: "dates/is_valid_time.html",
+          keywords: "проверить время",
+          short: { ru: "Проверить, является ли строка временем", en: "Check if a string is a valid time" } },
+        { fn: "calendar",     file: "dates/calendar.html",
+          keywords: "календарь месяц",
+          short: { ru: "Календарь на месяц", en: "Calendar for a month" } },
+        { fn: "calendarpro",  file: "dates/calendarpro.html",
+          keywords: "календарь выходные праздники",
+          short: { ru: "Календарь с выходными/праздниками", en: "Calendar with weekends/holidays" } }
       ]
     },
     {
       title: { ru: "Работа с файлами", en: "Working with files" },
       items: [
         { fn: "openexcel",     file: "files_open.html", anchor: "openexcel",
+          keywords: "открыть excel xlsx книга лист файл",
           short: { ru: "Открыть Excel: диалог файла → выбор листа / all / имя / номер",
                    en: "Open Excel: file picker → sheet picker / all / name / number" } },
         { fn: "openexcelbook", file: "files_open.html", anchor: "openexcelbook",
+          keywords: "открыть excel книга листы",
           short: { ru: "Открыть Excel и создать sheet_1, sheet_2, … (с печатью сводки)",
                    en: "Open Excel and create sheet_1, sheet_2, … (with summary printed)" } },
         { fn: "excelsheets",   file: "files_open.html", anchor: "excelsheets",
+          keywords: "листы excel",
           short: { ru: "Список листов в Excel-книге (через диалог)",
                    en: "List of sheets in an Excel workbook (via dialog)" } },
         { fn: "opencsv",       file: "files_open.html", anchor: "opencsv",
+          keywords: "открыть csv файл",
           short: { ru: "Открыть CSV (через диалог)",
                    en: "Open CSV (via dialog)" } },
         { fn: "opentxt",       file: "files_open.html", anchor: "opentxt",
+          keywords: "открыть txt текст файл",
           short: { ru: "Открыть TXT (через диалог)",
                    en: "Open TXT (via dialog)" } },
         { fn: "opensqlite",    file: "files_open.html", anchor: "opensqlite",
+          keywords: "открыть sqlite база данных",
           short: { ru: "Открыть SQLite (через диалог)",
                    en: "Open SQLite (via dialog)" } },
         { fn: "saveexcel",     file: "files_save.html", anchor: "saveexcel",
+          keywords: "сохранить excel xlsx скачать",
           short: { ru: "Скачать .xlsx с листами по порядку: saveexcel(m1, m2, …)",
                    en: "Download .xlsx with sheets in order: saveexcel(m1, m2, …)" } },
         { fn: "savecsv",       file: "files_save.html",
+          keywords: "сохранить csv скачать",
           short: { ru: "Сохранить в CSV (скачать)",
                    en: "Save to CSV (download)" } },
         { fn: "savetxt",       file: "files_save.html",
+          keywords: "сохранить txt текст скачать",
           short: { ru: "Сохранить в TXT (скачать)",
                    en: "Save to TXT (download)" } },
         { fn: "savesqlite",    file: "files_save.html",
+          keywords: "сохранить sqlite база скачать",
           short: { ru: "Сохранить в SQLite (скачать)",
                    en: "Save to SQLite (download)" } }
       ]
@@ -1648,7 +2141,36 @@ window.SCRIPTAR_HELP_INDEX = {
     {
       title: { ru: "Графики", en: "Charts" },
       items: [
-        { fn: "chart", file: "chart.html", short: { ru: "Построить график (Plotly): bar, line, pie, hist, scatter, box", en: "Build a chart (Plotly): bar, line, pie, hist, scatter, box" } }
+        { fn: "chart", file: "chart.html",
+          keywords: "график диаграмма bar line pie hist scatter box",
+          short: { ru: "Построить график (Plotly): bar, line, pie, hist, scatter, box", en: "Build a chart (Plotly): bar, line, pie, hist, scatter, box" } }
+      ]
+    },
+
+    // === FORM ===
+    {
+      title: { ru: "Формы (UI)", en: "Forms (UI)" },
+      items: [
+        { fn: "form",   file: "form.html", anchor: "syntax",
+          keywords: "форма формы окно диалог модальное всплывающее input dialog modal window form форма ввода",
+          short: { ru: "Создать модальное окно с полями ввода и кнопками: form.имя(\"Заголовок\") { ... }",
+                   en: "Create a modal window with inputs and buttons: form.name(\"Title\") { ... }" } },
+        { fn: "edit",   file: "form.html", anchor: "edit",
+          keywords: "поле ввода строка однострочное текст input field text edit поле строка ввода",
+          short: { ru: "Однострочное поле ввода: edit(\"Подпись\", переменная)",
+                   en: "Single-line input: edit(\"Label\", variable)" } },
+        { fn: "memo",   file: "form.html", anchor: "memo",
+          keywords: "поле ввода многострочное текст статья textarea multiline memo поле ввода",
+          short: { ru: "Многострочное поле ввода: memo(\"Подпись\", переменная)",
+                   en: "Multi-line textarea: memo(\"Label\", variable)" } },
+        { fn: "button", file: "form.html", anchor: "button",
+          keywords: "кнопка button нажать click кнопка запуск",
+          short: { ru: "Кнопка с обработчиком: button(\"Текст\") { ... }",
+                   en: "Button with handler: button(\"Text\") { ... }" } },
+        { fn: "close",  file: "form.html", anchor: "close",
+          keywords: "закрыть close форма окно закрытие",
+          short: { ru: "Закрыть форму: close(имя_формы)",
+                   en: "Close a form: close(form_name)" } }
       ]
     }
   ]
@@ -1667,6 +2189,8 @@ window.SCRIPTAR_HELP_INDEX = {
     "vertical", "horizontal", "left", "inner", "right", "outer",
     "iqr", "zscore", "percentile",
     "bins", "title", "xlabel", "ylabel", "color", "save", "static",
+    // === FORM ===
+    "form",
   ]);
 
   const ATOMS = new Set([
@@ -1678,7 +2202,9 @@ window.SCRIPTAR_HELP_INDEX = {
     "vlookup", "sum", "avg", "min", "max", "count", "median", "std",
     "filterif", "sort", "lenrow", "lencol", "addcolumn", "printshow",
     "groupby", "pivot", "join", "chart", "report", "date", "datediff",
-    "filterdate", "datefilter", "фильтрдат"
+    "filterdate", "datefilter", "фильтрдат",
+    // === FORM ===
+    "edit", "memo", "button", "close",
   ]);
 
   const RE = /("(?:\\.|[^"\\])*")|(\/\/[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/)|(\b\d+(?:\.\d+)?\b)|([A-Za-zА-Яа-я_][A-Za-zА-Яа-я0-9_]*)/g;
@@ -3441,7 +3967,7 @@ const DEFAULT_SETTINGS = {
   fontSize: 14,
   fontFamily: "Consolas",
   language: "en",
-  loadExample: false,
+  loadExample: true,
 };
 
 function loadSettings() {
@@ -4576,6 +5102,108 @@ en: `filterdate: "from" ({from}) is later than "to" ({to}). Swap them`,
 FILTERDATE_SKIPPED: {
 ru: "filterdate: пропущено {n} строк из-за невалидной даты",
 en: "filterdate: skipped {n} rows due to invalid date",
+},
+
+// ============================================================
+// === FORM ===  UI-формы (form.NAME("title") { ... })
+// ============================================================
+FORM_BAD_ITEM: {
+ru:
+`В теле формы ожидался виджет (edit / memo / button), получено: {got}.
+
+  Пример:
+    form.name1("Настройки") {
+      edit("Введите возраст", a)
+      memo("Введите статью", c)
+      button("Запустить") {
+        print(a)
+      }
+    } `,
+en:
+`Expected a widget (edit / memo / button) inside form body, got: {got}.
+
+  Example:
+    form.name1("Settings") {
+      edit("Enter age", a)
+      memo("Enter article", c)
+      button("Run") {
+        print(a)
+      }
+    } `,
+},
+
+FORM_EDIT_NEED_VAR: {
+ru:
+`{fn}: вторым аргументом должно быть ИМЯ переменной, а не значение.
+
+  Правильно:
+    {fn}("Введите возраст", a)
+
+  Неправильно:
+    {fn}("Введите возраст", 42)
+    {fn}("Введите возраст", "abc") `,
+en:
+`{fn}: the second argument must be a VARIABLE NAME, not a value.
+
+  Correct:
+    {fn}("Enter age", a)
+
+  Wrong:
+    {fn}("Enter age", 42)
+    {fn}("Enter age", "abc") `,
+},
+
+FORM_RUNTIME_MISSING: {
+ru:
+`Рантайм форм (funcs/form.js) не загружен.
+
+  Проверьте, что файл js/funcs/form.js указан в списке
+  files в index.html и успешно загружается (без 404). `,
+en:
+`Forms runtime (funcs/form.js) is not loaded.
+
+  Make sure js/funcs/form.js is listed in the files array
+  in index.html and loads successfully (no 404). `,
+},
+
+WIDGET_OUTSIDE_FORM: {
+ru:
+`Виджет "{fn}" можно использовать только внутри тела формы.
+
+  Пример:
+    form.name1("Окно") {
+      edit("Поле", a)
+      button("OK") { print(a) }
+    } `,
+en:
+`Widget "{fn}" can only be used inside a form body.
+
+  Example:
+    form.name1("Window") {
+      edit("Field", a)
+      button("OK") { print(a) }
+    } `,
+},
+
+CLOSE_NEED_NAME: {
+ru:
+`close(): нужен аргумент — переменная формы.
+
+  Пример:
+    form.name1("Окно") {
+      button("Закрыть") {
+        close(name1)
+      }
+    } `,
+en:
+`close(): an argument is required — a form variable.
+
+  Example:
+    form.name1("Window") {
+      button("Close") {
+        close(name1)
+      }
+    } `,
 },
 };
 
@@ -13940,6 +14568,161 @@ registry.register("printshow", async (args) => {
   _psAppendToConsole(title, target);
   return "ok";
 }, { aliases: ["показать"] });</script>
+<script type="text/plain" id="src-js-funcs-form">// funcs/form.js — runtime для форм (form.NAME("title") { edit/memo/button })
+//
+// Здесь реализована _formCreate(spec, interp), которую вызывает interp.js.
+// Форма создаётся в DOM, кнопки выполняют AST-блоки через interp.exec().
+//
+// === FORM ===
+//   spec = {
+//     name: "name1",
+//     title: "Настройки фильтра",
+//     widgets: [
+//       { kind: "edit",  label: "Введите возраст", varName: "a", handlerAst: null },
+//       { kind: "memo",  label: "Введите статью",  varName: "c", handlerAst: null },
+//       { kind: "button", label: "Запустить", varName: null, handlerAst: [ ... ] },
+//     ]
+//   }
+//
+// Возвращает объект-хэндл формы:
+//   { name, overlay, inputs, close() }
+
+const _FORM_REGISTRY = new Map(); // name -> formHandle
+
+function _formCreate(spec, interp) {
+  const overlay = document.createElement("div");
+  overlay.className = "sa-form-overlay";
+  overlay.style.cssText = `
+    position: fixed; inset: 0; z-index: 6000;
+    background: rgba(0,0,0,0.6);
+    display: flex; align-items: center; justify-content: center;
+    font-family: system-ui, sans-serif;
+  `;
+
+  const box = document.createElement("div");
+  box.className = "sa-form-box";
+  box.style.cssText = `
+    background: #2d2d2d; border: 1px solid #444; border-radius: 8px;
+    padding: 20px; min-width: 340px; max-width: 90vw;
+    color: #ddd; box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  `;
+
+  const h = document.createElement("h3");
+  h.textContent = spec.title || "Форма";
+  h.style.cssText = "margin: 0 0 16px 0; color: #b5e8b5; font-size: 16px;";
+  box.appendChild(h);
+
+  const inputs = {};
+  const buttons = [];
+
+  for (const w of spec.widgets) {
+    if (w.kind === "edit" || w.kind === "memo") {
+      const row = document.createElement("div");
+      row.style.cssText = "margin-bottom: 12px;";
+
+      const lab = document.createElement("label");
+      lab.textContent = w.label || "";
+      lab.style.cssText = "display: block; font-size: 13px; color: #aaa; margin-bottom: 4px;";
+      row.appendChild(lab);
+
+      let input;
+      if (w.kind === "memo") {
+        input = document.createElement("textarea");
+        input.rows = 4;
+      } else {
+        input = document.createElement("input");
+        input.type = "text";
+      }
+      input.style.cssText = `
+        width: 100%; padding: 8px 10px;
+        background: #1e1e1e; border: 1px solid #555; border-radius: 4px;
+        color: #ddd; font-size: 14px; font-family: ui-monospace, monospace;
+        box-sizing: border-box; resize: vertical;
+      `;
+      row.appendChild(input);
+      box.appendChild(row);
+      inputs[w.varName] = input;
+    } else if (w.kind === "button") {
+      buttons.push(w);
+    }
+  }
+
+  const btnRow = document.createElement("div");
+  btnRow.style.cssText = "display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px;";
+
+  // Кнопка «Закрыть» (крестик) — всегда
+  const closeBtn = document.createElement("button");
+  closeBtn.textContent = "✕";
+  closeBtn.title = "Закрыть";
+  closeBtn.style.cssText = `
+    background: #555; color: #fff; border: 0; border-radius: 4px;
+    padding: 8px 12px; font-size: 13px; cursor: pointer;
+  `;
+  closeBtn.onclick = () => _formClose(spec.name);
+  btnRow.appendChild(closeBtn);
+
+  for (const b of buttons) {
+    const btn = document.createElement("button");
+    btn.textContent = b.label || "OK";
+    btn.style.cssText = `
+      background: #0a84ff; color: #fff; border: 0; border-radius: 4px;
+      padding: 8px 16px; font-size: 13px; cursor: pointer; font-weight: 600;
+    `;
+    btn.onclick = async () => {
+      // Переносим значения полей в env интерпретатора
+      for (const [varName, input] of Object.entries(inputs)) {
+        interp.env[varName] = input.value;
+      }
+      // Выполняем обработчик кнопки (AST-блок)
+      try {
+        if (b.handlerAst && b.handlerAst.length) {
+          for (const stmt of b.handlerAst) {
+            await interp.exec(stmt);
+          }
+        }
+      } catch (err) {
+        interp.out("Ошибка в обработчике кнопки: " + (err.message || err) + "\n");
+      }
+    };
+    btnRow.appendChild(btn);
+  }
+
+  box.appendChild(btnRow);
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+
+  const handle = {
+    name: spec.name,
+    overlay,
+    inputs,
+    close() {
+      overlay.remove();
+      _FORM_REGISTRY.delete(spec.name);
+    },
+  };
+
+  _FORM_REGISTRY.set(spec.name, handle);
+
+  // Фокус на первое поле
+  const firstInput = Object.values(inputs)[0];
+  if (firstInput) setTimeout(() => firstInput.focus(), 0);
+
+  return handle;
+}
+
+function _formClose(name) {
+  const handle = _FORM_REGISTRY.get(name);
+  if (handle) handle.close();
+}
+
+// ============================================================
+// РЕГИСТРАЦИЯ close
+// ============================================================
+registry.register("close", async (args, ctx) => {
+  const name = String(args[0] ?? "");
+  _formClose(name);
+  return null;
+}, { aliases: ["закрыть"] });</script>
 <script type="text/plain" id="src-js-lexer">// lexer.js — токенизация ScriptAr
 //
 // CHANGED:
@@ -13948,20 +14731,23 @@ registry.register("printshow", async (args) => {
 //   • в TOKEN_RE '%', '^' и '&' — одиночные операторы
 //   • '**' стоит в TOKEN_RE ДО '*' (иначе '*' съест первый символ)
 //   • добавлено ключевое слово "column" для срезов по имени.
+//   • === FORM === добавлены ключевые слова: form, edit, memo, button, close
+//   • FIX: добавлена точка '.' в TOKEN_RE как оператор —
+//     без неё form.name1(...) не токенизируется (точка пропускалась).
 //
 // Комментарии:
 //   # ...          до конца строки
 //   // ...         до конца строки
 //   /* ... */      блочный
 
-const TOKEN_RE = /(\s+)|(\d+(?:\.\d+)?)|([A-Za-zА-Яа-я_][A-Za-zА-Яа-я0-9_]*)|("(?:\\.|[^"\\])*")|(\*\*|==|!=|<=|>=|[\[\],();=+\-*/<>:{}%^&])/g;
+const TOKEN_RE = /(\s+)|(\d+(?:\.\d+)?)|([A-Za-zА-Яа-я_][A-Za-zА-Яа-я0-9_]*)|("(?:\\.|[^"\\])*")|(\*\*|==|!=|<=|>=|[\[\],();=+\-*/<>:{}%^&.])/g;
 
 const KEYWORDS = new Set([
   // -------- литералы и маркеры --------
   "print", "println",
   "az", "za",
   "all", "last", "end", "none",
-  "column",        // <--- ДОБАВЛЕНО СЮДА
+  "column",
 
   // -------- циклы и условия --------
   "if", "else", "while", "for", "to", "step", "break",
@@ -13990,6 +14776,9 @@ const KEYWORDS = new Set([
 
   // -------- chart / report опции --------
   "bins", "title", "xlabel", "ylabel", "color", "save", "static",
+
+  // === FORM ===
+  "form", "edit", "memo", "button", "close",
 ]);
 
 function _unescapeString(s) {
@@ -14146,13 +14935,33 @@ const If    = (cond, thenBody, elseBody) =>
 const While = (cond, body) => ({ type: "While", cond, body });
 const For   = (varName, from, to, step, body) =>
   ({ type: "For", varName, from, to, step, body });
-const Break = () => ({ type: "Break" });</script>
+const Break = () => ({ type: "Break" });
+
+// ============================================================
+// === FORM ===  Формы (UI-виджеты)
+// ============================================================
+
+// form.NAME("title") { ... }
+//   nameVar   — имя переменной, куда попадёт имя формы ("name1")
+//   titleExpr — AST-выражение заголовка (обычно Str)
+//   body      — массив WidgetCall
+const FormDecl = (nameVar, titleExpr, body) =>
+  ({ type: "FormDecl", nameVar, titleExpr, body });
+
+// Виджет внутри тела формы:
+//   edit("label", a)         → WidgetCall("edit", [Str, Var], null)
+//   button("Run") { ... }    → WidgetCall("button", [Str], [stmts...])
+const WidgetCall = (fn, args, body) =>
+  ({ type: "WidgetCall", fn, args, body: body || null });</script>
 <script type="text/plain" id="src-js-parser">// parser.js — рекурсивный спуск
 //
 // CHANGED (эта версия):
 //   • all / last теперь принимаются и как IDENT, и как KEYWORD
-//     (в indexBoundary, parseColumnRef, primary, funcArg).
 //   • Оператор '&' (конкатенация) — на уровне additive(), левоассоциативный.
+//   • === FORM === поддержка `form.NAME("title") { ... }` и виджетов
+//     (edit / memo / button / close) внутри тела формы.
+//   • FIX: form теперь KEYWORD (лексере), поэтому проверка в statement()
+//     смотрит и на KEYWORD, и на IDENT.
 //   • Остальное без изменений.
 
 const BARE_STRING_WORDS = new Set([
@@ -14251,6 +15060,15 @@ class Parser {
       return Print(args, isLn);
     }
 
+    // === FORM === form.NAME("title") { ... }
+    // FIX: form — KEYWORD, поэтому проверяем и KEYWORD, и IDENT.
+    if ((tok.kind === "KEYWORD" || tok.kind === "IDENT") && tok.value === "form"
+        && this.peekAt(1).kind === "OP" && this.peekAt(1).value === "."
+        && this.peekAt(2).kind === "IDENT"
+        && this.peekAt(3).kind === "OP" && this.peekAt(3).value === "(") {
+      return this.formDeclaration();
+    }
+
     if (tok.kind === "IDENT") {
       const name = this.eat().value;
       if (this.match("OP", "[")) {
@@ -14284,6 +15102,60 @@ class Parser {
 
     const e = this.expr();
     return ExprStmt(e);
+  }
+
+  // ============================================================
+  // === FORM ===  form.NAME("title") { ... }
+  // ============================================================
+  formDeclaration() {
+    this.eat(); // form (KEYWORD или IDENT)
+    this.eat("OP", ".");
+    const nameVar = this.eat("IDENT").value;
+    this.eat("OP", "(");
+    const titleExpr = this.expr();
+    this.eat("OP", ")");
+    const body = this.formBody();
+    return FormDecl(nameVar, titleExpr, body);
+  }
+
+  formBody() {
+    this.eat("OP", "{");
+    const body = [];
+    while (!(this.peek().kind === "OP" && this.peek().value === "}")) {
+      if (this.peek().kind === "EOF") {
+        throw new ScriptArError("UNEXPECTED_EOF", {}, this.peek().line);
+      }
+      body.push(this.formItem());
+    }
+    this.eat("OP", "}");
+    return body;
+  }
+
+  formItem() {
+    const tok = this.peek();
+
+    // Виджет: IDENT ( args ) [ { block } ]
+    // edit / memo / button / close — всё это KEYWORD в лексере,
+    // поэтому принимаем и KEYWORD, и IDENT.
+    if ((tok.kind === "IDENT" || tok.kind === "KEYWORD")
+        && this.peekAt(1).kind === "OP"
+        && this.peekAt(1).value === "(") {
+      const fn = this.eat().value;
+      this.eat("OP", "(");
+      const args = [];
+      if (!this.match("OP", ")")) {
+        args.push(this.funcArg());
+        while (this.match("OP", ",")) args.push(this.funcArg());
+        this.eat("OP", ")");
+      }
+      let handler = null;
+      if (this.peek().kind === "OP" && this.peek().value === "{") {
+        handler = this.block();
+      }
+      return WidgetCall(fn, args, handler);
+    }
+
+    return this.statement();
   }
 
   ifStatement() {
@@ -14458,7 +15330,21 @@ class Parser {
       return this.parseGroupby();
     }
 
-    if (tok.kind === "IDENT" && this.peekAt(1).kind === "OP" && this.peekAt(1).value === "(") {
+    // === FORM === close(name1) — специальная обработка:
+    // close теперь KEYWORD; принимаем и KEYWORD, и IDENT.
+    if ((tok.kind === "IDENT" || tok.kind === "KEYWORD") &&
+        String(tok.value).toLowerCase() === "close" &&
+        this.peekAt(1).kind === "OP" && this.peekAt(1).value === "(") {
+      this.eat(); // close
+      this.eat("OP", "(");
+      const nameTok = this.eat("IDENT"); // имя формы (или переменная)
+      this.eat("OP", ")");
+      return Call("close", [Str(nameTok.value)]);
+    }
+
+    // Обычный вызов функции: IDENT или KEYWORD (edit/memo/button/close и т.п.)
+    if ((tok.kind === "IDENT" || tok.kind === "KEYWORD")
+        && this.peekAt(1).kind === "OP" && this.peekAt(1).value === "(") {
       const fn = this.eat().value;
       this.eat("OP", "(");
       const args = [];
@@ -15198,10 +16084,17 @@ class Matr {
       "if", "else", "for", "while", "to", "step", "break",
       "do", "then", "print", "println",
       "and", "or", "not",
+      // === FORM ===
+      "form",
     ]);
     const ATOMS = new Set([
       "all", "last", "end", "none",
       "az", "za",
+    ]);
+
+    // === FORM ===  виджеты формы — подсвечиваем как функции ("def")
+    const FORM_WIDGETS = new Set([
+      "edit", "memo", "button", "close",
     ]);
 
     function isFunction(word) {
@@ -15292,6 +16185,11 @@ class Matr {
           const lower = word.toLowerCase();
 
           const rest = stream.string.slice(stream.pos);
+
+          // === FORM ===  виджеты формы — как функции
+          if (FORM_WIDGETS.has(lower)) return "def";
+
+          // обычные функции (registry) + скобка после
           if (isFunction(lower) && /^\s*\(/.test(rest)) return "def";
 
           if (KEYWORDS.has(lower)) return "keyword";
@@ -15447,6 +16345,7 @@ if (typeof CodeMirror !== "undefined") {
 //   • НОВОЕ: скалярный BinOp — несовместимые типы (число + строка и т.п.)
 //     возвращают None, а не конкатенируют. Исключение: строка + строка.
 //   • НОВОЕ: оператор '&' — конкатенация как строк (None → "").
+//   • === FORM === FormDecl и WidgetCall.
 class BreakSignal { constructor() {} }
 const _PRINT_MAX_ROWS = 50;
 // ============================================================
@@ -15466,7 +16365,6 @@ const _PURE_FUNCS = new Set([
  "sumif", "avgif", "countif", "minif", "maxif",
  "describe", "corr", "covar",
  "filterdate", "datefilter",
- "filterdate", "datefilter", // <--- ДОБАВЛЕНО
 ]);
 class Interp {
 constructor(out) {
@@ -15535,6 +16433,49 @@ break;
 case "AssignIndex":
 await this.assignIndex(s);
 break;
+// === FORM ===
+case "FormDecl": {
+  const title = await this.eval(s.titleExpr);
+  const spec = {
+    name: s.nameVar,
+    title: String(title ?? ""),
+    widgets: [],
+  };
+
+  for (const item of s.body) {
+    if (item.type !== "WidgetCall") {
+      throw new ScriptArError("FORM_BAD_ITEM", { got: item.type }, this._lineOf(item));
+    }
+    const kind = String(item.fn).toLowerCase();
+    const args = [];
+    for (const a of item.args) args.push(await this.eval(a));
+
+    // edit/memo: второй аргумент — ИМЯ переменной (Var), а не её значение.
+    let varName = null;
+    if ((kind === "edit" || kind === "memo") && item.args[1]) {
+      if (item.args[1].type !== "Var") {
+        throw new ScriptArError("FORM_EDIT_NEED_VAR", { fn: item.fn }, this._lineOf(item));
+      }
+      varName = item.args[1].name;
+    }
+
+    spec.widgets.push({
+      kind,
+      label: String(args[0] ?? ""),
+      varName,
+      handlerAst: item.body,   // для button
+    });
+  }
+
+  if (typeof _formCreate !== "function") {
+    throw new ScriptArError("FORM_RUNTIME_MISSING", {}, this._lineOf(s));
+  }
+  this.env[s.nameVar] = await _formCreate(spec, this);
+  break;
+}
+// === FORM === виджет вне формы
+case "WidgetCall":
+  throw new ScriptArError("WIDGET_OUTSIDE_FORM", { fn: s.fn }, this._lineOf(s));
 case "ExprStmt": {
 const e = s.e;
 if (e && e.type === "Call") {
@@ -16201,6 +17142,7 @@ const RUNTIME_FILES = [
   "js/funcs/parquet.js",
   "js/funcs/bigdata.js",
   "js/funcs/printshow.js",
+  "js/funcs/form.js",
 
   // ядро
   "js/lexer.js",
@@ -16693,10 +17635,32 @@ function _checkOpenFileSize(file) {
 // ============================================================
 // ПРИМЕР КОДА ПО УМОЛЧАНИЮ (на английском)
 // ============================================================
-const EXAMPLE_CODE = ``;
+const EXAMPLE_CODE = `// WebMiniData is a language for data analytics and table programming, a simple alternative to VBA macros.
+// Write simple code, create an executable file via Export, and your code will work without the language.
+// Example below:
 
-const SHEETS_KEY = "scriptar.build.sheets";
-const ACTIVE_SHEET_KEY = "scriptar.build.activeSheet";
+m = ["Name", "Department", "Age";
+     "Anna", "IT", 25;
+     "Bob", "HR", 30;
+     "Sveta", "IT", 35;
+     "Gosha", "HR", 40;
+     "Dasha", "IT", 22]
+
+print(m)
+print("---")
+
+// Keep only those who are in IT
+r = filterif(m[:,2] == "IT") 
+print(r)
+
+print("---")
+
+// Keep only those who are NOT in IT
+r = filterif(m[:,"Department"] != "IT")  
+print(r)`;
+
+const SHEETS_KEY = "scriptar.sheets";
+const ACTIVE_SHEET_KEY = "scriptar.activeSheet";
 
 let _sheets = [];        // [{ id, title, code }]
 let _activeSheetId = null;
@@ -16836,7 +17800,6 @@ function _defaultSheets(loadExample) {
 }
 
 function _loadSheetsFromStorage(loadExample) {
-  return _defaultSheets(false);
   try {
     const raw = localStorage.getItem(SHEETS_KEY);
     if (!raw) return _defaultSheets(loadExample);
@@ -18256,6 +19219,110 @@ li.CodeMirror-hint-active { background: #0a84ff; color: white; }
     max-width: 100%;
     box-sizing: border-box;
   }
+}
+
+/* ============================================================
+   === FORM ===  Модальные окна форм
+   ============================================================ */
+.wm-form-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.wm-form-window {
+  background: #252525;
+  border: 1px solid #444;
+  border-radius: 8px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  min-width: 340px;
+  max-width: 560px;
+  width: 100%;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #eee;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+}
+
+.wm-form-title {
+  padding: 12px 18px;
+  background: #2d2d2d;
+  border-bottom: 1px solid #444;
+  font-weight: 600;
+  color: #b5e8b5;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wm-form-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wm-form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wm-form-label {
+  color: #bbb;
+  font-size: 12px;
+}
+
+.wm-form-input {
+  background: #1a1a1a;
+  border: 1px solid #444;
+  border-radius: 4px;
+  padding: 7px 10px;
+  color: #eee;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.wm-form-input:focus {
+  border-color: #0a84ff;
+}
+
+textarea.wm-form-input {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.wm-form-btn {
+  background: #0a84ff;
+  color: #fff;
+  border: 0;
+  border-radius: 4px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.wm-form-btn:hover {
+  background: #0066cc;
+}
+
+.wm-form-btn:active {
+  background: #0055aa;
 }</script>
 <script type="text/plain" id="src-css-player">/* css/player.css — стили для WebMiniData-result.html (плеер).
  *
@@ -18268,6 +19335,7 @@ li.CodeMirror-hint-active { background: #0a84ff; color: white; }
  * Здесь только то, что реально используется в плеере:
  *   • printshow (модальное окно с таблицами)
  *   • .err (красный текст ошибок)
+ *   • формы (form.NAME { ... })
  */
 
 /* ---------- printshow: модальное окно ---------- */
@@ -18429,6 +19497,122 @@ li.CodeMirror-hint-active { background: #0a84ff; color: white; }
 /* ---------- Ошибки ---------- */
 .err {
   color: #ff6b6b;
+}
+
+/* ============================================================
+   === FORM ===  Модальные окна форм (для плеера)
+   ============================================================ */
+.wm-form-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.wm-form-window {
+  background: #252525;
+  border: 1px solid #444;
+  border-radius: 8px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  min-width: 340px;
+  max-width: 560px;
+  width: 100%;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #eee;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+}
+
+.wm-form-title {
+  padding: 12px 18px;
+  background: #2d2d2d;
+  border-bottom: 1px solid #444;
+  font-weight: 600;
+  color: #b5e8b5;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wm-form-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wm-form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wm-form-label {
+  color: #bbb;
+  font-size: 12px;
+}
+
+.wm-form-input {
+  background: #1a1a1a;
+  border: 1px solid #444;
+  border-radius: 4px;
+  padding: 7px 10px;
+  color: #eee;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.wm-form-input:focus {
+  border-color: #0a84ff;
+}
+
+textarea.wm-form-input {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.wm-form-btn {
+  background: #0a84ff;
+  color: #fff;
+  border: 0;
+  border-radius: 4px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.wm-form-btn:hover {
+  background: #0066cc;
+}
+
+.wm-form-btn:active {
+  background: #0055aa;
+}
+
+/* ---------- Адаптивность форм на телефонах ---------- */
+@media (max-width: 768px) {
+  .wm-form-window {
+    min-width: 0;
+    max-width: 100%;
+    max-height: 92vh;
+  }
+  .wm-form-overlay {
+    padding: 10px;
+  }
 }</script>
 <script>
 
@@ -18440,18 +19624,26 @@ window.SCRIPTAR_HELP_INDEX = {
     {
       title: { ru: "Базовое", en: "Basics" },
       items: [
-        { fn: "print",     file: "print.html", short: { ru: "Вывести значение в консоль", en: "Print a value to the console" } },
-        { fn: "println",   file: "print.html", short: { ru: "Вывести значение и перейти на новую строку", en: "Print a value and move to a new line" } },
-        { fn: "printshow", file: "print.html", short: { ru: "Показать таблицу в отдельном окне", en: "Show a table in a separate window" } }
+        { fn: "print",     file: "print.html",
+          keywords: "печать вывести консоль вывод",
+          short: { ru: "Вывести значение в консоль", en: "Print a value to the console" } },
+        { fn: "println",   file: "print.html",
+          keywords: "печать строка новая строка вывод",
+          short: { ru: "Вывести значение и перейти на новую строку", en: "Print a value and move to a new line" } },
+        { fn: "printshow", file: "print.html",
+          keywords: "показать таблица окно просмотр",
+          short: { ru: "Показать таблицу в отдельном окне", en: "Show a table in a separate window" } }
       ]
     },
     {
       title: { ru: "Срезы столбцов", en: "Column slices" },
       items: [
         { fn: "column", file: "slices.html", anchor: "column",
+          keywords: "столбец колонка срез имя номер",
           short: { ru: "Срез столбца по имени/номеру: m[column \"Отдел\"]",
                    en: "Column slice by name/number: m[column \"Dept\"]" } },
         { fn: ":",      file: "slices.html", anchor: "classic",
+          keywords: "срез двоеточие диапазон",
           short: { ru: "Классический срез: m[:, \"Отдел\"]",
                    en: "Classic slice: m[:, \"Dept\"]" } }
       ]
@@ -18460,6 +19652,7 @@ window.SCRIPTAR_HELP_INDEX = {
       title: { ru: "Условные выражения", en: "Conditional expressions" },
       items: [
         { fn: "case", file: "case.html", anchor: "ru",
+          keywords: "условие если то иначе case",
           short: { ru: "Условное выражение (поэлементно): case(x, when == 1 then \"A\", else \"B\")",
                    en: "Conditional expression (element-wise): case(x, when == 1 then \"A\", else \"B\")" } }
       ]
@@ -18467,31 +19660,55 @@ window.SCRIPTAR_HELP_INDEX = {
     {
       title: { ru: "Управляющие конструкции", en: "Control Flow" },
       items: [
-        { fn: "if",    file: "control_flow.html", anchor: "if",    short: { ru: "Условный оператор (ветвление)", en: "Conditional statement (branching)" } },
-        { fn: "while", file: "control_flow.html", anchor: "while", short: { ru: "Цикл с условием", en: "Conditional loop" } },
-        { fn: "for",   file: "control_flow.html", anchor: "for",   short: { ru: "Цикл со счётчиком", en: "Counter-based loop" } },
-        { fn: "break", file: "control_flow.html", anchor: "break", short: { ru: "Прервать цикл досрочно", en: "Break the loop early" } }
+        { fn: "if",    file: "control_flow.html", anchor: "if",
+          keywords: "если условие ветвление",
+          short: { ru: "Условный оператор (ветвление)", en: "Conditional statement (branching)" } },
+        { fn: "while", file: "control_flow.html", anchor: "while",
+          keywords: "пока цикл условие",
+          short: { ru: "Цикл с условием", en: "Conditional loop" } },
+        { fn: "for",   file: "control_flow.html", anchor: "for",
+          keywords: "цикл счётчик повтор",
+          short: { ru: "Цикл со счётчиком", en: "Counter-based loop" } },
+        { fn: "break", file: "control_flow.html", anchor: "break",
+          keywords: "прервать выход стоп",
+          short: { ru: "Прервать цикл досрочно", en: "Break the loop early" } }
       ]
     },
     {
       title: { ru: "Статистика", en: "Statistics" },
       items: [
-        { fn: "sum",    file: "statistical/sum.html",    short: { ru: "Сумма чисел в столбце или векторе", en: "Sum of numbers in a column or vector" } },
-        { fn: "avg",    file: "statistical/avg.html",    short: { ru: "Среднее арифметическое", en: "Arithmetic mean" } },
-        { fn: "min",    file: "statistical/min.html",    short: { ru: "Минимальное значение", en: "Minimum value" } },
-        { fn: "max",    file: "statistical/max.html",    short: { ru: "Максимальное значение", en: "Maximum value" } },
-        { fn: "count",  file: "statistical/count.html",  short: { ru: "Количество непустых ячеек", en: "Count of non-empty cells" } },
-        { fn: "median", file: "statistical/median.html", short: { ru: "Медиана числового столбца", en: "Median of a numeric column" } },
-        { fn: "std",    file: "statistical/std.html",    short: { ru: "Стандартное отклонение", en: "Standard deviation" } }
+        { fn: "sum",    file: "statistical/sum.html",
+          keywords: "сумма сложить итого",
+          short: { ru: "Сумма чисел в столбце или векторе", en: "Sum of numbers in a column or vector" } },
+        { fn: "avg",    file: "statistical/avg.html",
+          keywords: "среднее среднее арифметическое",
+          short: { ru: "Среднее арифметическое", en: "Arithmetic mean" } },
+        { fn: "min",    file: "statistical/min.html",
+          keywords: "минимум минимальное",
+          short: { ru: "Минимальное значение", en: "Minimum value" } },
+        { fn: "max",    file: "statistical/max.html",
+          keywords: "максимум максимальное",
+          short: { ru: "Максимальное значение", en: "Maximum value" } },
+        { fn: "count",  file: "statistical/count.html",
+          keywords: "количество счёт число",
+          short: { ru: "Количество непустых ячеек", en: "Count of non-empty cells" } },
+        { fn: "median", file: "statistical/median.html",
+          keywords: "медиана середина",
+          short: { ru: "Медиана числового столбца", en: "Median of a numeric column" } },
+        { fn: "std",    file: "statistical/std.html",
+          keywords: "отклонение стандартное дисперсия",
+          short: { ru: "Стандартное отклонение", en: "Standard deviation" } }
       ]
     },
     {
       title: { ru: "Случайные числа", en: "Random numbers" },
       items: [
         { fn: "random", file: "random.html",
+          keywords: "случайное рандом число",
           short: { ru: "Случайное число: целое в диапазоне или дробное с N цифрами после точки",
                    en: "Random number: integer in a range or decimal with N digits after the point" } },
         { fn: "случ", file: "random.html",
+          keywords: "случайное рандом число алиас",
           short: { ru: "Алиас random (русское название)",
                    en: "Alias of random (Russian name)" } }
       ]
@@ -18499,70 +19716,152 @@ window.SCRIPTAR_HELP_INDEX = {
     {
       title: { ru: "Размеры", en: "Sizes" },
       items: [
-        { fn: "lenrow", file: "size.html", anchor: "lenrow", short: { ru: "Количество строк в матрице", en: "Number of rows in a matrix" } },
-        { fn: "lencol", file: "size.html", anchor: "lencol", short: { ru: "Количество столбцов в матрице", en: "Number of columns in a matrix" } }
+        { fn: "lenrow", file: "size.html", anchor: "lenrow",
+          keywords: "строки размер количество",
+          short: { ru: "Количество строк в матрице", en: "Number of rows in a matrix" } },
+        { fn: "lencol", file: "size.html", anchor: "lencol",
+          keywords: "столбцы размер количество",
+          short: { ru: "Количество столбцов в матрице", en: "Number of columns in a matrix" } }
       ]
     },
     {
       title: { ru: "Фильтрация и сортировка", en: "Filtering & Sorting" },
       items: [
-        { fn: "filterif", file: "filterif.html", short: { ru: "Оставить только строки, подходящие под условие", en: "Keep only rows that satisfy a condition" } },
-        { fn: "deleteif", file: "deleteif.html", short: { ru: "Удалить строки, подходящие под условие", en: "Delete rows that satisfy a condition" } },
-        { fn: "insertif", file: "insertif.html", short: { ru: "Вставить пустые строки по условию", en: "Insert empty rows by condition" } },
-        { fn: "sort",     file: "sort.html",     short: { ru: "Отсортировать столбец по возрастанию/убыванию", en: "Sort a column ascending/descending" } },
-        { fn: "find",     file: "find.html",     short: { ru: "Найти координаты строк/столбцов по условию", en: "Find row/column coordinates by condition" } },
-        { fn: "vlookup",  file: "vlookup.html",  short: { ru: "Найти значение в справочнике по ключу", en: "Look up a value in a reference table by key" } }
+        { fn: "filterif", file: "filterif.html",
+          keywords: "фильтр фильтровать отбор условие",
+          short: { ru: "Оставить только строки, подходящие под условие", en: "Keep only rows that satisfy a condition" } },
+        { fn: "deleteif", file: "deleteif.html",
+          keywords: "удалить удаление фильтр условие",
+          short: { ru: "Удалить строки, подходящие под условие", en: "Delete rows that satisfy a condition" } },
+        { fn: "insertif", file: "insertif.html",
+          keywords: "вставить вставка условие",
+          short: { ru: "Вставить пустые строки по условию", en: "Insert empty rows by condition" } },
+        { fn: "sort",     file: "sort.html",
+          keywords: "сортировка сортировать порядок az za",
+          short: { ru: "Отсортировать столбец по возрастанию/убыванию", en: "Sort a column ascending/descending" } },
+        { fn: "find",     file: "find.html",
+          keywords: "найти поиск координаты",
+          short: { ru: "Найти координаты строк/столбцов по условию", en: "Find row/column coordinates by condition" } },
+        { fn: "vlookup",  file: "vlookup.html",
+          keywords: "впр поиск справочник ключ",
+          short: { ru: "Найти значение в справочнике по ключу", en: "Look up a value in a reference table by key" } }
       ]
     },
     {
       title: { ru: "Условные агрегаты", en: "Conditional aggregates" },
       items: [
-        { fn: "sumif",         file: "aggregates/sumif.html",         short: { ru: "Сумма по условию", en: "Sum by condition" } },
-        { fn: "countif",       file: "aggregates/countif.html",       short: { ru: "Количество по условию", en: "Count by condition" } },
-        { fn: "avgif",         file: "aggregates/avgif.html",         short: { ru: "Среднее по условию", en: "Average by condition" } },
-        { fn: "minif",         file: "aggregates/minif.html",         short: { ru: "Минимум по условию", en: "Minimum by condition" } },
-        { fn: "maxif",         file: "aggregates/maxif.html",         short: { ru: "Максимум по условию", en: "Maximum by condition" } },
-        { fn: "medianif",      file: "aggregates/medianif.html",      short: { ru: "Медиана по условию", en: "Median by condition" } },
-        { fn: "countuniqueif", file: "aggregates/countuniqueif.html", short: { ru: "Уникальные значения по условию", en: "Unique values by condition" } },
-        { fn: "sumproduct",    file: "aggregates/sumproduct.html",    short: { ru: "Сумма произведений столбцов", en: "Sum of products of columns" } }
+        { fn: "sumif",         file: "aggregates/sumif.html",
+          keywords: "сумма условие",
+          short: { ru: "Сумма по условию", en: "Sum by condition" } },
+        { fn: "countif",       file: "aggregates/countif.html",
+          keywords: "количество условие счёт",
+          short: { ru: "Количество по условию", en: "Count by condition" } },
+        { fn: "avgif",         file: "aggregates/avgif.html",
+          keywords: "среднее условие",
+          short: { ru: "Среднее по условию", en: "Average by condition" } },
+        { fn: "minif",         file: "aggregates/minif.html",
+          keywords: "минимум условие",
+          short: { ru: "Минимум по условию", en: "Minimum by condition" } },
+        { fn: "maxif",         file: "aggregates/maxif.html",
+          keywords: "максимум условие",
+          short: { ru: "Максимум по условию", en: "Maximum by condition" } },
+        { fn: "medianif",      file: "aggregates/medianif.html",
+          keywords: "медиана условие",
+          short: { ru: "Медиана по условию", en: "Median by condition" } },
+        { fn: "countuniqueif", file: "aggregates/countuniqueif.html",
+          keywords: "уникальные условие",
+          short: { ru: "Уникальные значения по условию", en: "Unique values by condition" } },
+        { fn: "sumproduct",    file: "aggregates/sumproduct.html",
+          keywords: "сумма произведений",
+          short: { ru: "Сумма произведений столбцов", en: "Sum of products of columns" } }
       ]
     },
     {
       title: { ru: "Строки", en: "Strings" },
       items: [
-        { fn: "len",             file: "strings/len.html",            short: { ru: "Длина значения: строки, числа, None", en: "Length of a value: string, number, None" } },
-        { fn: "trim",            file: "strings/trim.html",            short: { ru: "Убрать пробелы по краям", en: "Trim spaces on both sides" } },
-        { fn: "trimleft",        file: "strings/trimleft.html",        short: { ru: "Убрать пробелы слева", en: "Trim spaces on the left" } },
-        { fn: "trimright",       file: "strings/trimright.html",       short: { ru: "Убрать пробелы справа", en: "Trim spaces on the right" } },
-        { fn: "split",           file: "strings/split.html",           short: { ru: "Разбить строку по разделителю", en: "Split a string by a delimiter" } },
-        { fn: "joinvector",      file: "strings/joinvector.html",      short: { ru: "Склеить вектор в строку", en: "Join a vector into a string" } },
-        { fn: "replacetext",     file: "strings/replacetext.html",     short: { ru: "Заменить подстроку", en: "Replace a substring" } },
-        { fn: "deletetextleft",  file: "strings/deletetextleft.html",  short: { ru: "Удалить N символов слева", en: "Delete N characters on the left" } },
-        { fn: "deletetextright", file: "strings/deletetextright.html", short: { ru: "Удалить N символов справа", en: "Delete N characters on the right" } },
-        { fn: "clean",           file: "strings/clean.html",           short: { ru: "Очистить текст (только цифры/буквы)", en: "Clean text (digits/letters only)" } }
+        { fn: "len",             file: "strings/len.html",
+          keywords: "длина размер символов",
+          short: { ru: "Длина значения: строки, числа, None", en: "Length of a value: string, number, None" } },
+        { fn: "trim",            file: "strings/trim.html",
+          keywords: "пробелы обрезать края",
+          short: { ru: "Убрать пробелы по краям", en: "Trim spaces on both sides" } },
+        { fn: "trimleft",        file: "strings/trimleft.html",
+          keywords: "пробелы слева",
+          short: { ru: "Убрать пробелы слева", en: "Trim spaces on the left" } },
+        { fn: "trimright",       file: "strings/trimright.html",
+          keywords: "пробелы справа",
+          short: { ru: "Убрать пробелы справа", en: "Trim spaces on the right" } },
+        { fn: "split",           file: "strings/split.html",
+          keywords: "разбить разделитель",
+          short: { ru: "Разбить строку по разделителю", en: "Split a string by a delimiter" } },
+        { fn: "joinvector",      file: "strings/joinvector.html",
+          keywords: "склеить вектор строка",
+          short: { ru: "Склеить вектор в строку", en: "Join a vector into a string" } },
+        { fn: "replacetext",     file: "strings/replacetext.html",
+          keywords: "заменить подстрока",
+          short: { ru: "Заменить подстроку", en: "Replace a substring" } },
+        { fn: "deletetextleft",  file: "strings/deletetextleft.html",
+          keywords: "удалить символы слева",
+          short: { ru: "Удалить N символов слева", en: "Delete N characters on the left" } },
+        { fn: "deletetextright", file: "strings/deletetextright.html",
+          keywords: "удалить символы справа",
+          short: { ru: "Удалить N символов справа", en: "Delete N characters on the right" } },
+        { fn: "clean",           file: "strings/clean.html",
+          keywords: "очистить текст",
+          short: { ru: "Очистить текст (только цифры/буквы)", en: "Clean text (digits/letters only)" } }
       ]
     },
     {
       title: { ru: "Типы и None", en: "Types & None" },
       items: [
-        { fn: "type",         file: "types.html", anchor: "type",         short: { ru: "Узнать тип значения", en: "Get the type of a value" } },
-        { fn: "isnone",       file: "types.html", anchor: "isnone",       short: { ru: "Проверка на пустоту (None)", en: "Check for None" } },
-        { fn: "is_number",    file: "types.html", anchor: "checks",       short: { ru: "Является ли значение числом", en: "Whether the value is a number" } },
-        { fn: "is_integer",   file: "types.html", anchor: "checks",       short: { ru: "Является ли значение целым", en: "Whether the value is an integer" } },
-        { fn: "is_float",     file: "types.html", anchor: "checks",       short: { ru: "Является ли значение дробным", en: "Whether the value is a float" } },
-        { fn: "is_string",    file: "types.html", anchor: "checks",       short: { ru: "Является ли значение текстом", en: "Whether the value is a string" } },
-        { fn: "is_boolean",   file: "types.html", anchor: "checks",       short: { ru: "Является ли значение логическим", en: "Whether the value is a boolean" } },
-        { fn: "fillna",       file: "types.html", anchor: "fillna",       short: { ru: "Заменить пустые значения на указанное", en: "Replace None values with a given value" } },
-        { fn: "dropna",       file: "types.html", anchor: "dropna",       short: { ru: "Удалить строки с пустыми значениями", en: "Drop rows with None values" } },
-        { fn: "coalesce",     file: "types.html", anchor: "coalesce",     short: { ru: "Первое непустое значение из списка", en: "First non-None value from a list" } },
-        { fn: "noneif",       file: "types.html", anchor: "noneif",       short: { ru: "Заменить на None при условии", en: "Return None if condition is true" } },
-        { fn: "to_string",    file: "types.html", anchor: "to_string",    short: { ru: "Преобразовать в текст", en: "Convert to string" } },
-        { fn: "to_number",    file: "types.html", anchor: "to_number",    short: { ru: "Преобразовать в число", en: "Convert to number" } },
-        { fn: "frac",         file: "types.html", anchor: "frac",         short: { ru: "Дробная часть числа как целое: frac(3.1458) → 1458", en: "Fractional part as an integer: frac(3.1458) → 1458" } },
+        { fn: "type",         file: "types.html", anchor: "type",
+          keywords: "тип значение",
+          short: { ru: "Узнать тип значения", en: "Get the type of a value" } },
+        { fn: "isnone",       file: "types.html", anchor: "isnone",
+          keywords: "пустота none проверка",
+          short: { ru: "Проверка на пустоту (None)", en: "Check for None" } },
+        { fn: "is_number",    file: "types.html", anchor: "checks",
+          keywords: "число проверка",
+          short: { ru: "Является ли значение числом", en: "Whether the value is a number" } },
+        { fn: "is_integer",   file: "types.html", anchor: "checks",
+          keywords: "целое проверка",
+          short: { ru: "Является ли значение целым", en: "Whether the value is an integer" } },
+        { fn: "is_float",     file: "types.html", anchor: "checks",
+          keywords: "дробное float проверка",
+          short: { ru: "Является ли значение дробным", en: "Whether the value is a float" } },
+        { fn: "is_string",    file: "types.html", anchor: "checks",
+          keywords: "строка текст проверка",
+          short: { ru: "Является ли значение текстом", en: "Whether the value is a string" } },
+        { fn: "is_boolean",   file: "types.html", anchor: "checks",
+          keywords: "логическое boolean проверка",
+          short: { ru: "Является ли значение логическим", en: "Whether the value is a boolean" } },
+        { fn: "fillna",       file: "types.html", anchor: "fillna",
+          keywords: "заполнить пустые",
+          short: { ru: "Заменить пустые значения на указанное", en: "Replace None values with a given value" } },
+        { fn: "dropna",       file: "types.html", anchor: "dropna",
+          keywords: "удалить пустые",
+          short: { ru: "Удалить строки с пустыми значениями", en: "Drop rows with None values" } },
+        { fn: "coalesce",     file: "types.html", anchor: "coalesce",
+          keywords: "первое непустое",
+          short: { ru: "Первое непустое значение из списка", en: "First non-None value from a list" } },
+        { fn: "noneif",       file: "types.html", anchor: "noneif",
+          keywords: "none условие",
+          short: { ru: "Заменить на None при условии", en: "Return None if condition is true" } },
+        { fn: "to_string",    file: "types.html", anchor: "to_string",
+          keywords: "в строку текст преобразовать",
+          short: { ru: "Преобразовать в текст", en: "Convert to string" } },
+        { fn: "to_number",    file: "types.html", anchor: "to_number",
+          keywords: "в число преобразовать",
+          short: { ru: "Преобразовать в число", en: "Convert to number" } },
+        { fn: "frac",         file: "types.html", anchor: "frac",
+          keywords: "дробная часть",
+          short: { ru: "Дробная часть числа как целое: frac(3.1458) → 1458", en: "Fractional part as an integer: frac(3.1458) → 1458" } },
         { fn: "str",          file: "str.html",
+          keywords: "строка преобразовать текст",
           short: { ru: "Преобразовать значение в строку: str(3) → \"3\"",
                    en: "Convert a value to a string: str(3) → \"3\"" } },
         { fn: "&",            file: "amp.html",
+          keywords: "склеить конкатенация",
           short: { ru: "Склеить значения как строки: \"a\" & 3 → \"a3\"",
                    en: "Concatenate values as strings: \"a\" & 3 → \"a3\"" } }
       ]
@@ -18571,149 +19870,305 @@ window.SCRIPTAR_HELP_INDEX = {
       title: { ru: "Таблицы", en: "Tables" },
       items: [
         { fn: "m[...]",    file: "matrix_direct.html", anchor: "ru",
+          keywords: "таблица ячейка строка столбец изменение",
           short: { ru: "Изменение таблицы без функций: ячейка, строка, столбец, расширение",
                    en: "Changing a table without functions: cell, row, column, growth" } },
-        { fn: "addcolumn", file: "addcolumn.html", short: { ru: "Добавить новый столбец", en: "Add a new column" } },
-        { fn: "addrows",   file: "matrix_ops.html", anchor: "addrows", short: { ru: "Добавить пустые строки", en: "Add empty rows" } },
-        { fn: "transpose", file: "transpose.html", short: { ru: "Транспонировать таблицу", en: "Transpose a table" } },
-        { fn: "filldown",  file: "filldown.html", short: { ru: "Заполнить пустые ячейки значением сверху", en: "Fill empty cells from the cell above" } },
-        { fn: "append",    file: "append.html", short: { ru: "Добавить строку в конец", en: "Append a row" } },
-        { fn: "insert",    file: "insert.html", short: { ru: "Вставить пустую строку/столбец", en: "Insert an empty row/column" } },
-        { fn: "delete",    file: "delete.html", short: { ru: "Удалить строку или столбец", en: "Delete a row or column" } },
-        { fn: "copy",      file: "copy.html", short: { ru: "Копировать строку/столбец", en: "Copy a row/column" } },
-        { fn: "move",      file: "move.html", short: { ru: "Переместить строку/столбец", en: "Move a row/column" } }
+        { fn: "addcolumn", file: "addcolumn.html",
+          keywords: "добавить столбец колонка",
+          short: { ru: "Добавить новый столбец", en: "Add a new column" } },
+        { fn: "addrows",   file: "matrix_ops.html", anchor: "addrows",
+          keywords: "добавить строки",
+          short: { ru: "Добавить пустые строки", en: "Add empty rows" } },
+        { fn: "transpose", file: "transpose.html",
+          keywords: "транспонировать повернуть",
+          short: { ru: "Транспонировать таблицу", en: "Transpose a table" } },
+        { fn: "filldown",  file: "filldown.html",
+          keywords: "заполнить вниз пустые",
+          short: { ru: "Заполнить пустые ячейки значением сверху", en: "Fill empty cells from the cell above" } },
+        { fn: "append",    file: "append.html",
+          keywords: "добавить строку конец",
+          short: { ru: "Добавить строку в конец", en: "Append a row" } },
+        { fn: "insert",    file: "insert.html",
+          keywords: "вставить строка столбец",
+          short: { ru: "Вставить пустую строку/столбец", en: "Insert an empty row/column" } },
+        { fn: "delete",    file: "delete.html",
+          keywords: "удалить строка столбец",
+          short: { ru: "Удалить строку или столбец", en: "Delete a row or column" } },
+        { fn: "copy",      file: "copy.html",
+          keywords: "копировать строка столбец",
+          short: { ru: "Копировать строку/столбец", en: "Copy a row/column" } },
+        { fn: "move",      file: "move.html",
+          keywords: "переместить строка столбец",
+          short: { ru: "Переместить строку/столбец", en: "Move a row/column" } }
       ]
     },
     {
       title: { ru: "Группировка", en: "Grouping" },
       items: [
-        { fn: "groupby",  file: "groupby.html",  short: { ru: "Группировка с агрегатами", en: "Group by with aggregates" } },
-        { fn: "groupagg", file: "groupagg.html", short: { ru: "Блочная агрегация (итоги под группами)", en: "Block aggregation (subtotals under groups)" } },
-        { fn: "pivot",    file: "pivot.html",    short: { ru: "Сводная таблица", en: "Pivot table" } },
-        { fn: "unpivot",  file: "pivot.html",    short: { ru: "Обратная сводная (широкая → длинная)", en: "Unpivot (wide → long)" } }
+        { fn: "groupby",  file: "groupby.html",
+          keywords: "группировка группа агрегаты",
+          short: { ru: "Группировка с агрегатами", en: "Group by with aggregates" } },
+        { fn: "groupagg", file: "groupagg.html",
+          keywords: "группировка итоги блок",
+          short: { ru: "Блочная агрегация (итоги под группами)", en: "Block aggregation (subtotals under groups)" } },
+        { fn: "pivot",    file: "pivot.html",
+          keywords: "сводная таблица пивот",
+          short: { ru: "Сводная таблица", en: "Pivot table" } },
+        { fn: "unpivot",  file: "pivot.html",
+          keywords: "обратная сводная unpivot",
+          short: { ru: "Обратная сводная (широкая → длинная)", en: "Unpivot (wide → long)" } }
       ]
     },
     {
       title: { ru: "Дубликаты", en: "Duplicates" },
       items: [
-        { fn: "unique",          file: "unique.html",          short: { ru: "Оставить только уникальные строки", en: "Keep only unique rows" } },
-        { fn: "countdistinct",   file: "countdistinct.html",   short: { ru: "Количество уникальных значений", en: "Count of unique values" } },
-        { fn: "valuecounts",     file: "valuecounts.html",     short: { ru: "Частота каждого значения", en: "Frequency of each value" } },
-        { fn: "deleteduplicate", file: "deleteduplicate.html", short: { ru: "Удалить дубликаты строк", en: "Delete duplicate rows" } }
+        { fn: "unique",          file: "unique.html",
+          keywords: "уникальные",
+          short: { ru: "Оставить только уникальные строки", en: "Keep only unique rows" } },
+        { fn: "countdistinct",   file: "countdistinct.html",
+          keywords: "уникальные количество",
+          short: { ru: "Количество уникальных значений", en: "Count of unique values" } },
+        { fn: "valuecounts",     file: "valuecounts.html",
+          keywords: "частота повторения",
+          short: { ru: "Частота каждого значения", en: "Frequency of each value" } },
+        { fn: "deleteduplicate", file: "deleteduplicate.html",
+          keywords: "удалить дубликаты",
+          short: { ru: "Удалить дубликаты строк", en: "Delete duplicate rows" } }
       ]
     },
     {
       title: { ru: "Аналитика", en: "Analytics" },
       items: [
-        { fn: "abc",       file: "analytics.html", short: { ru: "ABC-анализ (группы A/B/C)", en: "ABC analysis (A/B/C groups)" } },
-        { fn: "percentof", file: "analytics.html", short: { ru: "Доля в процентах от суммы", en: "Percentage of total" } },
-        { fn: "anomaly",   file: "analytics.html", short: { ru: "Поиск аномалий (выбросов)", en: "Anomaly detection" } }
+        { fn: "abc",       file: "analytics.html",
+          keywords: "abc анализ группы",
+          short: { ru: "ABC-анализ (группы A/B/C)", en: "ABC analysis (A/B/C groups)" } },
+        { fn: "percentof", file: "analytics.html",
+          keywords: "процент доля",
+          short: { ru: "Доля в процентах от суммы", en: "Percentage of total" } },
+        { fn: "anomaly",   file: "analytics.html",
+          keywords: "аномалии выбросы",
+          short: { ru: "Поиск аномалий (выбросов)", en: "Anomaly detection" } }
       ]
     },
     {
       title: { ru: "Оконные функции", en: "Window functions" },
       items: [
-        { fn: "rownumber",   file: "window/rownumber.html",   short: { ru: "Номер строки внутри группы", en: "Row number within a group" } },
-        { fn: "rank",        file: "window/rank.html",        short: { ru: "Ранг с пропусками", en: "Rank with gaps" } },
-        { fn: "denserank",   file: "window/denserank.html",   short: { ru: "Плотный ранг (без пропусков)", en: "Dense rank (no gaps)" } },
-        { fn: "percentrank", file: "window/percentrank.html", short: { ru: "Процентильный ранг", en: "Percentile rank" } },
-        { fn: "cumedist",    file: "window/cumedist.html",    short: { ru: "Накопленное распределение", en: "Cumulative distribution" } },
-        { fn: "ntile",       file: "window/ntile.html",       short: { ru: "Разбить на N равных групп", en: "Split into N equal groups" } },
-        { fn: "lag",         file: "window/lag.html",         short: { ru: "Предыдущее значение", en: "Previous value" } },
-        { fn: "lead",        file: "window/lead.html",        short: { ru: "Следующее значение", en: "Next value" } },
-        { fn: "firstvalue",  file: "window/firstvalue.html",  short: { ru: "Первое значение в группе", en: "First value in a group" } },
-        { fn: "lastvalue",   file: "window/lastvalue.html",   short: { ru: "Последнее значение в группе", en: "Last value in a group" } },
-        { fn: "nthvalue",    file: "window/nthvalue.html",    short: { ru: "N-ное значение в группе", en: "N-th value in a group" } },
-        { fn: "winsum",      file: "window/winsum.html",      short: { ru: "Накопительная сумма", en: "Running sum" } },
-        { fn: "winavg",      file: "window/winavg.html",      short: { ru: "Накопительное среднее", en: "Running average" } },
-        { fn: "wincount",    file: "window/wincount.html",    short: { ru: "Накопительный счётчик", en: "Running count" } },
-        { fn: "winmin",      file: "window/winmin.html",      short: { ru: "Накопительный минимум", en: "Running minimum" } },
-        { fn: "winmax",      file: "window/winmax.html",      short: { ru: "Накопительный максимум", en: "Running maximum" } },
-        { fn: "winmedian",   file: "window/winmedian.html",   short: { ru: "Накопительная медиана", en: "Running median" } },
-        { fn: "winstdev",    file: "window/winstdev.html",    short: { ru: "Накопительное отклонение", en: "Running standard deviation" } },
-        { fn: "qualify",     file: "window/qualify.html",     short: { ru: "Фильтр по результату окна", en: "Filter by window result" } }
+        { fn: "rownumber",   file: "window/rownumber.html",
+          keywords: "номер строки окно",
+          short: { ru: "Номер строки внутри группы", en: "Row number within a group" } },
+        { fn: "rank",        file: "window/rank.html",
+          keywords: "ранг окно",
+          short: { ru: "Ранг с пропусками", en: "Rank with gaps" } },
+        { fn: "denserank",   file: "window/denserank.html",
+          keywords: "плотный ранг окно",
+          short: { ru: "Плотный ранг (без пропусков)", en: "Dense rank (no gaps)" } },
+        { fn: "percentrank", file: "window/percentrank.html",
+          keywords: "процентиль ранг окно",
+          short: { ru: "Процентильный ранг", en: "Percentile rank" } },
+        { fn: "cumedist",    file: "window/cumedist.html",
+          keywords: "накопленное распределение окно",
+          short: { ru: "Накопленное распределение", en: "Cumulative distribution" } },
+        { fn: "ntile",       file: "window/ntile.html",
+          keywords: "разбить группы окно",
+          short: { ru: "Разбить на N равных групп", en: "Split into N equal groups" } },
+        { fn: "lag",         file: "window/lag.html",
+          keywords: "предыдущее значение лаг окно",
+          short: { ru: "Предыдущее значение", en: "Previous value" } },
+        { fn: "lead",        file: "window/lead.html",
+          keywords: "следующее значение лид окно",
+          short: { ru: "Следующее значение", en: "Next value" } },
+        { fn: "firstvalue",  file: "window/firstvalue.html",
+          keywords: "первое значение окно",
+          short: { ru: "Первое значение в группе", en: "First value in a group" } },
+        { fn: "lastvalue",   file: "window/lastvalue.html",
+          keywords: "последнее значение окно",
+          short: { ru: "Последнее значение в группе", en: "Last value in a group" } },
+        { fn: "nthvalue",    file: "window/nthvalue.html",
+          keywords: "n-ное значение окно",
+          short: { ru: "N-ное значение в группе", en: "N-th value in a group" } },
+        { fn: "winsum",      file: "window/winsum.html",
+          keywords: "накопительная сумма окно",
+          short: { ru: "Накопительная сумма", en: "Running sum" } },
+        { fn: "winavg",      file: "window/winavg.html",
+          keywords: "накопительное среднее окно",
+          short: { ru: "Накопительное среднее", en: "Running average" } },
+        { fn: "wincount",    file: "window/wincount.html",
+          keywords: "накопительный счётчик окно",
+          short: { ru: "Накопительный счётчик", en: "Running count" } },
+        { fn: "winmin",      file: "window/winmin.html",
+          keywords: "накопительный минимум окно",
+          short: { ru: "Накопительный минимум", en: "Running minimum" } },
+        { fn: "winmax",      file: "window/winmax.html",
+          keywords: "накопительный максимум окно",
+          short: { ru: "Накопительный максимум", en: "Running maximum" } },
+        { fn: "winmedian",   file: "window/winmedian.html",
+          keywords: "накопительная медиана окно",
+          short: { ru: "Накопительная медиана", en: "Running median" } },
+        { fn: "winstdev",    file: "window/winstdev.html",
+          keywords: "накопительное отклонение окно",
+          short: { ru: "Накопительное отклонение", en: "Running standard deviation" } },
+        { fn: "qualify",     file: "window/qualify.html",
+          keywords: "фильтр окно",
+          short: { ru: "Фильтр по результату окна", en: "Filter by window result" } }
       ]
     },
     {
       title: { ru: "Объединение", en: "Joins" },
       items: [
-        { fn: "join",      file: "join.html", short: { ru: "Соединить две таблицы по ключу", en: "Join two tables by key" } },
-        { fn: "joinarray", file: "joinarray.html", short: { ru: "Простое склеивание таблиц", en: "Simple concatenation of tables" } }
+        { fn: "join",      file: "join.html",
+          keywords: "соединить объединить ключ",
+          short: { ru: "Соединить две таблицы по ключу", en: "Join two tables by key" } },
+        { fn: "joinarray", file: "joinarray.html",
+          keywords: "склеить объединить таблицы",
+          short: { ru: "Простое склеивание таблиц", en: "Simple concatenation of tables" } }
       ]
     },
     {
       title: { ru: "Даты", en: "Dates" },
       items: [
         { fn: "filterdate", file: "filterdate.html",
+          keywords: "фильтр дата даты диапазон период",
           short: { ru: "Фильтр строк по диапазону дат: filterdate(m[:, \"Date\"], \"DD.MM.YYYY\", \"01.01.2024\", \"31.12.2024\")",
                    en: "Filter rows by date range: filterdate(m[:, \"Date\"], \"DD.MM.YYYY\", \"01.01.2024\", \"31.12.2024\")" } },
         { fn: "datefilter", file: "filterdate.html",
+          keywords: "фильтр дата даты диапазон",
           short: { ru: "Алиас filterdate", en: "Alias of filterdate" } },
         { fn: "фильтрдат",  file: "filterdate.html",
+          keywords: "фильтр дата даты диапазон",
           short: { ru: "Алиас filterdate (русское название)", en: "Alias of filterdate (Russian name)" } },
-        { fn: "datenow",      file: "dates/datenow.html",      short: { ru: "Текущая дата", en: "Current date" } },
-        { fn: "timenow",      file: "dates/timenow.html",      short: { ru: "Текущее время", en: "Current time" } },
-        { fn: "timestamp",    file: "dates/timestamp.html",    short: { ru: "Текущая дата и время", en: "Current date and time" } },
-        { fn: "date",         file: "dates/date.html",         short: { ru: "Конвертировать формат даты", en: "Convert a date format" } },
-        { fn: "datediff",     file: "dates/datediff.html",     short: { ru: "Разница между датами", en: "Difference between dates" } },
-        { fn: "age",          file: "dates/age.html",          short: { ru: "Возраст (годы/месяцы/дни)", en: "Age (years/months/days)" } },
-        { fn: "year",         file: "dates/year.html",         short: { ru: "Извлечь год", en: "Extract year" } },
-        { fn: "month",        file: "dates/month.html",        short: { ru: "Извлечь месяц", en: "Extract month" } },
-        { fn: "day",          file: "dates/day.html",          short: { ru: "Извлечь день", en: "Extract day" } },
-        { fn: "quarter",      file: "dates/quarter.html",      short: { ru: "Извлечь квартал", en: "Extract quarter" } },
-        { fn: "weekday",      file: "dates/weekday.html",      short: { ru: "День недели (1–7)", en: "Weekday (1–7)" } },
-        { fn: "weekdayname",  file: "dates/weekdayname.html",  short: { ru: "Название дня недели", en: "Weekday name" } },
-        { fn: "monthname",    file: "dates/monthname.html",    short: { ru: "Название месяца", en: "Month name" } },
-        { fn: "adddays",      file: "dates/adddays.html",      short: { ru: "Прибавить дни", en: "Add days" } },
-        { fn: "addmonths",    file: "dates/addmonths.html",    short: { ru: "Прибавить месяцы", en: "Add months" } },
-        { fn: "addyears",     file: "dates/addyears.html",     short: { ru: "Прибавить годы", en: "Add years" } },
-        { fn: "datetrunc",    file: "dates/datetrunc.html",    short: { ru: "Округлить дату (до дня/месяца/года)", en: "Truncate a date (to day/month/year)" } },
-        { fn: "hour",         file: "dates/hour.html",         short: { ru: "Извлечь часы", en: "Extract hours" } },
-        { fn: "minute",       file: "dates/minute.html",       short: { ru: "Извлечь минуты", en: "Extract minutes" } },
-        { fn: "second",       file: "dates/second.html",       short: { ru: "Извлечь секунды", en: "Extract seconds" } },
-        { fn: "ampm",         file: "dates/ampm.html",         short: { ru: "AM/PM", en: "AM/PM" } },
-        { fn: "is_pm",        file: "dates/is_pm.html",        short: { ru: "После полудня?", en: "Is PM?" } },
-        { fn: "addhours",     file: "dates/addhours.html",     short: { ru: "Прибавить часы", en: "Add hours" } },
-        { fn: "addminutes",   file: "dates/addminutes.html",   short: { ru: "Прибавить минуты", en: "Add minutes" } },
-        { fn: "addseconds",   file: "dates/addseconds.html",   short: { ru: "Прибавить секунды", en: "Add seconds" } },
-        { fn: "timetrunc",    file: "dates/timetrunc.html",    short: { ru: "Округлить время", en: "Truncate time" } },
-        { fn: "time",         file: "dates/time.html",         short: { ru: "Конвертировать формат времени", en: "Convert a time format" } },
-        { fn: "is_valid_time",file: "dates/is_valid_time.html",short: { ru: "Проверить, является ли строка временем", en: "Check if a string is a valid time" } },
-        { fn: "calendar",     file: "dates/calendar.html",     short: { ru: "Календарь на месяц", en: "Calendar for a month" } },
-        { fn: "calendarpro",  file: "dates/calendarpro.html",  short: { ru: "Календарь с выходными/праздниками", en: "Calendar with weekends/holidays" } }
+        { fn: "datenow",      file: "dates/datenow.html",
+          keywords: "сегодня текущая дата",
+          short: { ru: "Текущая дата", en: "Current date" } },
+        { fn: "timenow",      file: "dates/timenow.html",
+          keywords: "сейчас текущее время",
+          short: { ru: "Текущее время", en: "Current time" } },
+        { fn: "timestamp",    file: "dates/timestamp.html",
+          keywords: "дата время timestamp",
+          short: { ru: "Текущая дата и время", en: "Current date and time" } },
+        { fn: "date",         file: "dates/date.html",
+          keywords: "дата формат конвертировать",
+          short: { ru: "Конвертировать формат даты", en: "Convert a date format" } },
+        { fn: "datediff",     file: "dates/datediff.html",
+          keywords: "разница даты",
+          short: { ru: "Разница между датами", en: "Difference between dates" } },
+        { fn: "age",          file: "dates/age.html",
+          keywords: "возраст",
+          short: { ru: "Возраст (годы/месяцы/дни)", en: "Age (years/months/days)" } },
+        { fn: "year",         file: "dates/year.html",
+          keywords: "год",
+          short: { ru: "Извлечь год", en: "Extract year" } },
+        { fn: "month",        file: "dates/month.html",
+          keywords: "месяц",
+          short: { ru: "Извлечь месяц", en: "Extract month" } },
+        { fn: "day",          file: "dates/day.html",
+          keywords: "день число",
+          short: { ru: "Извлечь день", en: "Extract day" } },
+        { fn: "quarter",      file: "dates/quarter.html",
+          keywords: "квартал",
+          short: { ru: "Извлечь квартал", en: "Extract quarter" } },
+        { fn: "weekday",      file: "dates/weekday.html",
+          keywords: "день недели",
+          short: { ru: "День недели (1–7)", en: "Weekday (1–7)" } },
+        { fn: "weekdayname",  file: "dates/weekdayname.html",
+          keywords: "название дня недели",
+          short: { ru: "Название дня недели", en: "Weekday name" } },
+        { fn: "monthname",    file: "dates/monthname.html",
+          keywords: "название месяца",
+          short: { ru: "Название месяца", en: "Month name" } },
+        { fn: "adddays",      file: "dates/adddays.html",
+          keywords: "прибавить дни",
+          short: { ru: "Прибавить дни", en: "Add days" } },
+        { fn: "addmonths",    file: "dates/addmonths.html",
+          keywords: "прибавить месяцы",
+          short: { ru: "Прибавить месяцы", en: "Add months" } },
+        { fn: "addyears",     file: "dates/addyears.html",
+          keywords: "прибавить годы",
+          short: { ru: "Прибавить годы", en: "Add years" } },
+        { fn: "datetrunc",    file: "dates/datetrunc.html",
+          keywords: "округлить дату",
+          short: { ru: "Округлить дату (до дня/месяца/года)", en: "Truncate a date (to day/month/year)" } },
+        { fn: "hour",         file: "dates/hour.html",
+          keywords: "часы час",
+          short: { ru: "Извлечь часы", en: "Extract hours" } },
+        { fn: "minute",       file: "dates/minute.html",
+          keywords: "минуты",
+          short: { ru: "Извлечь минуты", en: "Extract minutes" } },
+        { fn: "second",       file: "dates/second.html",
+          keywords: "секунды",
+          short: { ru: "Извлечь секунды", en: "Extract seconds" } },
+        { fn: "ampm",         file: "dates/ampm.html",
+          keywords: "am pm утро вечер",
+          short: { ru: "AM/PM", en: "AM/PM" } },
+        { fn: "is_pm",        file: "dates/is_pm.html",
+          keywords: "pm полдень",
+          short: { ru: "После полудня?", en: "Is PM?" } },
+        { fn: "addhours",     file: "dates/addhours.html",
+          keywords: "прибавить часы",
+          short: { ru: "Прибавить часы", en: "Add hours" } },
+        { fn: "addminutes",   file: "dates/addminutes.html",
+          keywords: "прибавить минуты",
+          short: { ru: "Прибавить минуты", en: "Add minutes" } },
+        { fn: "addseconds",   file: "dates/addseconds.html",
+          keywords: "прибавить секунды",
+          short: { ru: "Прибавить секунды", en: "Add seconds" } },
+        { fn: "timetrunc",    file: "dates/timetrunc.html",
+          keywords: "округлить время",
+          short: { ru: "Округлить время", en: "Truncate time" } },
+        { fn: "time",         file: "dates/time.html",
+          keywords: "время формат",
+          short: { ru: "Конвертировать формат времени", en: "Convert a time format" } },
+        { fn: "is_valid_time",file: "dates/is_valid_time.html",
+          keywords: "проверить время",
+          short: { ru: "Проверить, является ли строка временем", en: "Check if a string is a valid time" } },
+        { fn: "calendar",     file: "dates/calendar.html",
+          keywords: "календарь месяц",
+          short: { ru: "Календарь на месяц", en: "Calendar for a month" } },
+        { fn: "calendarpro",  file: "dates/calendarpro.html",
+          keywords: "календарь выходные праздники",
+          short: { ru: "Календарь с выходными/праздниками", en: "Calendar with weekends/holidays" } }
       ]
     },
     {
       title: { ru: "Работа с файлами", en: "Working with files" },
       items: [
         { fn: "openexcel",     file: "files_open.html", anchor: "openexcel",
+          keywords: "открыть excel xlsx книга лист файл",
           short: { ru: "Открыть Excel: диалог файла → выбор листа / all / имя / номер",
                    en: "Open Excel: file picker → sheet picker / all / name / number" } },
         { fn: "openexcelbook", file: "files_open.html", anchor: "openexcelbook",
+          keywords: "открыть excel книга листы",
           short: { ru: "Открыть Excel и создать sheet_1, sheet_2, … (с печатью сводки)",
                    en: "Open Excel and create sheet_1, sheet_2, … (with summary printed)" } },
         { fn: "excelsheets",   file: "files_open.html", anchor: "excelsheets",
+          keywords: "листы excel",
           short: { ru: "Список листов в Excel-книге (через диалог)",
                    en: "List of sheets in an Excel workbook (via dialog)" } },
         { fn: "opencsv",       file: "files_open.html", anchor: "opencsv",
+          keywords: "открыть csv файл",
           short: { ru: "Открыть CSV (через диалог)",
                    en: "Open CSV (via dialog)" } },
         { fn: "opentxt",       file: "files_open.html", anchor: "opentxt",
+          keywords: "открыть txt текст файл",
           short: { ru: "Открыть TXT (через диалог)",
                    en: "Open TXT (via dialog)" } },
         { fn: "opensqlite",    file: "files_open.html", anchor: "opensqlite",
+          keywords: "открыть sqlite база данных",
           short: { ru: "Открыть SQLite (через диалог)",
                    en: "Open SQLite (via dialog)" } },
         { fn: "saveexcel",     file: "files_save.html", anchor: "saveexcel",
+          keywords: "сохранить excel xlsx скачать",
           short: { ru: "Скачать .xlsx с листами по порядку: saveexcel(m1, m2, …)",
                    en: "Download .xlsx with sheets in order: saveexcel(m1, m2, …)" } },
         { fn: "savecsv",       file: "files_save.html",
+          keywords: "сохранить csv скачать",
           short: { ru: "Сохранить в CSV (скачать)",
                    en: "Save to CSV (download)" } },
         { fn: "savetxt",       file: "files_save.html",
+          keywords: "сохранить txt текст скачать",
           short: { ru: "Сохранить в TXT (скачать)",
                    en: "Save to TXT (download)" } },
         { fn: "savesqlite",    file: "files_save.html",
+          keywords: "сохранить sqlite база скачать",
           short: { ru: "Сохранить в SQLite (скачать)",
                    en: "Save to SQLite (download)" } }
       ]
@@ -18721,7 +20176,36 @@ window.SCRIPTAR_HELP_INDEX = {
     {
       title: { ru: "Графики", en: "Charts" },
       items: [
-        { fn: "chart", file: "chart.html", short: { ru: "Построить график (Plotly): bar, line, pie, hist, scatter, box", en: "Build a chart (Plotly): bar, line, pie, hist, scatter, box" } }
+        { fn: "chart", file: "chart.html",
+          keywords: "график диаграмма bar line pie hist scatter box",
+          short: { ru: "Построить график (Plotly): bar, line, pie, hist, scatter, box", en: "Build a chart (Plotly): bar, line, pie, hist, scatter, box" } }
+      ]
+    },
+
+    // === FORM ===
+    {
+      title: { ru: "Формы (UI)", en: "Forms (UI)" },
+      items: [
+        { fn: "form",   file: "form.html", anchor: "syntax",
+          keywords: "форма формы окно диалог модальное всплывающее input dialog modal window form форма ввода",
+          short: { ru: "Создать модальное окно с полями ввода и кнопками: form.имя(\"Заголовок\") { ... }",
+                   en: "Create a modal window with inputs and buttons: form.name(\"Title\") { ... }" } },
+        { fn: "edit",   file: "form.html", anchor: "edit",
+          keywords: "поле ввода строка однострочное текст input field text edit поле строка ввода",
+          short: { ru: "Однострочное поле ввода: edit(\"Подпись\", переменная)",
+                   en: "Single-line input: edit(\"Label\", variable)" } },
+        { fn: "memo",   file: "form.html", anchor: "memo",
+          keywords: "поле ввода многострочное текст статья textarea multiline memo поле ввода",
+          short: { ru: "Многострочное поле ввода: memo(\"Подпись\", переменная)",
+                   en: "Multi-line textarea: memo(\"Label\", variable)" } },
+        { fn: "button", file: "form.html", anchor: "button",
+          keywords: "кнопка button нажать click кнопка запуск",
+          short: { ru: "Кнопка с обработчиком: button(\"Текст\") { ... }",
+                   en: "Button with handler: button(\"Text\") { ... }" } },
+        { fn: "close",  file: "form.html", anchor: "close",
+          keywords: "закрыть close форма окно закрытие",
+          short: { ru: "Закрыть форму: close(имя_формы)",
+                   en: "Close a form: close(form_name)" } }
       ]
     }
   ]
@@ -18742,6 +20226,8 @@ window.SCRIPTAR_HELP_INDEX = {
     "vertical", "horizontal", "left", "inner", "right", "outer",
     "iqr", "zscore", "percentile",
     "bins", "title", "xlabel", "ylabel", "color", "save", "static",
+    // === FORM ===
+    "form",
   ]);
 
   const ATOMS = new Set([
@@ -18753,7 +20239,9 @@ window.SCRIPTAR_HELP_INDEX = {
     "vlookup", "sum", "avg", "min", "max", "count", "median", "std",
     "filterif", "sort", "lenrow", "lencol", "addcolumn", "printshow",
     "groupby", "pivot", "join", "chart", "report", "date", "datediff",
-    "filterdate", "datefilter", "фильтрдат"
+    "filterdate", "datefilter", "фильтрдат",
+    // === FORM ===
+    "edit", "memo", "button", "close",
   ]);
 
   const RE = /("(?:\\.|[^"\\])*")|(\/\/[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/)|(\b\d+(?:\.\d+)?\b)|([A-Za-zА-Яа-я_][A-Za-zА-Яа-я0-9_]*)/g;
@@ -20522,7 +22010,7 @@ const DEFAULT_SETTINGS = {
   fontSize: 14,
   fontFamily: "Consolas",
   language: "en",
-  loadExample: false,
+  loadExample: true,
 };
 
 function loadSettings() {
@@ -21659,6 +23147,108 @@ en: `filterdate: "from" ({from}) is later than "to" ({to}). Swap them`,
 FILTERDATE_SKIPPED: {
 ru: "filterdate: пропущено {n} строк из-за невалидной даты",
 en: "filterdate: skipped {n} rows due to invalid date",
+},
+
+// ============================================================
+// === FORM ===  UI-формы (form.NAME("title") { ... })
+// ============================================================
+FORM_BAD_ITEM: {
+ru:
+`В теле формы ожидался виджет (edit / memo / button), получено: {got}.
+
+  Пример:
+    form.name1("Настройки") {
+      edit("Введите возраст", a)
+      memo("Введите статью", c)
+      button("Запустить") {
+        print(a)
+      }
+    } `,
+en:
+`Expected a widget (edit / memo / button) inside form body, got: {got}.
+
+  Example:
+    form.name1("Settings") {
+      edit("Enter age", a)
+      memo("Enter article", c)
+      button("Run") {
+        print(a)
+      }
+    } `,
+},
+
+FORM_EDIT_NEED_VAR: {
+ru:
+`{fn}: вторым аргументом должно быть ИМЯ переменной, а не значение.
+
+  Правильно:
+    {fn}("Введите возраст", a)
+
+  Неправильно:
+    {fn}("Введите возраст", 42)
+    {fn}("Введите возраст", "abc") `,
+en:
+`{fn}: the second argument must be a VARIABLE NAME, not a value.
+
+  Correct:
+    {fn}("Enter age", a)
+
+  Wrong:
+    {fn}("Enter age", 42)
+    {fn}("Enter age", "abc") `,
+},
+
+FORM_RUNTIME_MISSING: {
+ru:
+`Рантайм форм (funcs/form.js) не загружен.
+
+  Проверьте, что файл js/funcs/form.js указан в списке
+  files в index.html и успешно загружается (без 404). `,
+en:
+`Forms runtime (funcs/form.js) is not loaded.
+
+  Make sure js/funcs/form.js is listed in the files array
+  in index.html and loads successfully (no 404). `,
+},
+
+WIDGET_OUTSIDE_FORM: {
+ru:
+`Виджет "{fn}" можно использовать только внутри тела формы.
+
+  Пример:
+    form.name1("Окно") {
+      edit("Поле", a)
+      button("OK") { print(a) }
+    } `,
+en:
+`Widget "{fn}" can only be used inside a form body.
+
+  Example:
+    form.name1("Window") {
+      edit("Field", a)
+      button("OK") { print(a) }
+    } `,
+},
+
+CLOSE_NEED_NAME: {
+ru:
+`close(): нужен аргумент — переменная формы.
+
+  Пример:
+    form.name1("Окно") {
+      button("Закрыть") {
+        close(name1)
+      }
+    } `,
+en:
+`close(): an argument is required — a form variable.
+
+  Example:
+    form.name1("Window") {
+      button("Close") {
+        close(name1)
+      }
+    } `,
 },
 };
 
@@ -31108,6 +32698,163 @@ registry.register("printshow", async (args) => {
   return "ok";
 }, { aliases: ["показать"] });
 
+/* ==== js/funcs/form.js ==== */
+// funcs/form.js — runtime для форм (form.NAME("title") { edit/memo/button })
+//
+// Здесь реализована _formCreate(spec, interp), которую вызывает interp.js.
+// Форма создаётся в DOM, кнопки выполняют AST-блоки через interp.exec().
+//
+// === FORM ===
+//   spec = {
+//     name: "name1",
+//     title: "Настройки фильтра",
+//     widgets: [
+//       { kind: "edit",  label: "Введите возраст", varName: "a", handlerAst: null },
+//       { kind: "memo",  label: "Введите статью",  varName: "c", handlerAst: null },
+//       { kind: "button", label: "Запустить", varName: null, handlerAst: [ ... ] },
+//     ]
+//   }
+//
+// Возвращает объект-хэндл формы:
+//   { name, overlay, inputs, close() }
+
+const _FORM_REGISTRY = new Map(); // name -> formHandle
+
+function _formCreate(spec, interp) {
+  const overlay = document.createElement("div");
+  overlay.className = "sa-form-overlay";
+  overlay.style.cssText = `
+    position: fixed; inset: 0; z-index: 6000;
+    background: rgba(0,0,0,0.6);
+    display: flex; align-items: center; justify-content: center;
+    font-family: system-ui, sans-serif;
+  `;
+
+  const box = document.createElement("div");
+  box.className = "sa-form-box";
+  box.style.cssText = `
+    background: #2d2d2d; border: 1px solid #444; border-radius: 8px;
+    padding: 20px; min-width: 340px; max-width: 90vw;
+    color: #ddd; box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  `;
+
+  const h = document.createElement("h3");
+  h.textContent = spec.title || "Форма";
+  h.style.cssText = "margin: 0 0 16px 0; color: #b5e8b5; font-size: 16px;";
+  box.appendChild(h);
+
+  const inputs = {};
+  const buttons = [];
+
+  for (const w of spec.widgets) {
+    if (w.kind === "edit" || w.kind === "memo") {
+      const row = document.createElement("div");
+      row.style.cssText = "margin-bottom: 12px;";
+
+      const lab = document.createElement("label");
+      lab.textContent = w.label || "";
+      lab.style.cssText = "display: block; font-size: 13px; color: #aaa; margin-bottom: 4px;";
+      row.appendChild(lab);
+
+      let input;
+      if (w.kind === "memo") {
+        input = document.createElement("textarea");
+        input.rows = 4;
+      } else {
+        input = document.createElement("input");
+        input.type = "text";
+      }
+      input.style.cssText = `
+        width: 100%; padding: 8px 10px;
+        background: #1e1e1e; border: 1px solid #555; border-radius: 4px;
+        color: #ddd; font-size: 14px; font-family: ui-monospace, monospace;
+        box-sizing: border-box; resize: vertical;
+      `;
+      row.appendChild(input);
+      box.appendChild(row);
+      inputs[w.varName] = input;
+    } else if (w.kind === "button") {
+      buttons.push(w);
+    }
+  }
+
+  const btnRow = document.createElement("div");
+  btnRow.style.cssText = "display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px;";
+
+  // Кнопка «Закрыть» (крестик) — всегда
+  const closeBtn = document.createElement("button");
+  closeBtn.textContent = "✕";
+  closeBtn.title = "Закрыть";
+  closeBtn.style.cssText = `
+    background: #555; color: #fff; border: 0; border-radius: 4px;
+    padding: 8px 12px; font-size: 13px; cursor: pointer;
+  `;
+  closeBtn.onclick = () => _formClose(spec.name);
+  btnRow.appendChild(closeBtn);
+
+  for (const b of buttons) {
+    const btn = document.createElement("button");
+    btn.textContent = b.label || "OK";
+    btn.style.cssText = `
+      background: #0a84ff; color: #fff; border: 0; border-radius: 4px;
+      padding: 8px 16px; font-size: 13px; cursor: pointer; font-weight: 600;
+    `;
+    btn.onclick = async () => {
+      // Переносим значения полей в env интерпретатора
+      for (const [varName, input] of Object.entries(inputs)) {
+        interp.env[varName] = input.value;
+      }
+      // Выполняем обработчик кнопки (AST-блок)
+      try {
+        if (b.handlerAst && b.handlerAst.length) {
+          for (const stmt of b.handlerAst) {
+            await interp.exec(stmt);
+          }
+        }
+      } catch (err) {
+        interp.out("Ошибка в обработчике кнопки: " + (err.message || err) + "\n");
+      }
+    };
+    btnRow.appendChild(btn);
+  }
+
+  box.appendChild(btnRow);
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+
+  const handle = {
+    name: spec.name,
+    overlay,
+    inputs,
+    close() {
+      overlay.remove();
+      _FORM_REGISTRY.delete(spec.name);
+    },
+  };
+
+  _FORM_REGISTRY.set(spec.name, handle);
+
+  // Фокус на первое поле
+  const firstInput = Object.values(inputs)[0];
+  if (firstInput) setTimeout(() => firstInput.focus(), 0);
+
+  return handle;
+}
+
+function _formClose(name) {
+  const handle = _FORM_REGISTRY.get(name);
+  if (handle) handle.close();
+}
+
+// ============================================================
+// РЕГИСТРАЦИЯ close
+// ============================================================
+registry.register("close", async (args, ctx) => {
+  const name = String(args[0] ?? "");
+  _formClose(name);
+  return null;
+}, { aliases: ["закрыть"] });
+
 /* ==== js/lexer.js ==== */
 // lexer.js — токенизация ScriptAr
 //
@@ -31117,20 +32864,23 @@ registry.register("printshow", async (args) => {
 //   • в TOKEN_RE '%', '^' и '&' — одиночные операторы
 //   • '**' стоит в TOKEN_RE ДО '*' (иначе '*' съест первый символ)
 //   • добавлено ключевое слово "column" для срезов по имени.
+//   • === FORM === добавлены ключевые слова: form, edit, memo, button, close
+//   • FIX: добавлена точка '.' в TOKEN_RE как оператор —
+//     без неё form.name1(...) не токенизируется (точка пропускалась).
 //
 // Комментарии:
 //   # ...          до конца строки
 //   // ...         до конца строки
 //   /* ... */      блочный
 
-const TOKEN_RE = /(\s+)|(\d+(?:\.\d+)?)|([A-Za-zА-Яа-я_][A-Za-zА-Яа-я0-9_]*)|("(?:\\.|[^"\\])*")|(\*\*|==|!=|<=|>=|[\[\],();=+\-*/<>:{}%^&])/g;
+const TOKEN_RE = /(\s+)|(\d+(?:\.\d+)?)|([A-Za-zА-Яа-я_][A-Za-zА-Яа-я0-9_]*)|("(?:\\.|[^"\\])*")|(\*\*|==|!=|<=|>=|[\[\],();=+\-*/<>:{}%^&.])/g;
 
 const KEYWORDS = new Set([
   // -------- литералы и маркеры --------
   "print", "println",
   "az", "za",
   "all", "last", "end", "none",
-  "column",        // <--- ДОБАВЛЕНО СЮДА
+  "column",
 
   // -------- циклы и условия --------
   "if", "else", "while", "for", "to", "step", "break",
@@ -31159,6 +32909,9 @@ const KEYWORDS = new Set([
 
   // -------- chart / report опции --------
   "bins", "title", "xlabel", "ylabel", "color", "save", "static",
+
+  // === FORM ===
+  "form", "edit", "memo", "button", "close",
 ]);
 
 function _unescapeString(s) {
@@ -31319,13 +33072,33 @@ const For   = (varName, from, to, step, body) =>
   ({ type: "For", varName, from, to, step, body });
 const Break = () => ({ type: "Break" });
 
+// ============================================================
+// === FORM ===  Формы (UI-виджеты)
+// ============================================================
+
+// form.NAME("title") { ... }
+//   nameVar   — имя переменной, куда попадёт имя формы ("name1")
+//   titleExpr — AST-выражение заголовка (обычно Str)
+//   body      — массив WidgetCall
+const FormDecl = (nameVar, titleExpr, body) =>
+  ({ type: "FormDecl", nameVar, titleExpr, body });
+
+// Виджет внутри тела формы:
+//   edit("label", a)         → WidgetCall("edit", [Str, Var], null)
+//   button("Run") { ... }    → WidgetCall("button", [Str], [stmts...])
+const WidgetCall = (fn, args, body) =>
+  ({ type: "WidgetCall", fn, args, body: body || null });
+
 /* ==== js/parser.js ==== */
 // parser.js — рекурсивный спуск
 //
 // CHANGED (эта версия):
 //   • all / last теперь принимаются и как IDENT, и как KEYWORD
-//     (в indexBoundary, parseColumnRef, primary, funcArg).
 //   • Оператор '&' (конкатенация) — на уровне additive(), левоассоциативный.
+//   • === FORM === поддержка `form.NAME("title") { ... }` и виджетов
+//     (edit / memo / button / close) внутри тела формы.
+//   • FIX: form теперь KEYWORD (лексере), поэтому проверка в statement()
+//     смотрит и на KEYWORD, и на IDENT.
 //   • Остальное без изменений.
 
 const BARE_STRING_WORDS = new Set([
@@ -31424,6 +33197,15 @@ class Parser {
       return Print(args, isLn);
     }
 
+    // === FORM === form.NAME("title") { ... }
+    // FIX: form — KEYWORD, поэтому проверяем и KEYWORD, и IDENT.
+    if ((tok.kind === "KEYWORD" || tok.kind === "IDENT") && tok.value === "form"
+        && this.peekAt(1).kind === "OP" && this.peekAt(1).value === "."
+        && this.peekAt(2).kind === "IDENT"
+        && this.peekAt(3).kind === "OP" && this.peekAt(3).value === "(") {
+      return this.formDeclaration();
+    }
+
     if (tok.kind === "IDENT") {
       const name = this.eat().value;
       if (this.match("OP", "[")) {
@@ -31457,6 +33239,60 @@ class Parser {
 
     const e = this.expr();
     return ExprStmt(e);
+  }
+
+  // ============================================================
+  // === FORM ===  form.NAME("title") { ... }
+  // ============================================================
+  formDeclaration() {
+    this.eat(); // form (KEYWORD или IDENT)
+    this.eat("OP", ".");
+    const nameVar = this.eat("IDENT").value;
+    this.eat("OP", "(");
+    const titleExpr = this.expr();
+    this.eat("OP", ")");
+    const body = this.formBody();
+    return FormDecl(nameVar, titleExpr, body);
+  }
+
+  formBody() {
+    this.eat("OP", "{");
+    const body = [];
+    while (!(this.peek().kind === "OP" && this.peek().value === "}")) {
+      if (this.peek().kind === "EOF") {
+        throw new ScriptArError("UNEXPECTED_EOF", {}, this.peek().line);
+      }
+      body.push(this.formItem());
+    }
+    this.eat("OP", "}");
+    return body;
+  }
+
+  formItem() {
+    const tok = this.peek();
+
+    // Виджет: IDENT ( args ) [ { block } ]
+    // edit / memo / button / close — всё это KEYWORD в лексере,
+    // поэтому принимаем и KEYWORD, и IDENT.
+    if ((tok.kind === "IDENT" || tok.kind === "KEYWORD")
+        && this.peekAt(1).kind === "OP"
+        && this.peekAt(1).value === "(") {
+      const fn = this.eat().value;
+      this.eat("OP", "(");
+      const args = [];
+      if (!this.match("OP", ")")) {
+        args.push(this.funcArg());
+        while (this.match("OP", ",")) args.push(this.funcArg());
+        this.eat("OP", ")");
+      }
+      let handler = null;
+      if (this.peek().kind === "OP" && this.peek().value === "{") {
+        handler = this.block();
+      }
+      return WidgetCall(fn, args, handler);
+    }
+
+    return this.statement();
   }
 
   ifStatement() {
@@ -31631,7 +33467,21 @@ class Parser {
       return this.parseGroupby();
     }
 
-    if (tok.kind === "IDENT" && this.peekAt(1).kind === "OP" && this.peekAt(1).value === "(") {
+    // === FORM === close(name1) — специальная обработка:
+    // close теперь KEYWORD; принимаем и KEYWORD, и IDENT.
+    if ((tok.kind === "IDENT" || tok.kind === "KEYWORD") &&
+        String(tok.value).toLowerCase() === "close" &&
+        this.peekAt(1).kind === "OP" && this.peekAt(1).value === "(") {
+      this.eat(); // close
+      this.eat("OP", "(");
+      const nameTok = this.eat("IDENT"); // имя формы (или переменная)
+      this.eat("OP", ")");
+      return Call("close", [Str(nameTok.value)]);
+    }
+
+    // Обычный вызов функции: IDENT или KEYWORD (edit/memo/button/close и т.п.)
+    if ((tok.kind === "IDENT" || tok.kind === "KEYWORD")
+        && this.peekAt(1).kind === "OP" && this.peekAt(1).value === "(") {
       const fn = this.eat().value;
       this.eat("OP", "(");
       const args = [];
@@ -32375,10 +34225,17 @@ class Matr {
       "if", "else", "for", "while", "to", "step", "break",
       "do", "then", "print", "println",
       "and", "or", "not",
+      // === FORM ===
+      "form",
     ]);
     const ATOMS = new Set([
       "all", "last", "end", "none",
       "az", "za",
+    ]);
+
+    // === FORM ===  виджеты формы — подсвечиваем как функции ("def")
+    const FORM_WIDGETS = new Set([
+      "edit", "memo", "button", "close",
     ]);
 
     function isFunction(word) {
@@ -32469,6 +34326,11 @@ class Matr {
           const lower = word.toLowerCase();
 
           const rest = stream.string.slice(stream.pos);
+
+          // === FORM ===  виджеты формы — как функции
+          if (FORM_WIDGETS.has(lower)) return "def";
+
+          // обычные функции (registry) + скобка после
           if (isFunction(lower) && /^\s*\(/.test(rest)) return "def";
 
           if (KEYWORDS.has(lower)) return "keyword";
@@ -32628,6 +34490,7 @@ if (typeof CodeMirror !== "undefined") {
 //   • НОВОЕ: скалярный BinOp — несовместимые типы (число + строка и т.п.)
 //     возвращают None, а не конкатенируют. Исключение: строка + строка.
 //   • НОВОЕ: оператор '&' — конкатенация как строк (None → "").
+//   • === FORM === FormDecl и WidgetCall.
 class BreakSignal { constructor() {} }
 const _PRINT_MAX_ROWS = 50;
 // ============================================================
@@ -32647,7 +34510,6 @@ const _PURE_FUNCS = new Set([
  "sumif", "avgif", "countif", "minif", "maxif",
  "describe", "corr", "covar",
  "filterdate", "datefilter",
- "filterdate", "datefilter", // <--- ДОБАВЛЕНО
 ]);
 class Interp {
 constructor(out) {
@@ -32716,6 +34578,49 @@ break;
 case "AssignIndex":
 await this.assignIndex(s);
 break;
+// === FORM ===
+case "FormDecl": {
+  const title = await this.eval(s.titleExpr);
+  const spec = {
+    name: s.nameVar,
+    title: String(title ?? ""),
+    widgets: [],
+  };
+
+  for (const item of s.body) {
+    if (item.type !== "WidgetCall") {
+      throw new ScriptArError("FORM_BAD_ITEM", { got: item.type }, this._lineOf(item));
+    }
+    const kind = String(item.fn).toLowerCase();
+    const args = [];
+    for (const a of item.args) args.push(await this.eval(a));
+
+    // edit/memo: второй аргумент — ИМЯ переменной (Var), а не её значение.
+    let varName = null;
+    if ((kind === "edit" || kind === "memo") && item.args[1]) {
+      if (item.args[1].type !== "Var") {
+        throw new ScriptArError("FORM_EDIT_NEED_VAR", { fn: item.fn }, this._lineOf(item));
+      }
+      varName = item.args[1].name;
+    }
+
+    spec.widgets.push({
+      kind,
+      label: String(args[0] ?? ""),
+      varName,
+      handlerAst: item.body,   // для button
+    });
+  }
+
+  if (typeof _formCreate !== "function") {
+    throw new ScriptArError("FORM_RUNTIME_MISSING", {}, this._lineOf(s));
+  }
+  this.env[s.nameVar] = await _formCreate(spec, this);
+  break;
+}
+// === FORM === виджет вне формы
+case "WidgetCall":
+  throw new ScriptArError("WIDGET_OUTSIDE_FORM", { fn: s.fn }, this._lineOf(s));
 case "ExprStmt": {
 const e = s.e;
 if (e && e.type === "Call") {
@@ -33384,6 +35289,7 @@ const RUNTIME_FILES = [
   "js/funcs/parquet.js",
   "js/funcs/bigdata.js",
   "js/funcs/printshow.js",
+  "js/funcs/form.js",
 
   // ядро
   "js/lexer.js",
@@ -33880,10 +35786,32 @@ function _checkOpenFileSize(file) {
 // ============================================================
 // ПРИМЕР КОДА ПО УМОЛЧАНИЮ (на английском)
 // ============================================================
-const EXAMPLE_CODE = ``;
+const EXAMPLE_CODE = `// WebMiniData is a language for data analytics and table programming, a simple alternative to VBA macros.
+// Write simple code, create an executable file via Export, and your code will work without the language.
+// Example below:
 
-const SHEETS_KEY = "scriptar.build.sheets";
-const ACTIVE_SHEET_KEY = "scriptar.build.activeSheet";
+m = ["Name", "Department", "Age";
+     "Anna", "IT", 25;
+     "Bob", "HR", 30;
+     "Sveta", "IT", 35;
+     "Gosha", "HR", 40;
+     "Dasha", "IT", 22]
+
+print(m)
+print("---")
+
+// Keep only those who are in IT
+r = filterif(m[:,2] == "IT") 
+print(r)
+
+print("---")
+
+// Keep only those who are NOT in IT
+r = filterif(m[:,"Department"] != "IT")  
+print(r)`;
+
+const SHEETS_KEY = "scriptar.sheets";
+const ACTIVE_SHEET_KEY = "scriptar.activeSheet";
 
 let _sheets = [];        // [{ id, title, code }]
 let _activeSheetId = null;
@@ -34023,7 +35951,6 @@ function _defaultSheets(loadExample) {
 }
 
 function _loadSheetsFromStorage(loadExample) {
-  return _defaultSheets(false);
   try {
     const raw = localStorage.getItem(SHEETS_KEY);
     if (!raw) return _defaultSheets(loadExample);
