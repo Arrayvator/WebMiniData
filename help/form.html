@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Формы — WebMiniData</title>
+<style>
+  :root {
+    --bg: #1e1e1e;
+    --bg-soft: #262626;
+    --border: #444;
+    --fg: #ddd;
+    --fg-muted: #888;
+    --accent: #0a84ff;
+    --fn: #66d9ef;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px; line-height: 1.6;
+  }
+  body { padding: 20px 24px 40px; max-width: 900px; margin: 0 auto; }
+
+  .header-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+  }
+  h1 { font-size: 20px; margin: 0; color: #fff; }
+
+  .lang-switch {
+    display: flex; gap: 4px;
+    background: var(--bg-soft); border: 1px solid var(--border);
+    border-radius: 6px; padding: 2px;
+  }
+  .lang-switch button {
+    background: transparent; color: var(--fg-muted);
+    border: 0; border-radius: 4px; padding: 4px 10px;
+    font-size: 12px; cursor: pointer; font-weight: 600;
+  }
+  .lang-switch button.active { background: var(--accent); color: #fff; }
+
+  h2 {
+    font-size: 16px; color: #b5e8b5;
+    margin: 22px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 {
+    font-size: 14px; color: var(--accent);
+    margin: 16px 0 6px;
+  }
+  p { margin: 6px 0; color: #ccc; }
+  code {
+    background: #151515; color: #b5e8b5;
+    padding: 1px 5px; border-radius: 3px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 12.5px;
+  }
+  pre {
+    background: #151515; color: #b5e8b5;
+    padding: 12px 14px; border-radius: 6px;
+    overflow-x: auto; border: 1px solid var(--border);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 13px; line-height: 1.5; margin: 10px 0;
+  }
+  pre code { background: transparent; padding: 0; color: #ddd; }
+
+  table {
+    width: 100%; border-collapse: collapse; margin: 10px 0;
+    font-size: 13px;
+  }
+  th, td {
+    text-align: left; padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th { color: #d5f5d5; background: var(--bg-soft); }
+  td code { font-size: 12px; }
+
+  .warn {
+    background: #2a2519; border-left: 3px solid #f0c674;
+    padding: 8px 12px; border-radius: 3px;
+    font-size: 13px; margin: 10px 0; color: #e8d9a8;
+  }
+  .note {
+    background: var(--bg-soft); border-left: 3px solid var(--accent);
+    padding: 8px 12px; border-radius: 3px;
+    font-size: 13px; margin: 10px 0; color: #ccc;
+  }
+
+  ul, ol { margin: 6px 0; padding-left: 22px; color: #ccc; }
+  li { margin: 3px 0; }
+
+  /* Подсветка кода (те же классы, что в help/highlight.js) */
+  .hl-str     { color: #e6c07b; }
+  .hl-comment { color: #7f8c8d; font-style: italic; }
+  .hl-num     { color: #d19a66; }
+  .hl-kw      { color: #c678dd; }
+  .hl-fn      { color: #66d9ef; }
+  .hl-atom    { color: #56b6c2; }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="header-bar">
+  <h1>Формы (UI)</h1>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <div class="lang-switch">
+      <button data-lang="ru" class="active">RU</button>
+      <button data-lang="en">EN</button>
+    </div>
+  </div>
+</div>
+
+<div id="content-ru">
+
+  <h2>Что такое формы</h2>
+  <p>Формы позволяют создавать <b>модальные окна с полями ввода и кнопками</b> прямо в браузере. Это удобно, когда нужно:</p>
+  <ul>
+    <li>запросить у пользователя параметры (возраст, имя, дату);</li>
+    <li>показать результат по нажатию кнопки;</li>
+    <li>сделать мини-приложение без отдельного интерфейса.</li>
+  </ul>
+
+  <div class="note">
+    Формы работают и в редакторе, и в экспортированном HTML-файле
+    (после «⬇ Экспорт HTML»).
+  </div>
+
+  <h2 id="syntax">Синтаксис</h2>
+  <pre><code>form.ИМЯ("Заголовок окна")
+{
+  edit("Подпись поля", переменная)
+  memo("Подпись поля", переменная)
+  button("Текст кнопки")
+  {
+    ...код, который выполнится при нажатии...
+  }
+}</code></pre>
+  <p>После <code>form.</code> указывается <b>имя переменной</b>, в которую попадёт хэндл формы (например, <code>name1</code>). Через неё потом можно закрыть окно: <code>close(name1)</code>.</p>
+
+  <h2>Виджеты</h2>
+  <table>
+    <thead>
+      <tr><th>Виджет</th><th>Что делает</th><th>Пример</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>edit("Подпись", x)</code></td>
+        <td>Однострочное поле ввода. Введённое значение попадёт в переменную <code>x</code>.</td>
+        <td><code>edit("Возраст", a)</code></td>
+      </tr>
+      <tr>
+        <td><code>memo("Подпись", x)</code></td>
+        <td>Многострочное поле (textarea). Введённый текст попадёт в переменную <code>x</code>.</td>
+        <td><code>memo("Статья", c)</code></td>
+      </tr>
+      <tr>
+        <td><code>button("Текст")</code></td>
+        <td>Кнопка. Код в <code>{ ... }</code> выполняется при клике.</td>
+        <td><code>button("OK") { print(x) }</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="edit">edit</h2>
+  <p><code>edit("Подпись", переменная)</code> — однострочное поле ввода. Второй аргумент — <b>имя переменной</b>, а не её значение.</p>
+  <pre><code>a = 0
+form.f("Окно")
+{
+  edit("Возраст", a)
+  button("OK") { print(a) }
+}</code></pre>
+
+  <h2 id="memo">memo</h2>
+  <p><code>memo("Подпись", переменная)</code> — многострочное поле (textarea). Удобно для статей, комментариев, списков.</p>
+  <pre><code>c = ""
+form.f("Окно")
+{
+  memo("Комментарий", c)
+  button("OK") { print(c) }
+}</code></pre>
+
+  <h2 id="button">button</h2>
+  <p><code>button("Текст") { ... }</code> — кнопка с обработчиком. Код внутри <code>{ ... }</code> <b>не выполняется</b> при создании формы — он сохраняется и запускается только по клику.</p>
+  <pre><code>form.f("Окно")
+{
+  edit("Возраст", a)
+  button("Показать")
+  {
+    print("Возраст:", a)
+  }
+  button("Закрыть")
+  {
+    close(f)
+  }
+}</code></pre>
+
+  <h2 id="close">close</h2>
+  <p><code>close(имя_формы)</code> — закрывает окно формы. Аргумент — <b>переменная формы</b> (то, что стоит после <code>form.</code>).</p>
+  <pre><code>form.name1("Окно")
+{
+  button("Закрыть")
+  {
+    close(name1)
+  }
+}</code></pre>
+
+  <h2>Полный пример</h2>
+  <pre><code>m = ["Name", "Age";
+     "Anna", 25;
+     "Bob", 30;
+     "Sveta", 35;
+     "Gosha", 40]
+
+a = 0
+b = ""
+c = ""
+
+form.name1("Настройки фильтра")
+{
+  edit("Введите возраст", a)
+  edit("Введите текст", b)
+  memo("Введите статью", c)
+
+  button("Запустить")
+  {
+    r = filterif(m[:, "Age"] >= a)
+    print(r)
+    close(name1)
+  }
+}
+
+print("Форма создана. Нажмите «Запустить» в окне формы.")</code></pre>
+
+  <h3>Объяснение построчно</h3>
+  <ul>
+    <li><code>m = [...]</code> — данные, с которыми будет работать форма.</li>
+    <li><code>a = 0</code>, <code>b = ""</code>, <code>c = ""</code> — переменные для полей. Они должны существовать <b>до</b> создания формы: <code>edit</code> и <code>memo</code> требуют <b>имя переменной</b>, а не значение.</li>
+    <li><code>form.name1("Настройки фильтра")</code> — создаём форму с именем <code>name1</code> и заголовком.</li>
+    <li><code>edit("Введите возраст", a)</code> — однострочное поле. При клике на кнопку в <code>a</code> попадёт то, что ввёл пользователь.</li>
+    <li><code>memo("Введите статью", c)</code> — многострочное поле; значение попадёт в <code>c</code>.</li>
+    <li><code>button("Запустить") { ... }</code> — обработчик. Код внутри выполнится только при нажатии кнопки.</li>
+    <li><code>r = filterif(m[:, "Age"] >= a)</code> — фильтруем матрицу: оставляем строки, где <code>Age &gt;= a</code>.</li>
+    <li><code>print(r)</code> — печатаем результат в консоль.</li>
+    <li><code>close(name1)</code> — закрываем форму.</li>
+    <li><code>print("Форма создана...")</code> — сообщение в консоль, чтобы пользователь понял, что окно открыто.</li>
+  </ul>
+
+  <h2>Важные замечания</h2>
+
+  <div class="warn">
+    <b>Переменные для полей должны существовать до формы.</b>
+    <pre style="margin:8px 0; background:#1a1a1a;"><code>// ПРАВИЛЬНО
+a = 0
+form.f("Окно")
+{
+  edit("Возраст", a)
+  button("OK") { print(a) }
+}
+
+// НЕПРАВИЛЬНО — ошибка
+form.f("Окно")
+{
+  edit("Возраст", a)   // a ещё не определена
+}</code></pre>
+  </div>
+
+  <div class="warn">
+    <b>Второй аргумент edit/memo — только переменная.</b>
+    <pre style="margin:8px 0; background:#1a1a1a;"><code>edit("Возраст", 42)         // ошибка FORM_EDIT_NEED_VAR
+edit("Возраст", a + 1)      // ошибка FORM_EDIT_NEED_VAR
+edit("Возраст", a)          // правильно</code></pre>
+  </div>
+
+  <div class="warn">
+    <b>Виджеты — только внутри form.</b>
+    <pre style="margin:8px 0; background:#1a1a1a;"><code>edit("Поле", a)             // ошибка WIDGET_OUTSIDE_FORM
+button("OK") { ... }        // ошибка WIDGET_OUTSIDE_FORM</code></pre>
+  </div>
+
+  <div class="warn">
+    <b>Вложенные формы — нельзя.</b>
+    <pre style="margin:8px 0; background:#1a1a1a;"><code>form.f1("A")
+{
+  form.f2("B") { ... }      // ошибка FORM_BAD_ITEM
+}</code></pre>
+  </div>
+
+  <div class="warn">
+    <b>close() без аргумента — ошибка.</b>
+    <pre style="margin:8px 0; background:#1a1a1a;"><code>close()                     // ошибка CLOSE_NEED_NAME
+close(name1)                // правильно</code></pre>
+  </div>
+
+  <h2>Ошибки</h2>
+  <table>
+    <thead>
+      <tr><th>Код</th><th>Когда возникает</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>FORM_BAD_ITEM</code></td><td>В теле формы не виджет</td></tr>
+      <tr><td><code>FORM_EDIT_NEED_VAR</code></td><td><code>edit("...", 42)</code> — второй аргумент не переменная</td></tr>
+      <tr><td><code>WIDGET_OUTSIDE_FORM</code></td><td><code>edit/memo/button</code> вне <code>form.NAME { ... }</code></td></tr>
+      <tr><td><code>CLOSE_NEED_NAME</code></td><td><code>close()</code> без аргумента</td></tr>
+      <tr><td><code>FORM_RUNTIME_MISSING</code></td><td><code>funcs/form.js</code> не подключён</td></tr>
+    </tbody>
+  </table>
+
+</div>
+
+<div id="content-en" style="display:none;">
+
+  <h2>What are forms</h2>
+  <p>Forms let you create <b>modal windows with inputs and buttons</b> right in the browser. Useful when you need to:</p>
+  <ul>
+    <li>ask the user for parameters (age, name, date);</li>
+    <li>show a result on button click;</li>
+    <li>build a mini-app without a separate UI.</li>
+  </ul>
+
+  <div class="note">
+    Forms work both in the editor and in the exported HTML file
+    (after “⬇ Export HTML”).
+  </div>
+
+  <h2 id="syntax-en">Syntax</h2>
+  <pre><code>form.NAME("Window title")
+{
+  edit("Field label", variable)
+  memo("Field label", variable)
+  button("Button text")
+  {
+    ...code executed on click...
+  }
+}</code></pre>
+  <p>After <code>form.</code> you specify the <b>variable name</b> that will hold the form handle (e.g. <code>name1</code>). You can later close the window with <code>close(name1)</code>.</p>
+
+  <h2>Widgets</h2>
+  <table>
+    <thead>
+      <tr><th>Widget</th><th>What it does</th><th>Example</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>edit("Label", x)</code></td>
+        <td>Single-line input. The entered value goes into variable <code>x</code>.</td>
+        <td><code>edit("Age", a)</code></td>
+      </tr>
+      <tr>
+        <td><code>memo("Label", x)</code></td>
+        <td>Multi-line textarea. The entered text goes into variable <code>x</code>.</td>
+        <td><code>memo("Article", c)</code></td>
+      </tr>
+      <tr>
+        <td><code>button("Text")</code></td>
+        <td>Button. The code in <code>{ ... }</code> runs on click.</td>
+        <td><code>button("OK") { print(x) }</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="edit-en">edit</h2>
+  <p><code>edit("Label", variable)</code> — single-line input. The second argument is a <b>variable name</b>, not its value.</p>
+
+  <h2 id="memo-en">memo</h2>
+  <p><code>memo("Label", variable)</code> — multi-line textarea. Handy for articles, comments, lists.</p>
+
+  <h2 id="button-en">button</h2>
+  <p><code>button("Text") { ... }</code> — button with a handler. The code in <code>{ ... }</code> <b>does not run</b> at form creation — it runs on click.</p>
+
+  <h2 id="close-en">close</h2>
+  <p><code>close(form_name)</code> — closes the form window. The argument is a <b>form variable</b> (the one after <code>form.</code>).</p>
+
+  <h2>Full example</h2>
+  <pre><code>m = ["Name", "Age";
+     "Anna", 25;
+     "Bob", 30;
+     "Sveta", 35;
+     "Gosha", 40]
+
+a = 0
+b = ""
+c = ""
+
+form.name1("Filter settings")
+{
+  edit("Enter age", a)
+  edit("Enter text", b)
+  memo("Enter article", c)
+
+  button("Run")
+  {
+    r = filterif(m[:, "Age"] >= a)
+    print(r)
+    close(name1)
+  }
+}
+
+print("Form created. Click Run in the form window.")</code></pre>
+
+  <h2>Important notes</h2>
+  <div class="warn">
+    <b>Variables for fields must exist before the form.</b>
+    <pre style="margin:8px 0; background:#1a1a1a;"><code>// CORRECT
+a = 0
+form.f("Window")
+{
+  edit("Age", a)
+  button("OK") { print(a) }
+}
+
+// WRONG — error
+form.f("Window")
+{
+  edit("Age", a)   // a is not defined yet
+}</code></pre>
+  </div>
+
+  <div class="warn">
+    <b>The second argument of edit/memo must be a variable.</b>
+    <pre style="margin:8px 0; background:#1a1a1a;"><code>edit("Age", 42)         // error FORM_EDIT_NEED_VAR
+edit("Age", a + 1)      // error FORM_EDIT_NEED_VAR
+edit("Age", a)          // correct</code></pre>
+  </div>
+
+  <div class="warn">
+    <b>Widgets only inside form.</b>
+    <pre style="margin:8px 0; background:#1a1a1a;"><code>edit("Field", a)        // error WIDGET_OUTSIDE_FORM
+button("OK") { ... }    // error WIDGET_OUTSIDE_FORM</code></pre>
+  </div>
+
+  <div class="warn">
+    <b>Nested forms are not allowed.</b>
+    <pre style="margin:8px 0; background:#1a1a1a;"><code>form.f1("A")
+{
+  form.f2("B") { ... }  // error FORM_BAD_ITEM
+}</code></pre>
+  </div>
+
+  <div class="warn">
+    <b>close() without an argument is an error.</b>
+    <pre style="margin:8px 0; background:#1a1a1a;"><code>close()                 // error CLOSE_NEED_NAME
+close(name1)            // correct</code></pre>
+  </div>
+
+  <h2>Errors</h2>
+  <table>
+    <thead><tr><th>Code</th><th>When it occurs</th></tr></thead>
+    <tbody>
+      <tr><td><code>FORM_BAD_ITEM</code></td><td>Non-widget inside form body</td></tr>
+      <tr><td><code>FORM_EDIT_NEED_VAR</code></td><td><code>edit("...", 42)</code> — 2nd arg is not a variable</td></tr>
+      <tr><td><code>WIDGET_OUTSIDE_FORM</code></td><td><code>edit/memo/button</code> outside <code>form.NAME { ... }</code></td></tr>
+      <tr><td><code>CLOSE_NEED_NAME</code></td><td><code>close()</code> without an argument</td></tr>
+      <tr><td><code>FORM_RUNTIME_MISSING</code></td><td><code>funcs/form.js</code> is not loaded</td></tr>
+    </tbody>
+  </table>
+
+</div>
+
+<script src="highlight.js"></script>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const q = (params.get("lang") || "ru").toLowerCase();
+  const lang = (q === "en") ? "en" : "ru";
+
+  document.documentElement.lang = lang;
+  document.getElementById("content-ru").style.display = (lang === "ru") ? "" : "none";
+  document.getElementById("content-en").style.display = (lang === "en") ? "" : "none";
+
+  document.querySelectorAll(".lang-switch button").forEach(b => {
+    b.classList.toggle("active", b.dataset.lang === lang);
+    b.addEventListener("click", () => {
+      const url = new URL(location.href);
+      url.searchParams.set("lang", b.dataset.lang);
+      location.href = url.toString();
+    });
+  });
+
+  if (typeof window.highlightScriptAr === "function") {
+    window.highlightScriptAr();
+  }
+})();
+</script>
+
+</body>
+</html>
