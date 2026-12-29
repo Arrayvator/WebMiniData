@@ -2,8 +2,11 @@
 //
 // CHANGED (эта версия):
 //   • all / last теперь принимаются и как IDENT, и как KEYWORD
-//     (в indexBoundary, parseColumnRef, primary, funcArg).
 //   • Оператор '&' (конкатенация) — на уровне additive(), левоассоциативный.
+//   • === FORM === поддержка `form.NAME("title") { ... }` и виджетов
+//     (edit / memo / button / close) внутри тела формы.
+//   • FIX: form теперь KEYWORD (лексере), поэтому проверка в statement()
+//     смотрит и на KEYWORD, и на IDENT.
 //   • Остальное без изменений.
 
 const BARE_STRING_WORDS = new Set([
@@ -102,6 +105,15 @@ class Parser {
       return Print(args, isLn);
     }
 
+    // === FORM === form.NAME("title") { ... }
+    // FIX: form — KEYWORD, поэтому проверяем и KEYWORD, и IDENT.
+    if ((tok.kind === "KEYWORD" || tok.kind === "IDENT") && tok.value === "form"
+        && this.peekAt(1).kind === "OP" && this.peekAt(1).value === "."
+        && this.peekAt(2).kind === "IDENT"
+        && this.peekAt(3).kind === "OP" && this.peekAt(3).value === "(") {
+      return this.formDeclaration();
+    }
+
     if (tok.kind === "IDENT") {
       const name = this.eat().value;
       if (this.match("OP", "[")) {
@@ -135,6 +147,60 @@ class Parser {
 
     const e = this.expr();
     return ExprStmt(e);
+  }
+
+  // ============================================================
+  // === FORM ===  form.NAME("title") { ... }
+  // ============================================================
+  formDeclaration() {
+    this.eat(); // form (KEYWORD или IDENT)
+    this.eat("OP", ".");
+    const nameVar = this.eat("IDENT").value;
+    this.eat("OP", "(");
+    const titleExpr = this.expr();
+    this.eat("OP", ")");
+    const body = this.formBody();
+    return FormDecl(nameVar, titleExpr, body);
+  }
+
+  formBody() {
+    this.eat("OP", "{");
+    const body = [];
+    while (!(this.peek().kind === "OP" && this.peek().value === "}")) {
+      if (this.peek().kind === "EOF") {
+        throw new ScriptArError("UNEXPECTED_EOF", {}, this.peek().line);
+      }
+      body.push(this.formItem());
+    }
+    this.eat("OP", "}");
+    return body;
+  }
+
+  formItem() {
+    const tok = this.peek();
+
+    // Виджет: IDENT ( args ) [ { block } ]
+    // edit / memo / button / close — всё это KEYWORD в лексере,
+    // поэтому принимаем и KEYWORD, и IDENT.
+    if ((tok.kind === "IDENT" || tok.kind === "KEYWORD")
+        && this.peekAt(1).kind === "OP"
+        && this.peekAt(1).value === "(") {
+      const fn = this.eat().value;
+      this.eat("OP", "(");
+      const args = [];
+      if (!this.match("OP", ")")) {
+        args.push(this.funcArg());
+        while (this.match("OP", ",")) args.push(this.funcArg());
+        this.eat("OP", ")");
+      }
+      let handler = null;
+      if (this.peek().kind === "OP" && this.peek().value === "{") {
+        handler = this.block();
+      }
+      return WidgetCall(fn, args, handler);
+    }
+
+    return this.statement();
   }
 
   ifStatement() {
@@ -309,7 +375,21 @@ class Parser {
       return this.parseGroupby();
     }
 
-    if (tok.kind === "IDENT" && this.peekAt(1).kind === "OP" && this.peekAt(1).value === "(") {
+    // === FORM === close(name1) — специальная обработка:
+    // close теперь KEYWORD; принимаем и KEYWORD, и IDENT.
+    if ((tok.kind === "IDENT" || tok.kind === "KEYWORD") &&
+        String(tok.value).toLowerCase() === "close" &&
+        this.peekAt(1).kind === "OP" && this.peekAt(1).value === "(") {
+      this.eat(); // close
+      this.eat("OP", "(");
+      const nameTok = this.eat("IDENT"); // имя формы (или переменная)
+      this.eat("OP", ")");
+      return Call("close", [Str(nameTok.value)]);
+    }
+
+    // Обычный вызов функции: IDENT или KEYWORD (edit/memo/button/close и т.п.)
+    if ((tok.kind === "IDENT" || tok.kind === "KEYWORD")
+        && this.peekAt(1).kind === "OP" && this.peekAt(1).value === "(") {
       const fn = this.eat().value;
       this.eat("OP", "(");
       const args = [];

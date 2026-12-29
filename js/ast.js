@@ -32,3 +32,20 @@ const While = (cond, body) => ({ type: "While", cond, body });
 const For   = (varName, from, to, step, body) =>
   ({ type: "For", varName, from, to, step, body });
 const Break = () => ({ type: "Break" });
+
+// ============================================================
+// === FORM ===  Формы (UI-виджеты)
+// ============================================================
+
+// form.NAME("title") { ... }
+//   nameVar   — имя переменной, куда попадёт имя формы ("name1")
+//   titleExpr — AST-выражение заголовка (обычно Str)
+//   body      — массив WidgetCall
+const FormDecl = (nameVar, titleExpr, body) =>
+  ({ type: "FormDecl", nameVar, titleExpr, body });
+
+// Виджет внутри тела формы:
+//   edit("label", a)         → WidgetCall("edit", [Str, Var], null)
+//   button("Run") { ... }    → WidgetCall("button", [Str], [stmts...])
+const WidgetCall = (fn, args, body) =>
+  ({ type: "WidgetCall", fn, args, body: body || null });

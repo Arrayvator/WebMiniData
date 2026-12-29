@@ -18,10 +18,17 @@
       "if", "else", "for", "while", "to", "step", "break",
       "do", "then", "print", "println",
       "and", "or", "not",
+      // === FORM ===
+      "form",
     ]);
     const ATOMS = new Set([
       "all", "last", "end", "none",
       "az", "za",
+    ]);
+
+    // === FORM ===  виджеты формы — подсвечиваем как функции ("def")
+    const FORM_WIDGETS = new Set([
+      "edit", "memo", "button", "close",
     ]);
 
     function isFunction(word) {
@@ -112,6 +119,11 @@
           const lower = word.toLowerCase();
 
           const rest = stream.string.slice(stream.pos);
+
+          // === FORM ===  виджеты формы — как функции
+          if (FORM_WIDGETS.has(lower)) return "def";
+
+          // обычные функции (registry) + скобка после
           if (isFunction(lower) && /^\s*\(/.test(rest)) return "def";
 
           if (KEYWORDS.has(lower)) return "keyword";

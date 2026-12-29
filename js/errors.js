@@ -1099,6 +1099,108 @@ FILTERDATE_SKIPPED: {
 ru: "filterdate: пропущено {n} строк из-за невалидной даты",
 en: "filterdate: skipped {n} rows due to invalid date",
 },
+
+// ============================================================
+// === FORM ===  UI-формы (form.NAME("title") { ... })
+// ============================================================
+FORM_BAD_ITEM: {
+ru:
+`В теле формы ожидался виджет (edit / memo / button), получено: {got}.
+
+  Пример:
+    form.name1("Настройки") {
+      edit("Введите возраст", a)
+      memo("Введите статью", c)
+      button("Запустить") {
+        print(a)
+      }
+    } `,
+en:
+`Expected a widget (edit / memo / button) inside form body, got: {got}.
+
+  Example:
+    form.name1("Settings") {
+      edit("Enter age", a)
+      memo("Enter article", c)
+      button("Run") {
+        print(a)
+      }
+    } `,
+},
+
+FORM_EDIT_NEED_VAR: {
+ru:
+`{fn}: вторым аргументом должно быть ИМЯ переменной, а не значение.
+
+  Правильно:
+    {fn}("Введите возраст", a)
+
+  Неправильно:
+    {fn}("Введите возраст", 42)
+    {fn}("Введите возраст", "abc") `,
+en:
+`{fn}: the second argument must be a VARIABLE NAME, not a value.
+
+  Correct:
+    {fn}("Enter age", a)
+
+  Wrong:
+    {fn}("Enter age", 42)
+    {fn}("Enter age", "abc") `,
+},
+
+FORM_RUNTIME_MISSING: {
+ru:
+`Рантайм форм (funcs/form.js) не загружен.
+
+  Проверьте, что файл js/funcs/form.js указан в списке
+  files в index.html и успешно загружается (без 404). `,
+en:
+`Forms runtime (funcs/form.js) is not loaded.
+
+  Make sure js/funcs/form.js is listed in the files array
+  in index.html and loads successfully (no 404). `,
+},
+
+WIDGET_OUTSIDE_FORM: {
+ru:
+`Виджет "{fn}" можно использовать только внутри тела формы.
+
+  Пример:
+    form.name1("Окно") {
+      edit("Поле", a)
+      button("OK") { print(a) }
+    } `,
+en:
+`Widget "{fn}" can only be used inside a form body.
+
+  Example:
+    form.name1("Window") {
+      edit("Field", a)
+      button("OK") { print(a) }
+    } `,
+},
+
+CLOSE_NEED_NAME: {
+ru:
+`close(): нужен аргумент — переменная формы.
+
+  Пример:
+    form.name1("Окно") {
+      button("Закрыть") {
+        close(name1)
+      }
+    } `,
+en:
+`close(): an argument is required — a form variable.
+
+  Example:
+    form.name1("Window") {
+      button("Close") {
+        close(name1)
+      }
+    } `,
+},
 };
 
 let _errLang = "ru";

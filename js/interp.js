@@ -9,6 +9,7 @@
 //   • НОВОЕ: скалярный BinOp — несовместимые типы (число + строка и т.п.)
 //     возвращают None, а не конкатенируют. Исключение: строка + строка.
 //   • НОВОЕ: оператор '&' — конкатенация как строк (None → "").
+//   • === FORM === FormDecl и WidgetCall.
 class BreakSignal { constructor() {} }
 const _PRINT_MAX_ROWS = 50;
 // ============================================================
@@ -28,7 +29,6 @@ const _PURE_FUNCS = new Set([
  "sumif", "avgif", "countif", "minif", "maxif",
  "describe", "corr", "covar",
  "filterdate", "datefilter",
- "filterdate", "datefilter", // <--- ДОБАВЛЕНО
 ]);
 class Interp {
 constructor(out) {
@@ -97,6 +97,49 @@ break;
 case "AssignIndex":
 await this.assignIndex(s);
 break;
+// === FORM ===
+case "FormDecl": {
+  const title = await this.eval(s.titleExpr);
+  const spec = {
+    name: s.nameVar,
+    title: String(title ?? ""),
+    widgets: [],
+  };
+
+  for (const item of s.body) {
+    if (item.type !== "WidgetCall") {
+      throw new ScriptArError("FORM_BAD_ITEM", { got: item.type }, this._lineOf(item));
+    }
+    const kind = String(item.fn).toLowerCase();
+    const args = [];
+    for (const a of item.args) args.push(await this.eval(a));
+
+    // edit/memo: второй аргумент — ИМЯ переменной (Var), а не её значение.
+    let varName = null;
+    if ((kind === "edit" || kind === "memo") && item.args[1]) {
+      if (item.args[1].type !== "Var") {
+        throw new ScriptArError("FORM_EDIT_NEED_VAR", { fn: item.fn }, this._lineOf(item));
+      }
+      varName = item.args[1].name;
+    }
+
+    spec.widgets.push({
+      kind,
+      label: String(args[0] ?? ""),
+      varName,
+      handlerAst: item.body,   // для button
+    });
+  }
+
+  if (typeof _formCreate !== "function") {
+    throw new ScriptArError("FORM_RUNTIME_MISSING", {}, this._lineOf(s));
+  }
+  this.env[s.nameVar] = await _formCreate(spec, this);
+  break;
+}
+// === FORM === виджет вне формы
+case "WidgetCall":
+  throw new ScriptArError("WIDGET_OUTSIDE_FORM", { fn: s.fn }, this._lineOf(s));
 case "ExprStmt": {
 const e = s.e;
 if (e && e.type === "Call") {

@@ -73,6 +73,7 @@ const RUNTIME_FILES = [
   "js/funcs/parquet.js",
   "js/funcs/bigdata.js",
   "js/funcs/printshow.js",
+  "js/funcs/form.js",
 
   // ядро
   "js/lexer.js",
