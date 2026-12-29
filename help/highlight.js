@@ -12,6 +12,8 @@
     "vertical", "horizontal", "left", "inner", "right", "outer",
     "iqr", "zscore", "percentile",
     "bins", "title", "xlabel", "ylabel", "color", "save", "static",
+    // === FORM ===
+    "form",
   ]);
 
   const ATOMS = new Set([
@@ -23,7 +25,9 @@
     "vlookup", "sum", "avg", "min", "max", "count", "median", "std",
     "filterif", "sort", "lenrow", "lencol", "addcolumn", "printshow",
     "groupby", "pivot", "join", "chart", "report", "date", "datediff",
-    "filterdate", "datefilter", "фильтрдат"
+    "filterdate", "datefilter", "фильтрдат",
+    // === FORM ===
+    "edit", "memo", "button", "close",
   ]);
 
   const RE = /("(?:\\.|[^"\\])*")|(\/\/[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/)|(\b\d+(?:\.\d+)?\b)|([A-Za-zА-Яа-я_][A-Za-zА-Яа-я0-9_]*)/g;

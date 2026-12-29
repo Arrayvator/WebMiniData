@@ -502,6 +502,8 @@ function renderToc(data) {
       row.className = "fn-row" + (item.file ? "" : " no-link");
       row.dataset.fn = fn.toLowerCase();
       row.dataset.desc = desc.toLowerCase();
+      // === FORM ===  поиск по дополнительным ключевым словам
+      row.dataset.keywords = String(item.keywords || "").toLowerCase();
 
       const nameEl = document.createElement("span");
       nameEl.className = "fn-name";
@@ -542,7 +544,12 @@ function applyFilter(query) {
     for (const row of group.querySelectorAll(".fn-row")) {
       const fn = row.dataset.fn || "";
       const desc = row.dataset.desc || "";
-      const match = !q || fn.includes(q) || desc.includes(q);
+      // === FORM ===  поиск по ключевым словам
+      const kw = row.dataset.keywords || "";
+      const match = !q
+        || fn.includes(q)
+        || desc.includes(q)
+        || kw.includes(q);
       row.style.display = match ? "" : "none";
       if (match) visibleInGroup++;
     }
