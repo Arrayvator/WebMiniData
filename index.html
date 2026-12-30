@@ -14586,9 +14586,44 @@ registry.register("printshow", async (args) => {
 //
 // Возвращает объект-хэндл формы:
 //   { name, overlay, inputs, close() }
+//
+// === АВТО-КОНВЕРТАЦИЯ ЧИСЕЛ ===
+//   При нажатии кнопки значения полей записываются в interp.env.
+//   Если значение — число (целое, дробное, отрицательное, 0), кладём как number.
+//   Если строка — как string.
+//   Защита от ведущих нулей: "007" остаётся строкой (номер/артикул).
+//   Пустая строка и строка из пробелов остаются строкой.
 
 const _FORM_REGISTRY = new Map(); // name -> formHandle
 
+// ============================================================
+// ПРЕОБРАЗОВАНИЕ ЗНАЧЕНИЯ ПОЛЯ В ЧИСЛО (ЕСЛИ ЭТО ЧИСЛО)
+// ============================================================
+function _formParseValue(raw) {
+  if (raw === "" || raw === null || raw === undefined) {
+    return "";
+  }
+
+  const trimmed = String(raw).trim();
+  if (trimmed === "") {
+    return raw; // строка из пробелов
+  }
+
+  // Защита от ведущих нулей: "007", "-007", "0012"
+  // Но "0", "0.5", "-0.5" — числа.
+  const hasLeadingZero = /^-?0\d/.test(trimmed);
+
+  const num = Number(trimmed);
+  if (!Number.isNaN(num) && !hasLeadingZero) {
+    return num;
+  }
+
+  return raw;
+}
+
+// ============================================================
+// СОЗДАНИЕ ФОРМЫ
+// ============================================================
 function _formCreate(spec, interp) {
   const overlay = document.createElement("div");
   overlay.className = "sa-form-overlay";
@@ -14669,10 +14704,12 @@ function _formCreate(spec, interp) {
       padding: 8px 16px; font-size: 13px; cursor: pointer; font-weight: 600;
     `;
     btn.onclick = async () => {
-      // Переносим значения полей в env интерпретатора
+      // Переносим значения полей в env интерпретатора.
+      // Авто-конвертация: число → number, иначе → string.
       for (const [varName, input] of Object.entries(inputs)) {
-        interp.env[varName] = input.value;
+        interp.env[varName] = _formParseValue(input.value);
       }
+
       // Выполняем обработчик кнопки (AST-блок)
       try {
         if (b.handlerAst && b.handlerAst.length) {
@@ -14719,8 +14756,13 @@ function _formClose(name) {
 // РЕГИСТРАЦИЯ close
 // ============================================================
 registry.register("close", async (args, ctx) => {
-  const name = String(args[0] ?? "");
-  _formClose(name);
+  const a = args[0];
+  // Поддержка и объекта-хэндла, и строки
+  if (a && typeof a === "object" && typeof a.close === "function") {
+    a.close();
+    return null;
+  }
+  _formClose(String(a ?? ""));
   return null;
 }, { aliases: ["закрыть"] });</script>
 <script type="text/plain" id="src-js-lexer">// lexer.js — токенизация ScriptAr
@@ -32717,9 +32759,44 @@ registry.register("printshow", async (args) => {
 //
 // Возвращает объект-хэндл формы:
 //   { name, overlay, inputs, close() }
+//
+// === АВТО-КОНВЕРТАЦИЯ ЧИСЕЛ ===
+//   При нажатии кнопки значения полей записываются в interp.env.
+//   Если значение — число (целое, дробное, отрицательное, 0), кладём как number.
+//   Если строка — как string.
+//   Защита от ведущих нулей: "007" остаётся строкой (номер/артикул).
+//   Пустая строка и строка из пробелов остаются строкой.
 
 const _FORM_REGISTRY = new Map(); // name -> formHandle
 
+// ============================================================
+// ПРЕОБРАЗОВАНИЕ ЗНАЧЕНИЯ ПОЛЯ В ЧИСЛО (ЕСЛИ ЭТО ЧИСЛО)
+// ============================================================
+function _formParseValue(raw) {
+  if (raw === "" || raw === null || raw === undefined) {
+    return "";
+  }
+
+  const trimmed = String(raw).trim();
+  if (trimmed === "") {
+    return raw; // строка из пробелов
+  }
+
+  // Защита от ведущих нулей: "007", "-007", "0012"
+  // Но "0", "0.5", "-0.5" — числа.
+  const hasLeadingZero = /^-?0\d/.test(trimmed);
+
+  const num = Number(trimmed);
+  if (!Number.isNaN(num) && !hasLeadingZero) {
+    return num;
+  }
+
+  return raw;
+}
+
+// ============================================================
+// СОЗДАНИЕ ФОРМЫ
+// ============================================================
 function _formCreate(spec, interp) {
   const overlay = document.createElement("div");
   overlay.className = "sa-form-overlay";
@@ -32800,10 +32877,12 @@ function _formCreate(spec, interp) {
       padding: 8px 16px; font-size: 13px; cursor: pointer; font-weight: 600;
     `;
     btn.onclick = async () => {
-      // Переносим значения полей в env интерпретатора
+      // Переносим значения полей в env интерпретатора.
+      // Авто-конвертация: число → number, иначе → string.
       for (const [varName, input] of Object.entries(inputs)) {
-        interp.env[varName] = input.value;
+        interp.env[varName] = _formParseValue(input.value);
       }
+
       // Выполняем обработчик кнопки (AST-блок)
       try {
         if (b.handlerAst && b.handlerAst.length) {
@@ -32850,8 +32929,13 @@ function _formClose(name) {
 // РЕГИСТРАЦИЯ close
 // ============================================================
 registry.register("close", async (args, ctx) => {
-  const name = String(args[0] ?? "");
-  _formClose(name);
+  const a = args[0];
+  // Поддержка и объекта-хэндла, и строки
+  if (a && typeof a === "object" && typeof a.close === "function") {
+    a.close();
+    return null;
+  }
+  _formClose(String(a ?? ""));
   return null;
 }, { aliases: ["закрыть"] });
 
